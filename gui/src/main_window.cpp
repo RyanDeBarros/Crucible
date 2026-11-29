@@ -4,16 +4,16 @@
 #include <crucible/gui/dialogs/edit_structs_dialog.hpp>
 #include <crucible/gui/dialogs/new_module_dialog.hpp>
 
-#include <crucible/gui/logging/logger_include.hpp>
-#include <crucible/gui/logging/log_panel.hpp>
+#include <crucible/gui/panels/logging/logger_include.hpp>
+#include <crucible/gui/panels/logging/log_panel.hpp>
 
-#include <crucible/gui/module_inspector/module_inspector_panel.hpp>
+#include <crucible/gui/panels/module_inspector/module_inspector_panel.hpp>
 
-#include <crucible/gui/op_graph/op_graph_panel.hpp>
+#include <crucible/gui/panels/op_graph/op_graph_panel.hpp>
 
-#include <crucible/gui/preferences/preferences_dialog.hpp>
+#include <crucible/gui/panels/preferences/preferences_dialog.hpp>
 
-#include <crucible/gui/ram/ram_panel.hpp>
+#include <crucible/gui/panels/ram/ram_panel.hpp>
 
 #include <QDockWidget>
 #include <QMenuBar>

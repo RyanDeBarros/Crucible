@@ -1,8 +1,8 @@
 #include <crucible/gui/main_window.hpp>
 
-#include <crucible/gui/logging/logger_include.hpp>
+#include <crucible/gui/panels/logging/logger_include.hpp>
 
-#include <crucible/gui/preferences/preferences.hpp>
+#include <crucible/gui/panels/preferences/preferences.hpp>
 
 #include <crucible/gui/util/stylesheet.hpp>
 

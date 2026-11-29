@@ -5,9 +5,5 @@ target_sources(crucible_gui
 )
 
 add_subdirectory(dialogs)
-add_subdirectory(logging)
-add_subdirectory(module_inspector)
-add_subdirectory(op_graph)
-add_subdirectory(preferences)
-add_subdirectory(ram)
+add_subdirectory(panels)
 add_subdirectory(util)

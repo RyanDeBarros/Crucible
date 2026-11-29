@@ -1,6 +1,6 @@
 #include <crucible/gui/util/icons.hpp>
 
-#include <crucible/gui/logging/logger_include.hpp>
+#include <crucible/gui/panels/logging/logger_include.hpp>
 
 #include <QIcon>
 
