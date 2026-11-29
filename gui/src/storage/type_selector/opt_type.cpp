@@ -1,4 +1,4 @@
-#include <crucible/gui/util/type_selector/opt_type.hpp>
+#include <crucible/gui/storage/type_selector/opt_type.hpp>
 
 namespace crucible::gui
 {

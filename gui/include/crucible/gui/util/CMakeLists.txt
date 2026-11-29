@@ -16,5 +16,3 @@ target_sources(crucible_gui
         standard_tree.hpp
         stylesheet.hpp
 )
-
-add_subdirectory(type_selector)

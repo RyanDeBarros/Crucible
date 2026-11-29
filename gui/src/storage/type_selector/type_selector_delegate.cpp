@@ -1,6 +1,6 @@
-#include <crucible/gui/util/type_selector/type_selector_delegate.hpp>
+#include <crucible/gui/storage/type_selector/type_selector_delegate.hpp>
 
-#include <crucible/gui/util/type_selector/type_selector.hpp>
+#include <crucible/gui/storage/type_selector/type_selector.hpp>
 
 namespace crucible::gui
 {

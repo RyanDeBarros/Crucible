@@ -7,4 +7,5 @@ target_sources(crucible_gui
 
 add_subdirectory(dialogs)
 add_subdirectory(panels)
+add_subdirectory(storage)
 add_subdirectory(util)

@@ -1,4 +1,4 @@
-#include <crucible/gui/util/type_selector/type_selector.hpp>
+#include <crucible/gui/storage/type_selector/type_selector.hpp>
 
 #include <crucible/gui/util/fuzzy.hpp>
 #include <crucible/gui/util/repr.hpp>
