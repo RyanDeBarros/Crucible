@@ -12,7 +12,7 @@ EnumDataEntry::EnumDataEntry(UserInstance user, QWidget* parent)
 {
     combo_box_ = new QComboBox(this);
 
-    // TODO call on enum change
+    // TODO call on enum change - observer system on Registry
     configureItems();
 }
 

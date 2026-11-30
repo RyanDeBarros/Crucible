@@ -59,6 +59,8 @@ struct ListPayload
 {
     reflector::box value;
 
+    ListPayload() = default;
+
     template<typename T> // must be payload
     ListPayload(std::vector<T> value)
         : value(reflector::forward_to_box(std::move(value)))
@@ -72,6 +74,8 @@ struct SetPayload
 {
     reflector::box value;
 
+    SetPayload() = default;
+
     template<typename T> // must be payload
     SetPayload(std::unordered_set<T> value)
         : value(reflector::forward_to_box(std::move(value)))
@@ -84,6 +88,8 @@ struct SetPayload
 struct MapPayload
 {
     reflector::box value;
+
+    MapPayload() = default;
 
     template<typename K, typename V> // must be payloads
     MapPayload(std::unordered_map<K, V> value)

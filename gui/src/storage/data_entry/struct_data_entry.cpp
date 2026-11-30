@@ -1,17 +1,60 @@
 #include <crucible/gui/storage/data_entry/struct_data_entry.hpp>
 
+#include <crucible/gui/util/standard_tree.hpp>
+
+#include <crucible/core/typing/user_registries.hpp>
+
+#include <QTreeWidgetItem>
+
 namespace crucible::gui
 {
 
 StructDataEntry::StructDataEntry(UserInstance user, QWidget* parent)
     : DataEntryWidget(Type::make_struct(user), parent)
 {
+    tree_ = new StandardTree({}, this);
+
+    // TODO call on struct change - observer system on Registry
+    configureFields();
 }
 
 reflector::box StructDataEntry::makePayload() const
 {
-    // TODO
-    return {};
+    std::vector<reflector::box> fields;
+
+    fields.reserve(field_widgets_.size());
+    for (auto* widget : field_widgets_)
+        fields.push_back(widget->makePayload());
+
+    return reflector::make_box<core::typing::StructPayload>(std::move(fields));
+}
+
+void StructDataEntry::configureFields()
+{
+    QVector<QPair<std::string, Type>> fields;
+
+    {
+        static const auto& reg = core::typing::gStructRegistry;
+
+        auto lock = reg.lock();
+        auto user = type().simplex().user;
+        fields.resize(reg.struct_field_count(lock, user));
+        for (size_t i = 0; i < fields.size(); ++i)
+            fields[i] = qMakePair(reg.struct_field_name(lock, user, i), reg.struct_field_type(lock, user, i));
+    }
+
+    tree_->clear();
+    field_widgets_.clear();
+    for (const auto& [name, type] : fields)
+    {
+        auto* category = tree_->newCategory(QString::fromStdString(name));
+        auto* item = new QTreeWidgetItem(category);
+
+        // tree automatically takes ownership of new widget
+        auto* widget = DataEntryWidget::makeNew(type);
+        tree_->setItemWidget(item, 0, widget);
+        field_widgets_.push_back(widget);
+    }
 }
 
 } // crucible::gui

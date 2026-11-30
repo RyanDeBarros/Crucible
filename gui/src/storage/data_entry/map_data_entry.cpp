@@ -10,7 +10,7 @@ MapDataEntry::MapDataEntry(const Type& key_type, const Type& value_type, QWidget
 
 reflector::box MapDataEntry::makePayload() const
 {
-    return {}; // TODO
+    return reflector::make_box<core::typing::MapPayload>(); // TODO
 }
 
 } // crucible::gui

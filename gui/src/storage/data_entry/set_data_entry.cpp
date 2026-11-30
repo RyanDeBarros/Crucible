@@ -10,7 +10,7 @@ SetDataEntry::SetDataEntry(const Type& element_type, QWidget* parent)
 
 reflector::box SetDataEntry::makePayload() const
 {
-    return {}; // TODO
+    return reflector::make_box<core::typing::SetPayload>(); // TODO
 }
 
 } // crucible::gui

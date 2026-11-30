@@ -5,13 +5,21 @@
 namespace crucible::gui
 {
 
+class StandardTree;
+
 class StructDataEntry
     : public DataEntryWidget
 {
+    StandardTree* tree_;
+    std::vector<DataEntryWidget*> field_widgets_;
+
 public:
     StructDataEntry(UserInstance user, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
+
+private:
+    void configureFields();
 };
 
 } // crucible::gui

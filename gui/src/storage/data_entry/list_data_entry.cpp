@@ -10,7 +10,7 @@ ListDataEntry::ListDataEntry(const Type& element_type, QWidget* parent)
 
 reflector::box ListDataEntry::makePayload() const
 {
-    return {}; // TODO
+    return reflector::make_box<core::typing::ListPayload>(); // TODO
 }
 
 } // crucible::gui

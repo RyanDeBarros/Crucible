@@ -10,7 +10,7 @@ PointerDataEntry::PointerDataEntry(const Type& underlying_type, QWidget* parent)
 
 reflector::box PointerDataEntry::makePayload() const
 {
-    return {}; // TODO
+    return reflector::make_box<core::typing::PointerPayload>(); // TODO
 }
 
 } // crucible::gui

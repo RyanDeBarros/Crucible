@@ -10,7 +10,7 @@ JokerDataEntry::JokerDataEntry(QWidget* parent)
 
 reflector::box JokerDataEntry::makePayload() const
 {
-    return {}; // TODO
+    return reflector::make_box<core::typing::JokerPayload>(); // TODO
 }
 
 } // crucible::gui
