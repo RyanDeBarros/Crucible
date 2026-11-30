@@ -13,7 +13,7 @@ StringDataEntry::StringDataEntry(QWidget* parent)
 
 reflector::box StringDataEntry::makePayload() const
 {
-    return reflector::make_box<core::typing::StringPayload>(line_edit_->text());
+    return reflector::make_box<core::typing::StringPayload>(line_edit_->text().toStdString());
 }
 
 } // crucible::gui

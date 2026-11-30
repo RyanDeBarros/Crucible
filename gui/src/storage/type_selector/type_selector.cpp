@@ -107,8 +107,6 @@ public:
                 hide();
             }
         });
-
-        setFilter({});
     }
 
     void addCategory(const QString& title, std::vector<Entry> entries)
@@ -145,7 +143,15 @@ public:
                     continue;
                 }
 
-                const bool visible = fuzzyContains(item->text(0), text);
+                bool visible = fuzzyContains(item->text(0), text);
+                if (visible)
+                {
+                    visible &= selector.filter_({
+                        .kind = static_cast<Kind>(item->data(0, KindRole).toInt()),
+                        .user = static_cast<UserInstance>(item->data(0, UserInstanceRole).toInt())
+                    });
+                }
+
                 item->setHidden(!visible);
                 any_visible |= visible;
             }
@@ -155,8 +161,9 @@ public:
     }
 };
 
-TypeSelector::TypeSelector(QWidget* parent)
+TypeSelector::TypeSelector(FilterFn filter, QWidget* parent)
     : QWidget(parent)
+    , filter_(std::move(filter))
     , popup_(new TypePopup(*this))
 {
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
@@ -275,6 +282,7 @@ void TypeSelector::openPopup(Path path, const QRect& rect)
     popup_->resize(280, 380);
 
     popup_->move(mapToGlobal(rect.bottomLeft()));
+    popup_->setFilter({});
     popup_->show();
 
     popup_->search->setFocus();

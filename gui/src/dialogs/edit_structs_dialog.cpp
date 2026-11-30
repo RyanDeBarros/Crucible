@@ -311,6 +311,12 @@ QTableView* StructEditView::initTable()
             [](size_t, FieldTemplate& element, OptType type) -> bool {
                 element.type = std::move(type);
                 return true;
+            },
+            [this](const core::typing::Simplex& simplex) -> bool {
+                if (simplex.kind != core::typing::Kind::Struct)
+                    return true;
+
+                return simplex.user != user_;
             }),
         std::make_unique<DeleteButtonColumn<FieldTemplate>>()
     };

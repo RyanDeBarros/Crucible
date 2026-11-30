@@ -15,7 +15,13 @@ class TypeSelectorDelegate
     Q_OBJECT
 
 public:
-    explicit TypeSelectorDelegate(QObject* parent = nullptr);
+    using FilterFn = std::function<bool(const core::typing::Simplex&)>;
+
+private:
+    FilterFn filter_;
+
+public:
+    explicit TypeSelectorDelegate(FilterFn filter, QObject* parent = nullptr);
 
     QWidget* createEditor(
         QWidget* parent,
@@ -47,20 +53,27 @@ struct TypeSelectorColumn
 
     using GetterFn = std::function<OptType(size_t row, const Element& element)>;
     using SetterFn = std::function<bool(size_t row, Element& element, OptType type)>;
+    using FilterFn = TypeSelectorDelegate::FilterFn;
 
     GetterFn get_type;
     SetterFn set_type;
+    FilterFn filter;
 
-    TypeSelectorColumn(GetterFn get_type, SetterFn set_type, ColumnConfig config = ColumnConfig::kStretchXFitY)
+    TypeSelectorColumn(
+        GetterFn get_type,
+        SetterFn set_type,
+        FilterFn filter,
+        ColumnConfig config = ColumnConfig::kStretchXFitY)
         : Super(std::move(config))
         , get_type(std::move(get_type))
         , set_type(std::move(set_type))
+        , filter(std::move(filter))
     {
     }
 
     QAbstractItemDelegate* newDelegate(ElementTableModelBase& table) const override
     {
-        return new TypeSelectorDelegate(&table);
+        return new TypeSelectorDelegate(filter, &table);
     }
 
     QVariant data(size_t row, const Element& element, int role) const override

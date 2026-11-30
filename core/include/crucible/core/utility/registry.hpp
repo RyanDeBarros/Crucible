@@ -351,7 +351,7 @@ protected:
         }
     }
 
-    Handle peek_next_handle_unsafe()
+    Handle peek_next_handle_unsafe() const
     {
         if (free_head_ != 0)
             return free_head_;

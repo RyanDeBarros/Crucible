@@ -20,6 +20,7 @@ public:
     using Kind = core::typing::Kind;
     using UserInstance = core::typing::UserInstance;
     using Path = std::vector<size_t>;
+    using FilterFn = std::function<bool(const Simplex&)>;
 
     struct Entry
     {
@@ -45,9 +46,10 @@ private:
     TypePopup* popup_ = nullptr;
     NodeLayout layout_;
     std::optional<Path> hovered_path_;
+    FilterFn filter_;
 
 public:
-    explicit TypeSelector(QWidget* parent = nullptr);
+    explicit TypeSelector(FilterFn filter, QWidget* parent = nullptr);
 
 signals:
     void editingFinished();

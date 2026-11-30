@@ -8,18 +8,11 @@ namespace crucible::core::modules
 {
 
 class ModuleRegistry
-    : private Registry<Module, ModuleId>
+    : public Registry<Module, ModuleId>
 {
     using Super = Registry<Module, ModuleId>;
 
 public:
-    using Lock = Super::Lock;
-
-    using Super::lock;
-    using Super::remove;
-    using Super::exists;
-    using Super::get;
-
     ModuleId create(const Lock& lock, typing::Storage storage, Metadata metadata);
 
     typing::Type module_type(const Lock& lock, ModuleId id) const;

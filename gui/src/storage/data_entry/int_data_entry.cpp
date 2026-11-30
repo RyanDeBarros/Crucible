@@ -9,6 +9,7 @@ IntDataEntry::IntDataEntry(QWidget* parent)
     : DataEntryWidget(Type::make_int(), parent)
 {
     spin_box_ = new QSpinBox(this);
+    spin_box_->setRange(std::numeric_limits<int>::min(), std::numeric_limits<int>::max());
 }
 
 reflector::box IntDataEntry::makePayload() const

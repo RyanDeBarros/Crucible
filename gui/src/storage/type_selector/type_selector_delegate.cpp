@@ -5,8 +5,9 @@
 namespace crucible::gui
 {
 
-TypeSelectorDelegate::TypeSelectorDelegate(QObject* parent)
+TypeSelectorDelegate::TypeSelectorDelegate(FilterFn filter, QObject* parent)
     : QStyledItemDelegate(parent)
+    , filter_(std::move(filter))
 {
 }
 
@@ -15,7 +16,7 @@ QWidget* TypeSelectorDelegate::createEditor(
     const QStyleOptionViewItem&,
     const QModelIndex& index) const
 {
-    auto* editor = new TypeSelector(parent);
+    auto* editor = new TypeSelector(filter_, parent);
     auto* view = qobject_cast<QTableView*>(parent->parentWidget());
 
     connect(editor, &TypeSelector::editingFinished, this, [this, editor, view, row = index.row()]() {

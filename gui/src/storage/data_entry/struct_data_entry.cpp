@@ -38,9 +38,9 @@ void StructDataEntry::configureFields()
 
         auto lock = reg.lock();
         auto user = type().simplex().user;
-        fields.resize(reg.struct_field_count(lock, user));
-        for (size_t i = 0; i < fields.size(); ++i)
-            fields[i] = qMakePair(reg.struct_field_name(lock, user, i), reg.struct_field_type(lock, user, i));
+        fields.reserve(reg.struct_field_count(lock, user));
+        for (size_t i = 0; i < fields.capacity(); ++i)
+            fields.push_back(qMakePair(reg.struct_field_name(lock, user, i), reg.struct_field_type(lock, user, i)));
     }
 
     tree_->clear();
