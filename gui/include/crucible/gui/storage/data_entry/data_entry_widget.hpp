@@ -1,0 +1,36 @@
+#pragma once
+
+#include <crucible/core/typing/storage.hpp>
+
+#include <QWidget>
+
+namespace crucible::gui
+{
+
+class DataEntryWidget
+    : public QWidget
+{
+public:
+    using Kind = core::typing::Kind;
+    using UserInstance = core::typing::UserInstance;
+    using Type = core::typing::Type;
+    using Storage = core::typing::Storage;
+
+private:
+    Type type_;
+
+public:
+    DataEntryWidget(Type type, QWidget* parent = nullptr);
+
+    virtual ~DataEntryWidget() = default;
+
+    virtual reflector::box makePayload() const = 0;
+    
+    Storage makeUninitialized() const;
+    Storage makeInitialized() const;
+    Storage makeNull() const;
+
+    static DataEntryWidget* makeNew(const DataEntryWidget::Type& type, QWidget* parent = nullptr);
+};
+
+} // crucible::gui

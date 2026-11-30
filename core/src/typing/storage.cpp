@@ -249,8 +249,8 @@ static bool validate_struct(const RegistryLockPack& locks, const Type& type, con
     for (size_t i = 0; i < field_count; ++i)
     {
         if (!Storage::is_valid_payload(
-            gStructRegistry.struct_field_type(locks.struct_lock, type.simplex().user, i),
-            payload.value[i]))
+                gStructRegistry.struct_field_type(locks.struct_lock, type.simplex().user, i),
+                payload.value[i]))
         {
             return false;
         }
