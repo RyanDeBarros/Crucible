@@ -5,6 +5,7 @@
 #include <crucible/core/typing/user_registries.hpp>
 
 #include <QTreeWidgetItem>
+#include <QVBoxLayout>
 
 namespace crucible::gui
 {
@@ -16,6 +17,14 @@ StructDataEntry::StructDataEntry(UserInstance user, QWidget* parent)
 
     // TODO call on struct change - observer system on Registry
     configureFields();
+}
+
+void StructDataEntry::fillLayout()
+{
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(tree_);
 }
 
 reflector::box StructDataEntry::makePayload() const
@@ -48,11 +57,9 @@ void StructDataEntry::configureFields()
     for (const auto& [name, type] : fields)
     {
         auto* category = tree_->newCategory(QString::fromStdString(name));
-        auto* item = new QTreeWidgetItem(category);
-
-        // tree automatically takes ownership of new widget
         auto* widget = DataEntryWidget::makeNew(type);
-        tree_->setItemWidget(item, 0, widget);
+        widget->fillLayout();
+        tree_->setItemWidget(new QTreeWidgetItem(category), 0, widget);
         field_widgets_.push_back(widget);
     }
 }

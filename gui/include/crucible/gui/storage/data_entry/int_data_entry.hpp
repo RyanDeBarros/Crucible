@@ -15,6 +15,7 @@ class IntDataEntry
 public:
     explicit IntDataEntry(QWidget* parent = nullptr);
 
+    void fillLayout() override;
     reflector::box makePayload() const override;
 };
 

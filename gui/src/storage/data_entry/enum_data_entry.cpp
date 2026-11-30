@@ -3,6 +3,7 @@
 #include <crucible/core/typing/user_registries.hpp>
 
 #include <QComboBox>
+#include <QVBoxLayout>
 
 namespace crucible::gui
 {
@@ -14,6 +15,14 @@ EnumDataEntry::EnumDataEntry(UserInstance user, QWidget* parent)
 
     // TODO call on enum change - observer system on Registry
     configureItems();
+}
+
+void EnumDataEntry::fillLayout()
+{
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(combo_box_);
 }
 
 reflector::box EnumDataEntry::makePayload() const

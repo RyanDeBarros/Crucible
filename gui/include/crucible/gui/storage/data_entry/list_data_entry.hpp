@@ -11,6 +11,7 @@ class ListDataEntry
 public:
     explicit ListDataEntry(const Type& element_type, QWidget* parent = nullptr);
 
+    void fillLayout() override;
     reflector::box makePayload() const override;
 };
 

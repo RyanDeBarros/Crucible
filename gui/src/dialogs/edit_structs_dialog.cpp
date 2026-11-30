@@ -358,7 +358,7 @@ QVBoxLayout* StructEditView::initOptions()
     auto* new_element_button = new QPushButton(loadIcon(Icon::Plus), tr("New field"), this);
     new_element_button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(new_element_button, &QPushButton::clicked, model_, [this]() {
-        const char* base_name = "New value";
+        const char* base_name = "New field";
         std::unordered_set<QString> existing_names;
 
         for (const auto& field : model_->getElements())

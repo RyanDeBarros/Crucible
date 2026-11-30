@@ -3,6 +3,7 @@
 #include <crucible/gui/util/icons.hpp>
 
 #include <QApplication>
+#include <QHeaderView>
 #include <QPainter>
 
 namespace crucible::gui

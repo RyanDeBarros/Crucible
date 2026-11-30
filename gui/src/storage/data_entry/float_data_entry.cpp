@@ -1,6 +1,7 @@
 #include <crucible/gui/storage/data_entry/float_data_entry.hpp>
 
 #include <QDoubleSpinBox>
+#include <QVBoxLayout>
 
 namespace crucible::gui
 {
@@ -10,6 +11,14 @@ FloatDataEntry::FloatDataEntry(QWidget* parent)
 {
     spin_box_ = new QDoubleSpinBox(this);
     spin_box_->setRange(std::numeric_limits<float>::min(), std::numeric_limits<float>::max());
+}
+
+void FloatDataEntry::fillLayout()
+{
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(spin_box_);
 }
 
 reflector::box FloatDataEntry::makePayload() const

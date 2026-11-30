@@ -11,6 +11,7 @@ class JokerDataEntry
 public:
     explicit JokerDataEntry(QWidget* parent = nullptr);
 
+    void fillLayout() override;
     reflector::box makePayload() const override;
 };
 

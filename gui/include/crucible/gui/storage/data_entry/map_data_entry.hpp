@@ -11,6 +11,7 @@ class MapDataEntry
 public:
     explicit MapDataEntry(const Type& key_type, const Type& value_type, QWidget* parent = nullptr);
 
+    void fillLayout() override;
     reflector::box makePayload() const override;
 };
 

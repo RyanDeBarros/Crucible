@@ -1,6 +1,7 @@
 #include <crucible/gui/storage/data_entry/string_data_entry.hpp>
 
 #include <QLineEdit>
+#include <QVBoxLayout>
 
 namespace crucible::gui
 {
@@ -9,6 +10,14 @@ StringDataEntry::StringDataEntry(QWidget* parent)
     : DataEntryWidget(Type::make_string(), parent)
 {
     line_edit_ = new QLineEdit(this);
+}
+
+void StringDataEntry::fillLayout()
+{
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(line_edit_);
 }
 
 reflector::box StringDataEntry::makePayload() const

@@ -11,6 +11,7 @@ class PointerDataEntry
 public:
     explicit PointerDataEntry(const Type& underlying_type, QWidget* parent = nullptr);
 
+    void fillLayout() override;
     reflector::box makePayload() const override;
 };
 

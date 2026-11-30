@@ -16,6 +16,7 @@ class StructDataEntry
 public:
     explicit StructDataEntry(UserInstance user, QWidget* parent = nullptr);
 
+    void fillLayout() override;
     reflector::box makePayload() const override;
 
 private:
