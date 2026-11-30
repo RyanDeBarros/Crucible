@@ -8,12 +8,24 @@
 namespace crucible::gui
 {
 
+StandardTree::TreeStyle::TreeStyle(Config& config, QStyle* style)
+    : QProxyStyle(style)
+    , config(config)
+{
+}
+
 void StandardTree::TreeStyle::drawPrimitive(
     PrimitiveElement element,
     const QStyleOption* option,
     QPainter* painter,
     const QWidget* widget) const
 {
+    if (!config.show_hover)
+    {
+        if (element == PE_PanelItemViewItem || element == PE_PanelItemViewRow)
+            return;
+    }
+
     if (element != PE_IndicatorBranch)
     {
         QProxyStyle::drawPrimitive(element, option, painter, widget);
@@ -25,11 +37,30 @@ void StandardTree::TreeStyle::drawPrimitive(
 
     const QRect target(
         option->rect.center().x(),
-        option->rect.top() + (option->rect.height() - icon_width) / 2,
-        icon_width,
-        icon_width);
+        option->rect.top() + (option->rect.height() - config.icon_width) / 2,
+        config.icon_width,
+        config.icon_width);
 
     loadIcon((option->state & State_Open) ? Icon::ExpandDown : Icon::ExpandRight).paint(painter, target);
+}
+
+QRect StandardTree::TreeStyle::subElementRect(
+    SubElement element,
+    const QStyleOption* option,
+    const QWidget* widget) const
+{
+    QRect rect = QProxyStyle::subElementRect(element, option, widget);
+
+    if (element == SE_TreeViewDisclosureItem)
+        rect.adjust(config.icon_width / 2, 0, config.icon_width / 2, 0);
+
+    return rect;
+}
+
+StandardTree::TreeItemDelegate::TreeItemDelegate(Config& config, QWidget* parent)
+    : QStyledItemDelegate(parent)
+    , config(config)
+{
 }
 
 void StandardTree::TreeItemDelegate::paint(
@@ -39,6 +70,9 @@ void StandardTree::TreeItemDelegate::paint(
 {
     QStyleOptionViewItem opt(option);
     initStyleOption(&opt, index);
+
+    if (!config.show_hover)
+        opt.state &= ~(QStyle::State_MouseOver | QStyle::State_Selected);
 
     QStyle* style = opt.widget ? opt.widget->style() : QApplication::style();
 
@@ -54,7 +88,7 @@ void StandardTree::TreeItemDelegate::paint(
     if (text.isEmpty())
         return;
 
-    text_rect.translate(text_offset, 0);
+    text_rect.translate(config.indentation, 0);
 
     const QString elided = option.fontMetrics.elidedText(text, option.textElideMode, text_rect.width());
 
@@ -85,13 +119,8 @@ StandardTree::StandardTree(Config config, QWidget* parent)
     setRootIsDecorated(true);
     setIndentation(config_.indentation);
 
-    auto* proxy = new TreeStyle(style());
-    proxy->icon_width = config_.icon_width;
-    setStyle(proxy);
-
-    auto* delegate = new TreeItemDelegate(this);
-    delegate->text_offset = config_.indentation;
-    setItemDelegate(delegate);
+    setStyle(new TreeStyle(config_, style()));
+    setItemDelegate(new TreeItemDelegate(config_, this));
 }
 
 QTreeWidgetItem* StandardTree::newCategory(const QString& title, bool bold, bool italic)

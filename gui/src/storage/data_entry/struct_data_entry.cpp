@@ -12,7 +12,7 @@ namespace crucible::gui
 StructDataEntry::StructDataEntry(UserInstance user, QWidget* parent)
     : DataEntryWidget(Type::make_struct(user), parent)
 {
-    tree_ = new StandardTree({}, this);
+    tree_ = new StandardTree({ .show_hover = false }, this);
 
     // TODO call on struct change - observer system on Registry
     configureFields();

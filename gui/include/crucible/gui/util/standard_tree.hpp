@@ -18,6 +18,7 @@ public:
         int category_height = 24;
         std::optional<int> spacer_role;
         int spacer_height = 8;
+        bool show_hover = true;
     };
 
 private:
@@ -25,14 +26,19 @@ private:
         : public QProxyStyle
     {
     public:
-        int icon_width;
+        Config& config;
 
-        using QProxyStyle::QProxyStyle;
+        explicit TreeStyle(Config& config, QStyle* style = nullptr);
 
         void drawPrimitive(
             PrimitiveElement element,
             const QStyleOption* option,
             QPainter* painter,
+            const QWidget* widget = nullptr) const override;
+        
+        QRect subElementRect(
+            SubElement element,
+            const QStyleOption* option,
             const QWidget* widget = nullptr) const override;
     };
 
@@ -40,9 +46,9 @@ private:
         : public QStyledItemDelegate
     {
     public:
-        int text_offset;
+        Config& config;
 
-        using QStyledItemDelegate::QStyledItemDelegate;
+        explicit TreeItemDelegate(Config& config, QWidget* parent = nullptr);
 
         void paint(
             QPainter* painter,
