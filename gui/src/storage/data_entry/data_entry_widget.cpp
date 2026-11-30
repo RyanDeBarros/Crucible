@@ -21,6 +21,11 @@ DataEntryWidget::DataEntryWidget(Type type, QWidget* parent)
 {
 }
 
+const DataEntryWidget::Type& DataEntryWidget::type() const
+{
+    return type_;
+}
+
 DataEntryWidget::Storage DataEntryWidget::makeUninitialized() const
 {
     return Storage::make_uninitialized(type_);

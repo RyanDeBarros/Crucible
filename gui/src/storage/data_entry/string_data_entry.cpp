@@ -1,16 +1,19 @@
 #include <crucible/gui/storage/data_entry/string_data_entry.hpp>
 
+#include <QLineEdit>
+
 namespace crucible::gui
 {
 
 StringDataEntry::StringDataEntry(QWidget* parent)
     : DataEntryWidget(Type::make_string(), parent)
 {
+    line_edit_ = new QLineEdit(this);
 }
 
 reflector::box StringDataEntry::makePayload() const
 {
-    return {}; // TODO
+    return reflector::make_box<core::typing::StringPayload>(line_edit_->text());
 }
 
 } // crucible::gui

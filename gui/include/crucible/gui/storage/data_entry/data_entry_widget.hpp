@@ -26,6 +26,8 @@ public:
 
     virtual reflector::box makePayload() const = 0;
     
+    const Type& type() const;
+
     Storage makeUninitialized() const;
     Storage makeInitialized() const;
     Storage makeNull() const;
