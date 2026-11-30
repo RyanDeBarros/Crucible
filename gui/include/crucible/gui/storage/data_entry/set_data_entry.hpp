@@ -9,7 +9,7 @@ class SetDataEntry
     : public DataEntryWidget
 {
 public:
-    SetDataEntry(const Type& element_type, QWidget* parent = nullptr);
+    explicit SetDataEntry(const Type& element_type, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
 };

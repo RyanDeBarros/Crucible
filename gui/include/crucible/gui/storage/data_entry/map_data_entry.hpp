@@ -9,7 +9,7 @@ class MapDataEntry
     : public DataEntryWidget
 {
 public:
-    MapDataEntry(const Type& key_type, const Type& value_type, QWidget* parent = nullptr);
+    explicit MapDataEntry(const Type& key_type, const Type& value_type, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
 };

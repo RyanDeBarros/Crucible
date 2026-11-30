@@ -14,7 +14,7 @@ class StructDataEntry
     std::vector<DataEntryWidget*> field_widgets_;
 
 public:
-    StructDataEntry(UserInstance user, QWidget* parent = nullptr);
+    explicit StructDataEntry(UserInstance user, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
 

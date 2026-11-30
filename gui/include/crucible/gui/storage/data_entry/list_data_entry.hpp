@@ -9,7 +9,7 @@ class ListDataEntry
     : public DataEntryWidget
 {
 public:
-    ListDataEntry(const Type& element_type, QWidget* parent = nullptr);
+    explicit ListDataEntry(const Type& element_type, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
 };

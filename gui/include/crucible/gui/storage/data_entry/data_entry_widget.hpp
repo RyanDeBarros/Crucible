@@ -20,7 +20,7 @@ private:
     Type type_;
 
 public:
-    DataEntryWidget(Type type, QWidget* parent = nullptr);
+    explicit DataEntryWidget(Type type, QWidget* parent = nullptr);
 
     virtual ~DataEntryWidget() = default;
 

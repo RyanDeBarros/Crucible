@@ -13,7 +13,7 @@ class BoolDataEntry
     QCheckBox* check_box_ = nullptr;
 
 public:
-    BoolDataEntry(QWidget* parent = nullptr);
+    explicit BoolDataEntry(QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
 };

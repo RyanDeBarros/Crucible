@@ -9,7 +9,7 @@ class PointerDataEntry
     : public DataEntryWidget
 {
 public:
-    PointerDataEntry(const Type& underlying_type, QWidget* parent = nullptr);
+    explicit PointerDataEntry(const Type& underlying_type, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
 };

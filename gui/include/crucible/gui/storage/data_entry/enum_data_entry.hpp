@@ -13,7 +13,7 @@ class EnumDataEntry
     QComboBox* combo_box_ = nullptr;
 
 public:
-    EnumDataEntry(UserInstance user, QWidget* parent = nullptr);
+    explicit EnumDataEntry(UserInstance user, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
 

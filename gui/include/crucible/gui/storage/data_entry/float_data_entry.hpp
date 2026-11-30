@@ -13,7 +13,7 @@ class FloatDataEntry
     QDoubleSpinBox* spin_box_ = nullptr;
 
 public:
-    FloatDataEntry(QWidget* parent = nullptr);
+    explicit FloatDataEntry(QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
 };

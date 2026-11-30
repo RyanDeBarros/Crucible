@@ -13,7 +13,7 @@ class IntDataEntry
     QSpinBox* spin_box_ = nullptr;
 
 public:
-    IntDataEntry(QWidget* parent = nullptr);
+    explicit IntDataEntry(QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
 };

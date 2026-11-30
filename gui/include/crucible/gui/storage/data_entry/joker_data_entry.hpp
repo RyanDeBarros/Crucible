@@ -9,7 +9,7 @@ class JokerDataEntry
     : public DataEntryWidget
 {
 public:
-    JokerDataEntry(QWidget* parent = nullptr);
+    explicit JokerDataEntry(QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
 };

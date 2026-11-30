@@ -13,7 +13,7 @@ class StringDataEntry
     QLineEdit* line_edit_ = nullptr;
 
 public:
-    StringDataEntry(QWidget* parent = nullptr);
+    explicit StringDataEntry(QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
 };
