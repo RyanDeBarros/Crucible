@@ -50,8 +50,11 @@ static QColor colorForKind(TypeSelector::Kind kind)
     return kUnselectedColor;
 }
 
-TypeSelector::Entry::Entry(const core::typing::UserRegistryLock& lock, Simplex simplex)
-    : name(repr(lock, simplex))
+TypeSelector::Entry::Entry(
+    const core::typing::EnumRegistry::ReadView& enum_view,
+    const core::typing::StructRegistry::ReadView& struct_view,
+    Simplex simplex)
+    : name(simplexToString(enum_view, struct_view, simplex))
     , simplex(simplex)
     , color(colorForKind(simplex.kind))
 {
@@ -250,33 +253,34 @@ void TypeSelector::openPopup(Path path, const QRect& rect)
     popup_->path = std::move(path);
     popup_->tree->clear();
 
-    core::typing::UserRegistryLock lock;
+    auto enum_lock = core::typing::gEnumRegistry.read();
+    auto struct_lock = core::typing::gStructRegistry.read();
 
     popup_->addCategory("Primitive", {
-        Entry(lock, { .kind = Kind::Bool }),
-        Entry(lock, { .kind = Kind::Int }),
-        Entry(lock, { .kind = Kind::Float }),
-        Entry(lock, { .kind = Kind::String }),
-        Entry(lock, { .kind = Kind::Joker })
+        Entry(enum_lock(), struct_lock(), { .kind = Kind::Bool }),
+        Entry(enum_lock(), struct_lock(), { .kind = Kind::Int }),
+        Entry(enum_lock(), struct_lock(), { .kind = Kind::Float }),
+        Entry(enum_lock(), struct_lock(), { .kind = Kind::String }),
+        Entry(enum_lock(), struct_lock(), { .kind = Kind::Joker })
     });
 
     popup_->addCategory("Template", {
-        Entry(lock, { .kind = Kind::Pointer }),
-        Entry(lock, { .kind = Kind::List }),
-        Entry(lock, { .kind = Kind::Set }),
-        Entry(lock, { .kind = Kind::Map })
+        Entry(enum_lock(), struct_lock(), { .kind = Kind::Pointer }),
+        Entry(enum_lock(), struct_lock(), { .kind = Kind::List }),
+        Entry(enum_lock(), struct_lock(), { .kind = Kind::Set }),
+        Entry(enum_lock(), struct_lock(), { .kind = Kind::Map })
     });
 
     std::vector<Entry> user_enums;
-    user_enums.reserve(core::typing::gEnumRegistry.size(lock.enum_lock));
-    for (auto it : core::typing::gEnumRegistry.range(lock.enum_lock))
-        user_enums.push_back(Entry(lock, { .kind = Kind::Enum, .user = it.handle }));
+    user_enums.reserve(enum_lock().size());
+    for (auto it : enum_lock().range())
+        user_enums.push_back(Entry(enum_lock(), struct_lock(), {.kind = Kind::Enum, .user = it.handle}));
     popup_->addCategory("Enum", user_enums);
 
     std::vector<Entry> user_structs;
-    user_structs.reserve(core::typing::gStructRegistry.size(lock.struct_lock));
-    for (auto it : core::typing::gStructRegistry.range(lock.struct_lock))
-        user_structs.push_back(Entry(lock, { .kind = Kind::Struct, .user = it.handle }));
+    user_structs.reserve(struct_lock().size());
+    for (auto it : struct_lock().range())
+        user_structs.push_back(Entry(enum_lock(), struct_lock(), {.kind = Kind::Struct, .user = it.handle}));
     popup_->addCategory("Struct", user_structs);
 
     popup_->resize(280, 380);
@@ -363,7 +367,7 @@ void TypeSelector::paintNode(
     const QFont& font,
     const QPalette& palette) const
 {
-    const QString name = type.simplex ? repr({}, *type.simplex) : tr(kUnselected);
+    const QString name = type.simplex ? simplexToString(*type.simplex) : tr(kUnselected);
     const QColor color = type.simplex ? colorForKind(type.simplex->kind) : kUnselectedColor;
 
     const QRect box_rect = layout.rect.adjusted(kMargin, kMargin, -kMargin, -kMargin);
@@ -403,7 +407,7 @@ QSize TypeSelector::calculateSize(const OptType& type, const QFont& font)
 
     QFontMetrics metrics(font);
 
-    const QString name = type.simplex ? repr({}, *type.simplex) : tr(kUnselected);
+    const QString name = type.simplex ? simplexToString(*type.simplex) : tr(kUnselected);
 
     const QSize label(metrics.horizontalAdvance(name), metrics.height());
 
@@ -435,7 +439,7 @@ TypeSelector::NodeLayout TypeSelector::calculateLayout(
         return result;
 
     const QFontMetrics metrics(font);
-    const QString name = repr({}, *type.simplex);
+    const QString name = simplexToString(*type.simplex);
 
     int x = rect.left() + kPadding + kMargin + metrics.horizontalAdvance(name) + kSpacing;
 

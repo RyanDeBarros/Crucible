@@ -849,7 +849,6 @@ namespace reflector
 
 inline void run_test_suite()
 {
-    // TODO
 }
 
 } // reflector

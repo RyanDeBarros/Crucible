@@ -101,7 +101,7 @@ private:
     bool applyChanges();
     void cancelChanges();
 
-    QString titleError(const core::typing::StructRegistry::Lock& lock) const;
+    QString titleError(const core::typing::StructRegistry::ReadView& view) const;
     QString fieldError() const;
 };
 

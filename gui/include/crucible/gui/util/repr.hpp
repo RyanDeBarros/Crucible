@@ -9,8 +9,20 @@
 namespace crucible::gui
 {
 
-extern QString repr(const core::typing::UserRegistryLock& lock, const core::typing::Type& type);
-extern QString repr(const core::typing::UserRegistryLock& lock, const core::typing::Simplex simplex);
+extern QString typeToString(
+    const core::typing::EnumRegistry::ReadView& enum_view,
+    const core::typing::StructRegistry::ReadView& struct_view,
+    const core::typing::Type& type);
+
+extern QString typeToString(const core::typing::Type& type);
+
+extern QString simplexToString(
+    const core::typing::EnumRegistry::ReadView& enum_view,
+    const core::typing::StructRegistry::ReadView& struct_view,
+    const core::typing::Simplex simplex);
+
+extern QString simplexToString(const core::typing::Simplex simplex);
+
 extern bool reservedTypeName(const QString& name);
 extern bool validCharactersInTypeName(const QString& name);
 

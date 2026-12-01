@@ -8,27 +8,55 @@ namespace crucible::core::typing
 {
 
 EnumRegistry gEnumRegistry{};
+StructRegistry gStructRegistry{};
 
-std::string EnumRegistry::enum_title(const Lock& lock, UserInstance user) const
+std::string EnumRegistry::WriteView::enum_title(UserInstance user) const
 {
-    return get(lock, user).title;
+    return get(user).title;
 }
 
-std::string EnumRegistry::enum_name(const Lock& lock, UserInstance user, uint64_t index) const
+std::string EnumRegistry::WriteView::enum_name(UserInstance user, uint64_t index) const
 {
-    const auto& names = get(lock, user).names;
+    const auto& names = get(user).names;
     if (index >= names.size())
         throw std::out_of_range("Enum name index out of range");
 
     return names[index];
 }
 
-uint64_t EnumRegistry::enum_count(const Lock& lock, UserInstance user) const
+uint64_t EnumRegistry::WriteView::enum_count(UserInstance user) const
 {
-    return get(lock, user).names.size();
+    return get(user).names.size();
 }
 
-StructRegistry gStructRegistry{};
+std::string EnumRegistry::ReadView::enum_title(UserInstance user) const
+{
+    return get(user).title;
+}
+
+std::string EnumRegistry::ReadView::enum_name(UserInstance user, uint64_t index) const
+{
+    const auto& names = get(user).names;
+    if (index >= names.size())
+        throw std::out_of_range("Enum name index out of range");
+
+    return names[index];
+}
+
+uint64_t EnumRegistry::ReadView::enum_count(UserInstance user) const
+{
+    return get(user).names.size();
+}
+
+EnumRegistry::WriteLock EnumRegistry::write()
+{
+    return WriteLock(*this);
+}
+
+EnumRegistry::ReadLock EnumRegistry::read() const
+{
+    return ReadLock(*this);
+}
 
 bool StructTemplate::valid() const
 {
@@ -48,43 +76,43 @@ void StructTemplate::assert_valid() const
         throw std::logic_error("Struct template has duplicate field names");
 }
 
-UserInstance StructRegistry::add(const Lock& lock, StructTemplate tmpl)
+UserInstance StructRegistry::WriteView::add(StructTemplate tmpl)
 {
     tmpl.assert_valid();
-    return Super::add(lock, std::move(tmpl));
+    return SuperView::add(std::move(tmpl));
 }
 
-std::string StructRegistry::struct_title(const Lock& lock, UserInstance user) const
+std::string StructRegistry::WriteView::struct_title(UserInstance user) const
 {
-    return get(lock, user).title;
+    return get(user).title;
 }
 
-size_t StructRegistry::struct_field_count(const Lock& lock, UserInstance user) const
+size_t StructRegistry::WriteView::struct_field_count(UserInstance user) const
 {
-    return get(lock, user).fields.size();
+    return get(user).fields.size();
 }
 
-std::string StructRegistry::struct_field_name(const Lock& lock, UserInstance user, uint64_t index) const
+std::string StructRegistry::WriteView::struct_field_name(UserInstance user, uint64_t index) const
 {
-    const auto& fields = get(lock, user).fields;
+    const auto& fields = get(user).fields;
     if (index >= fields.size())
         throw std::out_of_range("Struct field index out of range");
 
     return fields[index].first;
 }
 
-Type StructRegistry::struct_field_type(const Lock& lock, UserInstance user, uint64_t index) const
+Type StructRegistry::WriteView::struct_field_type(UserInstance user, uint64_t index) const
 {
-    const auto& fields = get(lock, user).fields;
+    const auto& fields = get(user).fields;
     if (index >= fields.size())
         throw std::out_of_range("Struct field index out of range");
 
     return fields[index].second;
 }
 
-Type StructRegistry::struct_field_type(const Lock& lock, UserInstance user, const std::string_view name) const
+Type StructRegistry::WriteView::struct_field_type(UserInstance user, const std::string_view name) const
 {
-    const auto& fields = get(lock, user).fields;
+    const auto& fields = get(user).fields;
     for (const auto& [fname, ftype] : fields)
     {
         if (fname == name)
@@ -94,10 +122,54 @@ Type StructRegistry::struct_field_type(const Lock& lock, UserInstance user, cons
     throw std::logic_error("Struct field does not exist");
 }
 
-UserRegistryLock::UserRegistryLock()
-    : enum_lock(gEnumRegistry.lock())
-    , struct_lock(gStructRegistry.lock())
+std::string StructRegistry::ReadView::struct_title(UserInstance user) const
 {
+    return get(user).title;
+}
+
+size_t StructRegistry::ReadView::struct_field_count(UserInstance user) const
+{
+    return get(user).fields.size();
+}
+
+std::string StructRegistry::ReadView::struct_field_name(UserInstance user, uint64_t index) const
+{
+    const auto& fields = get(user).fields;
+    if (index >= fields.size())
+        throw std::out_of_range("Struct field index out of range");
+
+    return fields[index].first;
+}
+
+Type StructRegistry::ReadView::struct_field_type(UserInstance user, uint64_t index) const
+{
+    const auto& fields = get(user).fields;
+    if (index >= fields.size())
+        throw std::out_of_range("Struct field index out of range");
+
+    return fields[index].second;
+}
+
+Type StructRegistry::ReadView::struct_field_type(UserInstance user, const std::string_view name) const
+{
+    const auto& fields = get(user).fields;
+    for (const auto& [fname, ftype] : fields)
+    {
+        if (fname == name)
+            return ftype;
+    }
+
+    throw std::logic_error("Struct field does not exist");
+}
+
+StructRegistry::WriteLock StructRegistry::write()
+{
+    return WriteLock(*this);
+}
+
+StructRegistry::ReadLock StructRegistry::read() const
+{
+    return ReadLock(*this);
 }
 
 } // namespace crucible::core::typing

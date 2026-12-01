@@ -43,13 +43,11 @@ void StructDataEntry::configureFields()
     QVector<QPair<std::string, Type>> fields;
 
     {
-        static const auto& reg = core::typing::gStructRegistry;
-
-        auto lock = reg.lock();
+        auto lock = core::typing::gStructRegistry.read();
         auto user = type().simplex().user;
-        fields.reserve(reg.struct_field_count(lock, user));
+        fields.reserve(lock().struct_field_count(user));
         for (size_t i = 0; i < fields.capacity(); ++i)
-            fields.push_back(qMakePair(reg.struct_field_name(lock, user, i), reg.struct_field_type(lock, user, i)));
+            fields.push_back(qMakePair(lock().struct_field_name(user, i), lock().struct_field_type(user, i)));
     }
 
     tree_->clear();

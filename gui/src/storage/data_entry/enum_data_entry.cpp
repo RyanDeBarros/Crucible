@@ -35,11 +35,11 @@ void EnumDataEntry::configureItems()
     QStringList items;
     
     {
-        auto lock = core::typing::gEnumRegistry.lock();
+        auto lock = core::typing::gEnumRegistry.read();
         auto user = type().simplex().user;
-        items.resize(core::typing::gEnumRegistry.enum_count(lock, user));
+        items.resize(lock().enum_count(user));
         for (size_t i = 0; i < items.size(); ++i)
-            items[i] = QString::fromStdString(core::typing::gEnumRegistry.enum_name(lock, user, i));
+            items[i] = QString::fromStdString(lock().enum_name(user, i));
     }
 
     combo_box_->clear();

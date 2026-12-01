@@ -42,8 +42,8 @@ void EnumListView::loadEnums()
 {
     std::vector<EnumTemplate> enums;
 
-    auto lock = core::typing::gEnumRegistry.lock();
-    for (auto [handle, element] : core::typing::gEnumRegistry.range(lock))
+    auto lock = core::typing::gEnumRegistry.read();
+    for (auto [handle, element] : lock().range())
     {
         enums.push_back({
             .title = QString::fromStdString(element.title),
@@ -127,10 +127,10 @@ void EnumListView::newEnum()
     core::typing::UserInstance user;
 
     {
-        auto lock = core::typing::gEnumRegistry.lock();
+        auto lock = core::typing::gEnumRegistry.write();
 
         std::unordered_set<std::string> titles;
-        for (const auto& entry : core::typing::gEnumRegistry.range(lock))
+        for (const auto& entry : lock().read_range())
             titles.insert(entry.element.title);
 
         std::string std_title = title.toStdString();
@@ -139,7 +139,7 @@ void EnumListView::newEnum()
             std_title = std::format("{} ({})", title.toStdString(), ++suffix);
         title = QString::fromStdString(std_title);
 
-        user = core::typing::gEnumRegistry.add(lock, {
+        user = lock().add({
             .title = title.toStdString(),
             .names = {}
         });
@@ -172,9 +172,9 @@ void EnumEditView::loadEnum(core::typing::UserInstance user)
             QSignalBlocker(model_),
         };
 
-        auto lock = core::typing::gEnumRegistry.lock();
+        auto lock = core::typing::gEnumRegistry.read();
 
-        const auto& enum_data = core::typing::gEnumRegistry.get(lock, user_);
+        const auto& enum_data = lock().get(user_);
 
         id_label_->setText(repr(user_));
         title_edit_->setText(QString::fromStdString(enum_data.title));
@@ -195,9 +195,9 @@ void EnumEditView::loadEnum(core::typing::UserInstance user)
 
 bool EnumEditView::unsavedChanges() const
 {
-    auto lock = core::typing::gEnumRegistry.lock();
+    auto lock = core::typing::gEnumRegistry.read();
 
-    const auto& enum_data = core::typing::gEnumRegistry.get(lock, user_);
+    const auto& enum_data = lock().get(user_);
 
     if (enum_data.title != title_edit_->text())
         return true;
@@ -366,7 +366,7 @@ void EnumEditView::syncDirtyState()
 
 void EnumEditView::syncTitleStatus()
 {
-    QString error = titleError(core::typing::gEnumRegistry.lock());
+    QString error = titleError(core::typing::gEnumRegistry.read()());
     syncErrorOutline(*title_edit_, !error.isEmpty(), error);
 }
 
@@ -410,17 +410,17 @@ bool EnumEditView::applyChanges()
     QString error;
 
     {
-        auto lock = core::typing::gEnumRegistry.lock();
+        auto lock = core::typing::gEnumRegistry.write();
 
         if (error.isEmpty())
-            error = titleError(lock);
+            error = titleError(lock.immut());
         
         if (error.isEmpty())
             error = valueError();
 
         if (error.isEmpty())
         {
-            auto& enum_data = core::typing::gEnumRegistry.get(lock, user_);
+            auto& enum_data = lock().get(user_);
             enum_data.title = title_edit_->text().toStdString();
 
             enum_data.names.clear();
@@ -445,11 +445,11 @@ void EnumEditView::cancelChanges()
     loadEnum(user_);
 }
 
-QString EnumEditView::titleError(const core::typing::EnumRegistry::Lock& lock) const
+QString EnumEditView::titleError(const core::typing::EnumRegistry::ReadView& view) const
 {
     QString title = title_edit_->text();
     std::string std_title = title.toStdString();
-    for (const auto& entry : core::typing::gEnumRegistry.range(lock))
+    for (const auto& entry : view.range())
     {
         if (entry.handle != user_ && entry.element.title == std_title)
             return tr("An enum with the name '%1' already exists").arg(title);
@@ -528,7 +528,7 @@ void EditEnumsDialog::showEditView(core::typing::UserInstance user)
 
 void EditEnumsDialog::deleteEnum(core::typing::UserInstance user)
 {
-    core::typing::gEnumRegistry.remove(core::typing::gEnumRegistry.lock(), user);
+    core::typing::gEnumRegistry.write()().remove(user);
 }
 
 bool EditEnumsDialog::checkForUnsavedChanges()

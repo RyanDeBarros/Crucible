@@ -28,7 +28,10 @@ public:
         Simplex simplex;
         QColor color;
 
-        Entry(const core::typing::UserRegistryLock& lock, Simplex simplex);
+        Entry(
+            const core::typing::EnumRegistry::ReadView& enum_view,
+            const core::typing::StructRegistry::ReadView& struct_view,
+            Simplex simplex);
     };
 
 private:

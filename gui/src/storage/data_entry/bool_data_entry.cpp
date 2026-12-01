@@ -9,7 +9,7 @@ namespace crucible::gui
 BoolDataEntry::BoolDataEntry(QWidget* parent)
     : DataEntryWidget(Type::make_bool(), parent)
 {
-    check_box_ = new QCheckBox(tr("(Bool)"), this); // TODO type (suffixes) on other data entries
+    check_box_ = new QCheckBox(tr("Value"), this);
 }
 
 void BoolDataEntry::fillLayout()

@@ -41,8 +41,8 @@ void StructListView::loadStructs()
 {
     std::vector<StructTemplate> structs;
 
-    auto lock = core::typing::gStructRegistry.lock();
-    for (auto [handle, element] : core::typing::gStructRegistry.range(lock))
+    auto lock = core::typing::gStructRegistry.read();
+    for (auto [handle, element] : lock().range())
     {
         structs.push_back({
             .title = QString::fromStdString(element.title),
@@ -126,10 +126,10 @@ void StructListView::newStruct()
     core::typing::UserInstance user;
 
     {
-        auto lock = core::typing::gStructRegistry.lock();
+        auto lock = core::typing::gStructRegistry.write();
 
         std::unordered_set<std::string> titles;
-        for (const auto& entry : core::typing::gStructRegistry.range(lock))
+        for (const auto& entry : lock().read_range())
             titles.insert(entry.element.title);
 
         std::string std_title = title.toStdString();
@@ -138,7 +138,7 @@ void StructListView::newStruct()
             std_title = std::format("{} ({})", title.toStdString(), ++suffix);
         title = QString::fromStdString(std_title);
 
-        user = core::typing::gStructRegistry.add(lock, {
+        user = lock().add({
             .title = title.toStdString(),
             .fields = {}
         });
@@ -171,9 +171,9 @@ void StructEditView::loadStruct(core::typing::UserInstance user)
             QSignalBlocker(model_),
         };
 
-        core::typing::UserRegistryLock lock;
+        auto lock = core::typing::gStructRegistry.read();
 
-        const auto& struct_data = core::typing::gStructRegistry.get(lock.struct_lock, user_);
+        const auto& struct_data = lock().get(user_);
 
         id_label_->setText(repr(user_));
         title_edit_->setText(QString::fromStdString(struct_data.title));
@@ -184,7 +184,7 @@ void StructEditView::loadStruct(core::typing::UserInstance user)
             fields.push_back({
                 .name = QString::fromStdString(field.first),
                 .type = field.second,
-                .repr = repr(lock, field.second)
+                .repr = typeToString(core::typing::gEnumRegistry.read()(), lock(), field.second)
             });
         }
         model_->setElements(std::move(fields));
@@ -200,15 +200,15 @@ void StructEditView::loadStruct(core::typing::UserInstance user)
 
 void StructEditView::setFieldType(size_t field_idx, core::typing::Type type)
 {
-    model_->at(field_idx).type = type;
-    model_->at(field_idx).repr = repr({}, type);
+    model_->at(field_idx).repr = typeToString(type);
+    model_->at(field_idx).type = std::move(type);
 }
 
 bool StructEditView::unsavedChanges() const
 {
-    auto lock = core::typing::gStructRegistry.lock();
+    auto lock = core::typing::gStructRegistry.read();
 
-    const auto& struct_data = core::typing::gStructRegistry.get(lock, user_);
+    const auto& struct_data = lock().get(user_);
 
     if (struct_data.title != title_edit_->text())
         return true;
@@ -392,7 +392,7 @@ void StructEditView::syncDirtyState()
 
 void StructEditView::syncTitleStatus()
 {
-    QString error = titleError(core::typing::gStructRegistry.lock());
+    QString error = titleError(core::typing::gStructRegistry.read()());
     syncErrorOutline(*title_edit_, !error.isEmpty(), error);
 }
 
@@ -436,17 +436,17 @@ bool StructEditView::applyChanges()
     QString error;
 
     {
-        auto lock = core::typing::gStructRegistry.lock();
+        auto lock = core::typing::gStructRegistry.write();
 
         if (error.isEmpty())
-            error = titleError(lock);
+            error = titleError(lock.immut());
 
         if (error.isEmpty())
             error = fieldError();
 
         if (error.isEmpty())
         {
-            auto& struct_data = core::typing::gStructRegistry.get(lock, user_);
+            auto& struct_data = lock().get(user_);
             struct_data.title = title_edit_->text().toStdString();
 
             struct_data.fields.clear();
@@ -471,12 +471,12 @@ void StructEditView::cancelChanges()
     loadStruct(user_);
 }
 
-QString StructEditView::titleError(const core::typing::StructRegistry::Lock& lock) const
+QString StructEditView::titleError(const core::typing::StructRegistry::ReadView& view) const
 {
     QString title = title_edit_->text();
     std::string std_title = title.toStdString();
 
-    for (const auto& entry : core::typing::gStructRegistry.range(lock))
+    for (const auto& entry : view.range())
     {
         if (entry.handle != user_ && entry.element.title == std_title)
             return tr("A struct with the name '%1' already exists").arg(title_edit_->text());
@@ -561,7 +561,7 @@ void EditStructsDialog::showEditView(core::typing::UserInstance user)
 
 void EditStructsDialog::deleteStruct(core::typing::UserInstance user)
 {
-    core::typing::gStructRegistry.remove(core::typing::gStructRegistry.lock(), user);
+    core::typing::gStructRegistry.write()().remove(user);
 }
 
 bool EditStructsDialog::checkForUnsavedChanges()

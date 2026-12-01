@@ -41,26 +41,26 @@ Storage Storage::make_null(Type type)
     return Storage(std::move(type), reflector::box{}, StorageState::Null);
 }
 
-struct RegistryLockPack
+struct RegistryReadLockPack
 {
-    modules::ModuleRegistry::Lock module_lock;
-    EnumRegistry::Lock enum_lock;
-    StructRegistry::Lock struct_lock;
+    modules::ModuleRegistry::ReadLock module_lock;
+    EnumRegistry::ReadLock enum_lock;
+    StructRegistry::ReadLock struct_lock;
 
-    RegistryLockPack()
-        : module_lock(modules::gModuleRegistry.lock())
-        , enum_lock(gEnumRegistry.lock())
-        , struct_lock(gStructRegistry.lock())
+    RegistryReadLockPack()
+        : module_lock(modules::gModuleRegistry.read())
+        , enum_lock(gEnumRegistry.read())
+        , struct_lock(gStructRegistry.read())
     {
     }
 };
 
-static bool validate_pointer(const RegistryLockPack& locks, const Type& type, const PointerPayload& payload);
-static bool validate_enum(const RegistryLockPack& locks, const Type& type, const EnumPayload& payload);
-static bool validate_list(const RegistryLockPack& locks, const Type& type, const ListPayload& payload);
-static bool validate_set(const RegistryLockPack& locks, const Type& type, const SetPayload& payload);
-static bool validate_map(const RegistryLockPack& locks, const Type& type, const MapPayload& payload);
-static bool validate_struct(const RegistryLockPack& locks, const Type& type, const StructPayload& payload);
+static bool validate_pointer(const RegistryReadLockPack& locks, const Type& type, const PointerPayload& payload);
+static bool validate_enum(const RegistryReadLockPack& locks, const Type& type, const EnumPayload& payload);
+static bool validate_list(const RegistryReadLockPack& locks, const Type& type, const ListPayload& payload);
+static bool validate_set(const RegistryReadLockPack& locks, const Type& type, const SetPayload& payload);
+static bool validate_map(const RegistryReadLockPack& locks, const Type& type, const MapPayload& payload);
+static bool validate_struct(const RegistryReadLockPack& locks, const Type& type, const StructPayload& payload);
 
 template<typename PayloadType>
 constexpr bool kShouldItercheck =
@@ -72,7 +72,7 @@ constexpr bool kShouldItercheck =
     std::is_same_v<PayloadType, StructPayload>;
 
 template<typename PayloadType>
-static bool validate_element(const RegistryLockPack& locks, const Type& type, const PayloadType& payload)
+static bool validate_element(const RegistryReadLockPack& locks, const Type& type, const PayloadType& payload)
 {
     if constexpr (std::is_same_v<PayloadType, PointerPayload>)
         return validate_pointer(locks, type, payload);
@@ -96,21 +96,21 @@ static bool validate_element(const RegistryLockPack& locks, const Type& type, co
         static_assert(kFalse<PayloadType>);
 }
 
-static bool validate_pointer(const RegistryLockPack& locks, const Type& type, const PointerPayload& payload)
+static bool validate_pointer(const RegistryReadLockPack& locks, const Type& type, const PointerPayload& payload)
 {
-    return modules::gModuleRegistry.module_type(locks.module_lock, payload.value) == type.underlying(0);
+    return locks.module_lock().module_type(payload.value) == type.underlying(0);
 }
 
-static bool validate_enum(const RegistryLockPack& locks, const Type& type, const EnumPayload& payload)
+static bool validate_enum(const RegistryReadLockPack& locks, const Type& type, const EnumPayload& payload)
 {
-    if (!gEnumRegistry.exists(locks.enum_lock, type.simplex().user))
+    if (!locks.enum_lock().exists(type.simplex().user))
         return false;
     
-    return payload.value < gEnumRegistry.enum_count(locks.enum_lock, type.simplex().user);
+    return payload.value < locks.enum_lock().enum_count(type.simplex().user);
 }
 
 template<typename ElementPayloadType, typename PayloadContainer>
-bool std_itercheck(const RegistryLockPack& locks, const auto& payload, const Type& expected_element_type)
+bool std_itercheck(const RegistryReadLockPack& locks, const auto& payload, const Type& expected_element_type)
 {
     if (const auto* pld = payload.value.as<PayloadContainer>())
     {
@@ -162,14 +162,14 @@ bool std_itercheck(const RegistryLockPack& locks, const auto& payload, const Typ
 #define VALIDATE_ITERABLE(Container) \
         switch (expected_element_type.simplex().kind) { EXPAND_MACRO_1(ITERCHECK, Container) }
 
-static bool validate_list(const RegistryLockPack& locks, const Type& type, const ListPayload& payload)
+static bool validate_list(const RegistryReadLockPack& locks, const Type& type, const ListPayload& payload)
 {
     auto expected_element_type = type.underlying(0);
     VALIDATE_ITERABLE(std::vector);
     return false;
 }
 
-static bool validate_set(const RegistryLockPack& locks, const Type& type, const SetPayload& payload)
+static bool validate_set(const RegistryReadLockPack& locks, const Type& type, const SetPayload& payload)
 {
     auto expected_element_type = type.underlying(0);
     VALIDATE_ITERABLE(std::unordered_set);
@@ -181,7 +181,7 @@ static bool validate_set(const RegistryLockPack& locks, const Type& type, const 
 
 template<typename KeyPayloadType, typename ValuePayloadType, typename PayloadContainer>
 bool map_itercheck(
-    const RegistryLockPack& locks,
+    const RegistryReadLockPack& locks,
     const PayloadContainer& payload,
     const Type& expected_key_type,
     const Type& expected_value_type)
@@ -222,7 +222,7 @@ bool map_itercheck(
 
 #define VALIDATE_MAP_OUTER switch (expected_key_type.simplex().kind) { EXPAND_MACRO_0(VALIDATE_MAP_INNER) }
 
-static bool validate_map(const RegistryLockPack& locks, const Type& type, const MapPayload& payload)
+static bool validate_map(const RegistryReadLockPack& locks, const Type& type, const MapPayload& payload)
 {
     auto expected_key_type = type.underlying(0);
     auto expected_value_type = type.underlying(1);
@@ -237,19 +237,19 @@ static bool validate_map(const RegistryLockPack& locks, const Type& type, const 
 #undef EXPAND_MACRO_0
 #undef EXPAND_MACRO_1
 
-static bool validate_struct(const RegistryLockPack& locks, const Type& type, const StructPayload& payload)
+static bool validate_struct(const RegistryReadLockPack& locks, const Type& type, const StructPayload& payload)
 {
-    if (!gStructRegistry.exists(locks.struct_lock, type.simplex().user))
+    if (!locks.struct_lock().exists(type.simplex().user))
         return false;
 
-    const size_t field_count = gStructRegistry.struct_field_count(locks.struct_lock, type.simplex().user);
+    const size_t field_count = locks.struct_lock().struct_field_count(type.simplex().user);
     if (field_count != payload.value.size())
         return false;
 
     for (size_t i = 0; i < field_count; ++i)
     {
         if (!Storage::is_valid_payload(
-                gStructRegistry.struct_field_type(locks.struct_lock, type.simplex().user, i),
+                locks.struct_lock().struct_field_type(type.simplex().user, i),
                 payload.value[i]))
         {
             return false;
@@ -261,7 +261,7 @@ static bool validate_struct(const RegistryLockPack& locks, const Type& type, con
 
 bool Storage::is_valid_payload(const Type& type, const reflector::box& payload)
 {
-    RegistryLockPack locks;
+    RegistryReadLockPack locks;
 
     switch (type.simplex().kind)
     {

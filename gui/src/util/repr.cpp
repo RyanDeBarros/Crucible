@@ -5,26 +5,37 @@
 namespace crucible::gui
 {
 
-QString repr(const core::typing::UserRegistryLock& lock, const core::typing::Type& type)
+QString typeToString(
+    const core::typing::EnumRegistry::ReadView& enum_view,
+    const core::typing::StructRegistry::ReadView& struct_view,
+    const core::typing::Type& type)
 {
     const auto simplex = type.simplex();
     const size_t argcount = simplex.argcount();
 
     if (argcount == 0)
-        return repr(lock, simplex);
+        return simplexToString(enum_view, struct_view, simplex);
     else
     {
         QTextStream name;
-        name << repr(lock, simplex) << QStringLiteral("[");
+        name << simplexToString(enum_view, struct_view, simplex) << QStringLiteral("[");
         for (size_t i = 0; i < argcount; ++i)
         {
-            name << repr(lock, type.underlying(i));
+            name << typeToString(enum_view, struct_view, type.underlying(i));
             if (i + 1 < argcount)
                 name << QStringLiteral(", ");
         }
-        name << repr(lock, simplex) << QStringLiteral("]");
+        name << simplexToString(enum_view, struct_view, simplex) << QStringLiteral("]");
         return name.readAll();
     }
+}
+
+QString typeToString(const core::typing::Type& type)
+{
+    return typeToString(
+        core::typing::gEnumRegistry.read()(),
+        core::typing::gStructRegistry.read()(),
+        type);
 }
 
 static QString builtin_repr(const core::typing::Kind kind)
@@ -63,19 +74,30 @@ static QString builtin_repr(const core::typing::Kind kind)
     }
 }
 
-extern QString repr(const core::typing::UserRegistryLock& lock, const core::typing::Simplex simplex)
+QString simplexToString(
+    const core::typing::EnumRegistry::ReadView& enum_view,
+    const core::typing::StructRegistry::ReadView& struct_view,
+    const core::typing::Simplex simplex)
 {
     switch (simplex.kind)
     {
     case core::typing::Kind::Enum:
-        return QString::fromStdString(core::typing::gEnumRegistry.enum_title(lock.enum_lock, simplex.user));
+        return QString::fromStdString(enum_view.enum_title(simplex.user));
 
     case core::typing::Kind::Struct:
-        return QString::fromStdString(core::typing::gStructRegistry.struct_title(lock.struct_lock, simplex.user));
+        return QString::fromStdString(struct_view.struct_title(simplex.user));
 
     default:
         return builtin_repr(simplex.kind);
     }
+}
+
+QString simplexToString(const core::typing::Simplex simplex)
+{
+    return simplexToString(
+        core::typing::gEnumRegistry.read()(),
+        core::typing::gStructRegistry.read()(),
+        simplex);
 }
 
 bool reservedTypeName(const QString& name)

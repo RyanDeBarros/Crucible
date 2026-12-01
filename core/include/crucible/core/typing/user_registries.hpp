@@ -21,11 +21,46 @@ class EnumRegistry final
     using Super = Registry<EnumTemplate, UserInstance>;
 
 public:
-    using Lock = Super::Lock;
+    class WriteView;
 
-    std::string enum_title(const Lock& lock, UserInstance user) const;
-    std::string enum_name(const Lock& lock, UserInstance user, uint64_t index) const;
-    uint64_t enum_count(const Lock& lock, UserInstance user) const;
+    class ReadView
+        : public Super::ReadView<EnumRegistry, ReadView>
+    {
+    public:
+        using SuperView = Super::ReadView<EnumRegistry, ReadView>;
+        using Lock = Super::ReadLock<EnumRegistry, ReadView>;
+
+    protected:
+        friend Lock;
+        friend Super::WriteLock<EnumRegistry, WriteView, ReadView>;
+
+    public:
+        std::string enum_title(UserInstance user) const;
+        std::string enum_name(UserInstance user, uint64_t index) const;
+        uint64_t enum_count(UserInstance user) const;
+    };
+
+    class WriteView
+        : public Super::WriteView<EnumRegistry, WriteView, ReadView>
+    {
+    public:
+        using SuperView = Super::WriteView<EnumRegistry, WriteView, ReadView>;
+        using Lock = Super::WriteLock<EnumRegistry, WriteView, ReadView>;
+
+    protected:
+        friend Lock;
+
+    public:
+        std::string enum_title(UserInstance user) const;
+        std::string enum_name(UserInstance user, uint64_t index) const;
+        uint64_t enum_count(UserInstance user) const;
+    };
+
+    using WriteLock = WriteView::Lock;
+    using ReadLock = ReadView::Lock;
+
+    WriteLock write();
+    ReadLock read() const;
 };
 
 extern EnumRegistry gEnumRegistry;
@@ -45,28 +80,57 @@ class StructRegistry final
     using Super = Registry<StructTemplate, UserInstance>;
 
 public:
-    using Lock = Super::Lock;
+    class WriteView;
 
-    UserInstance add(const Lock& lock, StructTemplate tmpl);
+    class ReadView
+        : public Super::ReadView<StructRegistry, ReadView>
+    {
+    public:
+        using SuperView = Super::ReadView<StructRegistry, ReadView>;
+        using Lock = Super::ReadLock<StructRegistry, ReadView>;
 
-    std::string struct_title(const Lock& lock, UserInstance user) const;
-    size_t struct_field_count(const Lock& lock, UserInstance user) const;
-    std::string struct_field_name(const Lock& lock, UserInstance user, uint64_t index) const;
-    Type struct_field_type(const Lock& lock, UserInstance user, uint64_t index) const;
-    Type struct_field_type(const Lock& lock, UserInstance user, const std::string_view name) const;
+    protected:
+        friend Lock;
+        friend Super::WriteLock<StructRegistry, WriteView, ReadView>;
 
-private:
-    using Super::add;
+    public:
+        std::string struct_title(UserInstance user) const;
+        size_t struct_field_count(UserInstance user) const;
+        std::string struct_field_name(UserInstance user, uint64_t index) const;
+        Type struct_field_type(UserInstance user, uint64_t index) const;
+        Type struct_field_type(UserInstance user, const std::string_view name) const;
+    };
+
+    class WriteView
+        : public Super::WriteView<StructRegistry, WriteView, ReadView>
+    {
+    public:
+        using SuperView = Super::WriteView<StructRegistry, WriteView, ReadView>;
+        using Lock = Super::WriteLock<StructRegistry, WriteView, ReadView>;
+
+    protected:
+        friend Lock;
+
+    public:
+        UserInstance add(StructTemplate tmpl);
+
+        std::string struct_title(UserInstance user) const;
+        size_t struct_field_count(UserInstance user) const;
+        std::string struct_field_name(UserInstance user, uint64_t index) const;
+        Type struct_field_type(UserInstance user, uint64_t index) const;
+        Type struct_field_type(UserInstance user, const std::string_view name) const;
+
+    private:
+        using SuperView::add;
+    };
+
+    using WriteLock = WriteView::Lock;
+    using ReadLock = ReadView::Lock;
+
+    WriteLock write();
+    ReadLock read() const;
 };
 
 extern StructRegistry gStructRegistry;
-
-struct UserRegistryLock
-{
-    EnumRegistry::Lock enum_lock;
-    StructRegistry::Lock struct_lock;
-
-    UserRegistryLock();
-};
 
 } // namespace crucible::core::typing
