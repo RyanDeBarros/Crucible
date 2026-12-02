@@ -23,6 +23,7 @@ void EnumDataEntry::fillLayout()
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     layout->addWidget(combo_box_);
+    layout->addStretch();
 }
 
 reflector::box EnumDataEntry::makePayload() const

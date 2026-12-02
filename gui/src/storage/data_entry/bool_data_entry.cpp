@@ -18,6 +18,7 @@ void BoolDataEntry::fillLayout()
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     layout->addWidget(check_box_);
+    layout->addStretch();
 }
 
 reflector::box BoolDataEntry::makePayload() const

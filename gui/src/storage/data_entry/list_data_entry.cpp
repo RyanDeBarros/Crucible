@@ -17,6 +17,7 @@ void ListDataEntry::fillLayout()
     layout->setSpacing(0);
     // TODO
     //layout->addWidget();
+    layout->addStretch();
 }
 
 reflector::box ListDataEntry::makePayload() const

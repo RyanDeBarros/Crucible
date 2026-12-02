@@ -19,6 +19,7 @@ void FloatDataEntry::fillLayout()
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     layout->addWidget(spin_box_);
+    layout->addStretch();
 }
 
 reflector::box FloatDataEntry::makePayload() const

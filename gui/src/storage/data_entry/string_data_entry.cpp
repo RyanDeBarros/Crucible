@@ -18,6 +18,7 @@ void StringDataEntry::fillLayout()
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     layout->addWidget(line_edit_);
+    layout->addStretch();
 }
 
 reflector::box StringDataEntry::makePayload() const
