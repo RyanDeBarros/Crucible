@@ -4,7 +4,7 @@
 
 #include <crucible/core/modules/module_registry.hpp>
 
-#include <crucible/core/utility/utility.hpp>
+#include <crucible/core/util/utility.hpp>
 
 namespace crucible::core::typing
 {

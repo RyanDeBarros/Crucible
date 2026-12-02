@@ -2,7 +2,7 @@
 
 #include <crucible/core/modules/module.hpp>
 
-#include <crucible/core/utility/registry.hpp>
+#include <crucible/core/util/registry.hpp>
 
 namespace crucible::core::modules
 {

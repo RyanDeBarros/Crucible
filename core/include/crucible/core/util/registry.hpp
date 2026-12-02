@@ -1,6 +1,6 @@
 #pragma once
 
-#include <crucible/core/utility/utility.hpp> // TODO rename folder to "util"
+#include <crucible/core/util/utility.hpp>
 
 #include <array>
 #include <memory>

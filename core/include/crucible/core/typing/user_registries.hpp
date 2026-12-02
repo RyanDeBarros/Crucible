@@ -2,7 +2,7 @@
 
 #include <crucible/core/typing/kind.hpp>
 
-#include <crucible/core/utility/registry.hpp>
+#include <crucible/core/util/registry.hpp>
 
 namespace crucible::core::typing
 {

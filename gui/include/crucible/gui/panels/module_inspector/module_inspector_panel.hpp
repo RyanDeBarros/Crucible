@@ -1,6 +1,6 @@
 #pragma once
 
-#include <crucible/core/utility/utility.hpp>
+#include <crucible/core/util/utility.hpp>
 
 #include <QWidget>
 

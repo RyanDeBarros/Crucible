@@ -1,6 +1,6 @@
 #include <crucible/gui/util/item_delegates.hpp>
 
-#include <crucible/core/utility/optional_copy.hpp>
+#include <crucible/core/util/optional_copy.hpp>
 
 #include <QLineEdit>
 #include <QTimer>
