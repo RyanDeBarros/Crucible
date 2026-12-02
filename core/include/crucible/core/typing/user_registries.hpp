@@ -16,49 +16,9 @@ struct EnumTemplate
 };
 
 class EnumRegistry final
-    : public Registry<EnumTemplate, UserInstance>
+    : public Registry<EnumRegistry, EnumTemplate, UserInstance>
 {
-    using Super = Registry<EnumTemplate, UserInstance>;
-
 public:
-    class WriteView;
-
-    class ReadView
-        : public Super::ReadView<EnumRegistry, ReadView>
-    {
-    public:
-        using SuperView = Super::ReadView<EnumRegistry, ReadView>;
-        using Lock = Super::ReadLock<EnumRegistry, ReadView>;
-
-    protected:
-        friend Lock;
-        friend Super::WriteLock<EnumRegistry, WriteView, ReadView>;
-
-    public:
-        std::string enum_title(UserInstance user) const;
-        std::string enum_name(UserInstance user, uint64_t index) const;
-        uint64_t enum_count(UserInstance user) const;
-    };
-
-    class WriteView
-        : public Super::WriteView<EnumRegistry, WriteView, ReadView>
-    {
-    public:
-        using SuperView = Super::WriteView<EnumRegistry, WriteView, ReadView>;
-        using Lock = Super::WriteLock<EnumRegistry, WriteView, ReadView>;
-
-    protected:
-        friend Lock;
-
-    public:
-        std::string enum_title(UserInstance user) const;
-        std::string enum_name(UserInstance user, uint64_t index) const;
-        uint64_t enum_count(UserInstance user) const;
-    };
-
-    using WriteLock = WriteView::Lock;
-    using ReadLock = ReadView::Lock;
-
     WriteLock write();
     ReadLock read() const;
 };
@@ -75,58 +35,9 @@ struct StructTemplate
 };
 
 class StructRegistry final
-    : public Registry<StructTemplate, UserInstance>
+    : public Registry<StructRegistry, StructTemplate, UserInstance>
 {
-    using Super = Registry<StructTemplate, UserInstance>;
-
 public:
-    class WriteView;
-
-    class ReadView
-        : public Super::ReadView<StructRegistry, ReadView>
-    {
-    public:
-        using SuperView = Super::ReadView<StructRegistry, ReadView>;
-        using Lock = Super::ReadLock<StructRegistry, ReadView>;
-
-    protected:
-        friend Lock;
-        friend Super::WriteLock<StructRegistry, WriteView, ReadView>;
-
-    public:
-        std::string struct_title(UserInstance user) const;
-        size_t struct_field_count(UserInstance user) const;
-        std::string struct_field_name(UserInstance user, uint64_t index) const;
-        Type struct_field_type(UserInstance user, uint64_t index) const;
-        Type struct_field_type(UserInstance user, const std::string_view name) const;
-    };
-
-    class WriteView
-        : public Super::WriteView<StructRegistry, WriteView, ReadView>
-    {
-    public:
-        using SuperView = Super::WriteView<StructRegistry, WriteView, ReadView>;
-        using Lock = Super::WriteLock<StructRegistry, WriteView, ReadView>;
-
-    protected:
-        friend Lock;
-
-    public:
-        UserInstance add(StructTemplate tmpl);
-
-        std::string struct_title(UserInstance user) const;
-        size_t struct_field_count(UserInstance user) const;
-        std::string struct_field_name(UserInstance user, uint64_t index) const;
-        Type struct_field_type(UserInstance user, uint64_t index) const;
-        Type struct_field_type(UserInstance user, const std::string_view name) const;
-
-    private:
-        using SuperView::add;
-    };
-
-    using WriteLock = WriteView::Lock;
-    using ReadLock = ReadView::Lock;
-
     WriteLock write();
     ReadLock read() const;
 };
@@ -134,3 +45,57 @@ public:
 extern StructRegistry gStructRegistry;
 
 } // namespace crucible::core::typing
+
+namespace crucible::core
+{
+
+template<>
+class WriteView<typing::EnumRegistry>
+    : public WriteViewBase<typing::EnumRegistry>
+{
+public:
+    std::string enum_title(typing::UserInstance user) const;
+    std::string enum_name(typing::UserInstance user, uint64_t index) const;
+    uint64_t enum_count(typing::UserInstance user) const;
+};
+
+template<>
+class ReadView<typing::EnumRegistry>
+    : public ReadViewBase<typing::EnumRegistry>
+{
+public:
+    std::string enum_title(typing::UserInstance user) const;
+    std::string enum_name(typing::UserInstance user, uint64_t index) const;
+    uint64_t enum_count(typing::UserInstance user) const;
+};
+
+template<>
+class WriteView<typing::StructRegistry>
+    : public WriteViewBase<typing::StructRegistry>
+{
+public:
+    typing::UserInstance add(typing::StructTemplate tmpl);
+
+    std::string struct_title(typing::UserInstance user) const;
+    size_t struct_field_count(typing::UserInstance user) const;
+    std::string struct_field_name(typing::UserInstance user, uint64_t index) const;
+    typing::Type struct_field_type(typing::UserInstance user, uint64_t index) const;
+    typing::Type struct_field_type(typing::UserInstance user, const std::string_view name) const;
+
+private:
+    using WriteViewBase<typing::StructRegistry>::add;
+};
+
+template<>
+class ReadView<typing::StructRegistry>
+    : public ReadViewBase<typing::StructRegistry>
+{
+public:
+    std::string struct_title(typing::UserInstance user) const;
+    size_t struct_field_count(typing::UserInstance user) const;
+    std::string struct_field_name(typing::UserInstance user, uint64_t index) const;
+    typing::Type struct_field_type(typing::UserInstance user, uint64_t index) const;
+    typing::Type struct_field_type(typing::UserInstance user, const std::string_view name) const;
+};
+
+} // crucible::core

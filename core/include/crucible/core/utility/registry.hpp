@@ -1,5 +1,7 @@
 #pragma once
 
+#include <crucible/core/utility/utility.hpp> // TODO rename folder to "util"
+
 #include <array>
 #include <memory>
 #include <optional>
@@ -10,449 +12,67 @@
 namespace crucible::core
 {
 
-template<typename Element, typename Handle = size_t>
+// TODO move these classes to detail
+template<typename R>
+class WriteLock;
+
+template<typename R>
+class ReadLock;
+
+template<typename R>
+class WriteViewBase;
+
+template<typename R>
+class ReadViewBase;
+
+template<typename R>
+class WriteView
+    : public WriteViewBase<R>
+{
+    static_assert(kFalse<R>);
+};
+
+template<typename R>
+class ReadView
+    : public ReadViewBase<R>
+{
+    static_assert(kFalse<R>);
+};
+
+template<typename R>
+class WriteIterator;
+
+template<typename R>
+class ReadIterator;
+
+template<typename R>
+class WriteRange;
+
+template<typename R>
+class ReadRange;
+
+template<typename Derived, typename Element, typename Handle>
 class Registry
 {
 public:
-    // TODO pass R to all inner classes via CRTP on Registry level (or even Mut/Immut?)
-    // TODO these should not be inner classes, to allow for specialization instead of inheritance
-
-    template<typename R, typename Mut>
-    class WriteRange;
-
-    template<typename R, typename Immut>
-    class ReadRange;
-
-    template<typename R, typename Mut, typename Immut>
-    class WriteLock;
-
-    template<typename R, typename Immut>
-    class ReadLock;
-
-    template<typename R, typename Mut, typename Immut>
-    class WriteView;
-
-    template<typename R, typename Immut>
-    class ReadView;
-
-    template<typename R, typename Mut, typename Immut>
-    class WriteView
-    {
-        friend class WriteLock<R, Mut, Immut>;
-        friend class ReadView<R, Immut>;
-
-    protected:
-        R& registry_;
-
-        WriteView(R& registry)
-            : registry_(registry)
-        {
-        }
-
-    public:
-        R& registry()
-        {
-            return registry_;
-        }
-
-        const R& registry() const
-        {
-            return registry_;
-        }
-
-        Handle add(Element el)
-        {
-            return registry_.add_unsafe(std::move(el));
-        }
-
-        bool remove(Handle handle)
-        {
-            return registry_.remove_unsafe(handle);
-        }
-
-        bool exists(Handle handle) const
-        {
-            return registry_.exists_unsafe(handle);
-        }
-
-        const Element& get(Handle handle) const
-        {
-            return registry_.get_unsafe(handle);
-        }
-
-        Element& get(Handle handle)
-        {
-            return registry_.get_unsafe(handle);
-        }
-
-        WriteRange<R, Mut> write_range() const
-        {
-            return WriteRange<R, Mut>(static_cast<const Mut&>(*this));
-        }
-
-        ReadRange<R, Immut> read_range() const
-        {
-            return Immut(*this).range();
-        }
-
-        size_t size() const
-        {
-            return registry_.size_unsafe();
-        }
-
-        void clear()
-        {
-            registry_.clear_unsafe();
-        }
-
-        Handle peek_next_handle() const
-        {
-            return registry_.peek_next_handle_unsafe();
-        }
-    };
-
-    template<typename R, typename Immut>
-    class ReadView
-    {
-        friend class ReadLock<R, Immut>;
-
-    protected:
-        const R& registry_;
-
-        ReadView(const R& registry)
-            : registry_(registry)
-        {
-        }
-
-    public:
-        template<typename Mut>
-        ReadView(const Mut& v) // TODO must be WriteView
-            : registry_(v.registry_)
-        {
-        }
-
-        const R& registry() const
-        {
-            return registry_;
-        }
-
-        bool exists(Handle handle) const
-        {
-            return registry_.exists_unsafe(handle);
-        }
-
-        const Element& get(Handle handle) const
-        {
-            return registry_.get_unsafe(handle);
-        }
-        
-        ReadRange<R, Immut> range() const
-        {
-            return ReadRange<R, Immut>(static_cast<const Immut&>(*this));
-        }
-
-        size_t size() const
-        {
-            return registry_.size_unsafe();
-        }
-
-        Handle peek_next_handle() const
-        {
-            return registry_.peek_next_handle_unsafe();
-        }
-    };
-
-    template<typename R, typename Mut, typename Immut>
-    class WriteLock
-    {
-    protected:
-        R* registry_;
-        
-    private:
-        std::unique_lock<std::mutex> lock_;
-
-    public:
-        WriteLock(R& registry)
-            : registry_(&registry)
-            , lock_(registry.mutex_)
-        {
-        }
-
-        WriteLock(const WriteLock&) = delete;
-
-        WriteLock(WriteLock&& o) noexcept
-            : registry_(o.registry_)
-            , lock_(std::move(o.lock_))
-        {
-            o.registry_ = nullptr;
-        }
-
-        WriteLock& operator=(const WriteLock&) = delete;
-
-        WriteLock& operator=(WriteLock&& o) noexcept
-        {
-            if (this != &o)
-            {
-                registry_ = o.registry_;
-                lock_ = std::move(o.lock_);
-                o.registry_ = nullptr;
-            }
-
-            return *this;
-        }
-
-        Mut operator()()
-        {
-            return mut();
-        }
-
-        Immut operator()() const
-        {
-            return immut();
-        }
-
-        Mut mut() const
-        {
-            if (registry_ == nullptr)
-                throw std::runtime_error("Null pointer");
-
-            if (!lock_.owns_lock())
-                throw std::runtime_error("WriteLock does not own the mutex");
-
-            return Mut(*registry_);
-        }
-
-        Immut immut() const
-        {
-            return Immut(mut());
-        }
-    };
-
-    template<typename R, typename Immut>
-    class ReadLock
-    {
-        const R* registry_;
-        std::unique_lock<std::mutex> lock_;
-
-    public:
-        ReadLock(const R& registry)
-            : registry_(&registry)
-            , lock_(registry.mutex_)
-        {
-        }
-
-        ReadLock(const ReadLock&) = delete;
-
-        ReadLock(ReadLock&& o) noexcept
-            : registry_(o.registry_)
-            , lock_(std::move(o.lock_))
-        {
-            o.registry_ = nullptr;
-        }
-
-        ReadLock& operator=(const ReadLock&) = delete;
-
-        ReadLock& operator=(ReadLock&& o) noexcept
-        {
-            if (this != &o)
-            {
-                registry_ = o.registry_;
-                lock_ = std::move(o.lock_);
-                o.registry_ = nullptr;
-            }
-
-            return *this;
-        }
-
-        Immut operator()() const
-        {
-            return immut();
-        }
-
-        Immut immut() const
-        {
-            if (registry_ == nullptr)
-                throw std::runtime_error("Null pointer");
-
-            if (!lock_.owns_lock())
-                throw std::runtime_error("ReadLock does not own the mutex");
-
-            return Immut(*registry_);
-        }
-    };
-
-    template<typename R, typename Mut>
-    class WriteIterator
-    {
-    public:
-        struct Entry
-        {
-            Handle handle;
-            Element& element;
-        };
-
-    private:
-        const Mut& view_;
-        R& registry_;
-        Handle handle_ = 0;
-        Handle max_handle_ = 0;
-
-    public:
-        WriteIterator(const Mut& view, bool at_start)
-            : view_(view)
-            , registry_(view.registry())
-        {
-            max_handle_ = static_cast<Handle>(
-                (registry_.pages_.size() - 1) * Page::kSize + registry_.pages_.back()->filled); // TODO registry_.max_handle(lock_)
-
-            if (at_start)
-                advance();
-            else
-                handle_ = max_handle_ + 1;
-        }
-
-        WriteIterator& operator++()
-        {
-            advance();
-            return *this;
-        }
-
-        Entry operator*() const
-        {
-            return Entry{
-                .handle = handle_,
-                .element = view_.get(handle_)
-            };
-        }
-
-        bool operator!=(const WriteIterator& o) const
-        {
-            return handle_ != o.handle_;
-        }
-
-    private:
-        void advance()
-        {
-            while (handle_ <= max_handle_)
-            {
-                if (registry_.exists_unsafe(++handle_))
-                    break;
-            }
-        }
-    };
-
-    template<typename R, typename Immut>
-    class ReadIterator
-    {
-    public:
-        struct Entry
-        {
-            Handle handle;
-            const Element& element;
-        };
-
-    private:
-        const Immut& view_;
-        const R& registry_;
-        Handle handle_ = 0;
-        Handle max_handle_ = 0;
-
-    public:
-        ReadIterator(const Immut& view, bool at_start)
-            : view_(view)
-            , registry_(view.registry())
-        {
-            max_handle_ = static_cast<Handle>(
-                (registry_.pages_.size() - 1) * Page::kSize + registry_.pages_.back()->filled); // TODO registry_.max_handle(lock_)
-
-            if (at_start)
-                advance();
-            else
-                handle_ = max_handle_ + 1;
-        }
-
-        ReadIterator& operator++()
-        {
-            advance();
-            return *this;
-        }
-
-        Entry operator*() const
-        {
-            return Entry{
-                .handle = handle_,
-                .element = view_.get(handle_)
-            };
-        }
-
-        bool operator!=(const ReadIterator& o) const
-        {
-            return handle_ != o.handle_;
-        }
-
-    private:
-        void advance()
-        {
-            while (handle_ <= max_handle_)
-            {
-                if (registry_.exists_unsafe(++handle_))
-                    break;
-            }
-        }
-    };
-
-    template<typename R, typename Mut>
-    class WriteRange
-    {
-        template<typename R, typename Mut, typename Immut>
-        friend class WriteView;
-
-        const Mut& view_;
-
-    private:
-        WriteRange(const Mut& view)
-            : view_(view)
-        {
-        }
-
-    public:
-        WriteIterator<R, Mut> begin() const
-        {
-            return WriteIterator<R, Mut>(view_, true);
-        }
-
-        WriteIterator<R, Mut> end() const
-        {
-            return WriteIterator<R, Mut>(view_, false);
-        }
-    };
-
-    template<typename R, typename Immut>
-    class ReadRange
-    {
-        friend class ReadView<R, Immut>;
-
-        const Immut& view_;
-
-    private:
-        ReadRange(const Immut& view)
-            : view_(view)
-        {
-        }
-
-    public:
-        ReadIterator<R, Immut> begin() const
-        {
-            return ReadIterator<R, Immut>(view_, true);
-        }
-
-        ReadIterator<R, Immut> end() const
-        {
-            return ReadIterator<R, Immut>(view_, false);
-        }
-    };
+    using ElementType = Element;
+    using HandleType = Handle;
+
+    using WriteLock = WriteLock<Derived>;
+    using ReadLock = ReadLock<Derived>;
+    using WriteView = WriteView<Derived>;
+    using ReadView = ReadView<Derived>;
 
 private:
+    friend class WriteViewBase<Derived>;
+    friend class ReadViewBase<Derived>;
+    friend class WriteView;
+    friend class ReadView;
+    friend class WriteLock;
+    friend class ReadLock;
+    friend class WriteIterator<Derived>;
+    friend class ReadIterator<Derived>;
+
     struct Slot
     {
         std::optional<Element> el;
@@ -467,16 +87,7 @@ private:
         size_t filled = 0;
     };
 
-    template<typename R, typename Mut, typename Immut>
-    friend class WriteView;
-
-    template<typename R, typename Immut>
-    friend class ReadView;
-
-protected:
     mutable std::mutex mutex_; // TODO use shared_mutex and allow multiple simultaneous ReadLocks
-
-private:
     std::vector<std::unique_ptr<Page>> pages_;
     Handle free_head_ = 0;
     size_t count_ = 0;
@@ -594,6 +205,11 @@ protected:
         }
     }
 
+    Handle max_handle_unsafe() const
+    {
+        return static_cast<Handle>((pages_.size() - 1) * Page::kSize + pages_.back()->filled);
+    }
+
 private:
     bool get_indexes(Handle handle, size_t& page_index, size_t& slot_index) const
     {
@@ -646,6 +262,450 @@ private:
             return *slot;
         else
             throw std::logic_error("Handle does not exist");
+    }
+};
+
+template<typename R>
+class WriteRange
+{
+    friend class WriteViewBase<R>;
+    friend class WriteView<R>;
+
+    const WriteView<R>& view_;
+
+private:
+    WriteRange(const WriteView<R>& view)
+        : view_(view)
+    {
+    }
+
+public:
+    WriteIterator<R> begin() const
+    {
+        return WriteIterator<R>(view_, true);
+    }
+
+    WriteIterator<R> end() const
+    {
+        return WriteIterator<R>(view_, false);
+    }
+};
+
+template<typename R>
+class ReadRange
+{
+    friend class ReadViewBase<R>;
+    friend class ReadView<R>;
+
+    const ReadView<R>& view_;
+
+private:
+    ReadRange(const ReadView<R>& view)
+        : view_(view)
+    {
+    }
+
+public:
+    ReadIterator<R> begin() const
+    {
+        return ReadIterator<R>(view_, true);
+    }
+
+    ReadIterator<R> end() const
+    {
+        return ReadIterator<R>(view_, false);
+    }
+};
+
+template<typename R>
+class WriteViewBase
+{
+    friend class WriteLock<R>;
+    friend class ReadViewBase<R>;
+    friend class ReadView<R>;
+
+public:
+    using Element = typename R::ElementType;
+    using Handle = typename R::HandleType;
+
+protected:
+    R& registry_;
+
+    WriteViewBase(R& registry)
+        : registry_(registry)
+    {
+    }
+
+public:
+    WriteViewBase(const WriteViewBase&) = delete;
+    WriteViewBase(WriteViewBase&&) = delete;
+
+    R& registry()
+    {
+        return registry_;
+    }
+
+    const R& registry() const
+    {
+        return registry_;
+    }
+
+    Handle add(Element el)
+    {
+        return registry_.add_unsafe(std::move(el));
+    }
+
+    bool remove(Handle handle)
+    {
+        return registry_.remove_unsafe(handle);
+    }
+
+    bool exists(Handle handle) const
+    {
+        return registry_.exists_unsafe(handle);
+    }
+
+    const Element& get(Handle handle) const
+    {
+        return registry_.get_unsafe(handle);
+    }
+
+    Element& get(Handle handle)
+    {
+        return registry_.get_unsafe(handle);
+    }
+
+    WriteRange<R> write_range() const
+    {
+        return WriteRange<R>(static_cast<const WriteView<R>&>(*this));
+    }
+
+    ReadRange<R> read_range() const
+    {
+        return ReadView<R>(*this).range();
+    }
+
+    size_t size() const
+    {
+        return registry_.size_unsafe();
+    }
+
+    void clear()
+    {
+        registry_.clear_unsafe();
+    }
+
+    Handle peek_next_handle() const
+    {
+        return registry_.peek_next_handle_unsafe();
+    }
+
+    Handle max_handle() const
+    {
+        return registry_.max_handle_unsafe();
+    }
+};
+
+template<typename R>
+class ReadViewBase
+{
+    friend class ReadLock<R>;
+
+public:
+    using Element = typename R::ElementType;
+    using Handle = typename R::HandleType;
+
+protected:
+    const R& registry_;
+
+    ReadViewBase(const R& registry)
+        : registry_(registry)
+    {
+    }
+
+public:
+    ReadViewBase(const WriteViewBase<R>& v)
+        : registry_(v.registry_)
+    {
+    }
+
+    ReadViewBase(const ReadViewBase&) = delete;
+    ReadViewBase(ReadViewBase&&) = delete;
+
+    const R& registry() const
+    {
+        return registry_;
+    }
+
+    bool exists(Handle handle) const
+    {
+        return registry_.exists_unsafe(handle);
+    }
+
+    const Element& get(Handle handle) const
+    {
+        return registry_.get_unsafe(handle);
+    }
+
+    ReadRange<R> range() const
+    {
+        return ReadRange<R>(static_cast<const ReadView<R>&>(*this));
+    }
+
+    size_t size() const
+    {
+        return registry_.size_unsafe();
+    }
+
+    Handle peek_next_handle() const
+    {
+        return registry_.peek_next_handle_unsafe();
+    }
+
+    Handle max_handle() const
+    {
+        return registry_.max_handle_unsafe();
+    }
+};
+
+template<typename R>
+class WriteLock
+{
+protected:
+    R* registry_;
+
+private:
+    std::unique_lock<std::mutex> lock_;
+
+public:
+    WriteLock(R& registry)
+        : registry_(&registry)
+        , lock_(registry.mutex_)
+    {
+    }
+
+    WriteLock(const WriteLock&) = delete;
+
+    WriteLock(WriteLock&& o) noexcept
+        : registry_(o.registry_)
+        , lock_(std::move(o.lock_))
+    {
+        o.registry_ = nullptr;
+    }
+
+    WriteLock& operator=(const WriteLock&) = delete;
+
+    WriteLock& operator=(WriteLock&& o) noexcept
+    {
+        if (this != &o)
+        {
+            registry_ = o.registry_;
+            lock_ = std::move(o.lock_);
+            o.registry_ = nullptr;
+        }
+
+        return *this;
+    }
+
+    WriteView<R> operator()()
+    {
+        return mut();
+    }
+
+    ReadView<R> operator()() const
+    {
+        return immut();
+    }
+
+    WriteView<R> mut() const
+    {
+        if (registry_ == nullptr)
+            throw std::runtime_error("Null pointer");
+
+        if (!lock_.owns_lock())
+            throw std::runtime_error("WriteLock does not own the mutex");
+
+        return WriteView<R>(*registry_);
+    }
+
+    ReadView<R> immut() const
+    {
+        return ReadView<R>(mut());
+    }
+};
+
+template<typename R>
+class ReadLock
+{
+    const R* registry_;
+    std::unique_lock<std::mutex> lock_;
+
+public:
+    ReadLock(const R& registry)
+        : registry_(&registry)
+        , lock_(registry.mutex_)
+    {
+    }
+
+    ReadLock(const ReadLock&) = delete;
+
+    ReadLock(ReadLock&& o) noexcept
+        : registry_(o.registry_)
+        , lock_(std::move(o.lock_))
+    {
+        o.registry_ = nullptr;
+    }
+
+    ReadLock& operator=(const ReadLock&) = delete;
+
+    ReadLock& operator=(ReadLock&& o) noexcept
+    {
+        if (this != &o)
+        {
+            registry_ = o.registry_;
+            lock_ = std::move(o.lock_);
+            o.registry_ = nullptr;
+        }
+
+        return *this;
+    }
+
+    ReadView<R> operator()() const
+    {
+        return immut();
+    }
+
+    ReadView<R> immut() const
+    {
+        if (registry_ == nullptr)
+            throw std::runtime_error("Null pointer");
+
+        if (!lock_.owns_lock())
+            throw std::runtime_error("ReadLock does not own the mutex");
+
+        return ReadView<R>(*registry_);
+    }
+};
+
+template<typename R>
+class WriteIterator
+{
+public:
+    using Element = typename R::ElementType;
+    using Handle = typename R::HandleType;
+
+    struct Entry
+    {
+        Handle handle;
+        Element& element;
+    };
+
+private:
+    const WriteView<R>& view_;
+    R& registry_;
+    Handle handle_ = 0;
+    Handle max_handle_ = 0;
+
+public:
+    WriteIterator(const WriteView<R>& view, bool at_start)
+        : view_(view)
+        , registry_(view.registry())
+        , max_handle_(view.max_handle())
+    {
+        if (at_start)
+            advance();
+        else
+            handle_ = max_handle_ + 1;
+    }
+
+    WriteIterator& operator++()
+    {
+        advance();
+        return *this;
+    }
+
+    Entry operator*() const
+    {
+        return Entry{
+            .handle = handle_,
+            .element = view_.get(handle_)
+        };
+    }
+
+    bool operator!=(const WriteIterator& o) const
+    {
+        return handle_ != o.handle_;
+    }
+
+private:
+    void advance()
+    {
+        while (handle_ <= max_handle_)
+        {
+            if (registry_.exists_unsafe(++handle_))
+                break;
+        }
+    }
+};
+
+template<typename R>
+class ReadIterator
+{
+public:
+    using Element = typename R::ElementType;
+    using Handle = typename R::HandleType;
+
+    struct Entry
+    {
+        Handle handle;
+        const Element& element;
+    };
+
+private:
+    const ReadView<R>& view_;
+    const R& registry_;
+    Handle handle_ = 0;
+    Handle max_handle_ = 0;
+
+public:
+    ReadIterator(const ReadView<R>& view, bool at_start)
+        : view_(view)
+        , registry_(view.registry())
+        , max_handle_(view.max_handle())
+    {
+        if (at_start)
+            advance();
+        else
+            handle_ = max_handle_ + 1;
+    }
+
+    ReadIterator& operator++()
+    {
+        advance();
+        return *this;
+    }
+
+    Entry operator*() const
+    {
+        return Entry{
+            .handle = handle_,
+            .element = view_.get(handle_)
+        };
+    }
+
+    bool operator!=(const ReadIterator& o) const
+    {
+        return handle_ != o.handle_;
+    }
+
+private:
+    void advance()
+    {
+        while (handle_ <= max_handle_)
+        {
+            if (registry_.exists_unsafe(++handle_))
+                break;
+        }
     }
 };
 

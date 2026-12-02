@@ -8,46 +8,9 @@ namespace crucible::core::modules
 {
 
 class ModuleRegistry
-    : public Registry<Module, ModuleId>
+    : public Registry<ModuleRegistry, Module, ModuleId>
 {
-    using Super = Registry<Module, ModuleId>;
-
 public:
-    class WriteView;
-
-    class ReadView
-        : public Super::ReadView<ModuleRegistry, ReadView>
-    {
-    public:
-        using SuperView = Super::ReadView<ModuleRegistry, ReadView>;
-        using Lock = Super::ReadLock<ModuleRegistry, ReadView>;
-
-    protected:
-        friend Lock;
-        friend Super::WriteLock<ModuleRegistry, WriteView, ReadView>;
-
-    public:
-        typing::Type module_type(ModuleId id) const;
-    };
-
-    class WriteView
-        : public Super::WriteView<ModuleRegistry, WriteView, ReadView>
-    {
-    public:
-        using SuperView = Super::WriteView<ModuleRegistry, WriteView, ReadView>;
-        using Lock = Super::WriteLock<ModuleRegistry, WriteView, ReadView>;
-
-    protected:
-        friend Lock;
-
-    public:
-        ModuleId create(typing::Storage storage, Metadata metadata);
-        typing::Type module_type(ModuleId id) const;
-    };
-
-    using WriteLock = WriteView::Lock;
-    using ReadLock = ReadView::Lock;
-
     WriteLock write();
     ReadLock read() const;
 };
@@ -55,3 +18,25 @@ public:
 extern ModuleRegistry gModuleRegistry;
 
 } // crucible::core::modules
+
+namespace crucible::core
+{
+
+template<>
+class ReadView<modules::ModuleRegistry>
+    : public ReadViewBase<modules::ModuleRegistry>
+{
+public:
+    typing::Type module_type(modules::ModuleId id) const;
+};
+
+template<>
+class WriteView<modules::ModuleRegistry>
+    : public WriteViewBase<modules::ModuleRegistry>
+{
+public:
+    modules::ModuleId create(typing::Storage storage, modules::Metadata metadata);
+    typing::Type module_type(modules::ModuleId id) const;
+};
+
+} // crucible::core
