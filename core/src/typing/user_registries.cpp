@@ -10,16 +10,6 @@ namespace crucible::core::typing
 EnumRegistry gEnumRegistry{};
 StructRegistry gStructRegistry{};
 
-EnumRegistry::WriteLock EnumRegistry::write()
-{
-    return WriteLock(*this);
-}
-
-EnumRegistry::ReadLock EnumRegistry::read() const
-{
-    return ReadLock(*this);
-}
-
 bool StructTemplate::valid() const
 {
     std::unordered_set<std::string> names;
@@ -38,19 +28,9 @@ void StructTemplate::assert_valid() const
         throw std::logic_error("Struct template has duplicate field names");
 }
 
-StructRegistry::WriteLock StructRegistry::write()
-{
-    return WriteLock(*this);
-}
-
-StructRegistry::ReadLock StructRegistry::read() const
-{
-    return ReadLock(*this);
-}
-
 } // namespace crucible::core::typing
 
-namespace crucible::core
+namespace crucible::core::detail
 {
 
 using namespace typing;
@@ -179,4 +159,4 @@ Type ReadView<StructRegistry>::struct_field_type(UserInstance user, const std::s
     throw std::logic_error("Struct field does not exist");
 }
 
-} // crucible::core
+} // crucible::core::detail

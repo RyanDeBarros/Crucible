@@ -18,9 +18,6 @@ struct EnumTemplate
 class EnumRegistry final
     : public Registry<EnumRegistry, EnumTemplate, UserInstance>
 {
-public:
-    WriteLock write();
-    ReadLock read() const;
 };
 
 extern EnumRegistry gEnumRegistry;
@@ -37,16 +34,13 @@ struct StructTemplate
 class StructRegistry final
     : public Registry<StructRegistry, StructTemplate, UserInstance>
 {
-public:
-    WriteLock write();
-    ReadLock read() const;
 };
 
 extern StructRegistry gStructRegistry;
 
 } // namespace crucible::core::typing
 
-namespace crucible::core
+namespace crucible::core::detail
 {
 
 template<>
@@ -98,4 +92,4 @@ public:
     typing::Type struct_field_type(typing::UserInstance user, const std::string_view name) const;
 };
 
-} // crucible::core
+} // crucible::core::detail

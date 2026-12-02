@@ -5,19 +5,9 @@ namespace crucible::core::modules
 
 ModuleRegistry gModuleRegistry{};
 
-ModuleRegistry::WriteLock ModuleRegistry::write()
-{
-    return WriteLock(*this);
-}
-
-ModuleRegistry::ReadLock ModuleRegistry::read() const
-{
-    return ReadLock(*this);
-}
-
 } // crucible::core::modules
 
-namespace crucible::core
+namespace crucible::core::detail
 {
 
 using namespace modules;
@@ -39,4 +29,4 @@ typing::Type ReadView<ModuleRegistry>::module_type(ModuleId id) const
     return get(id).storage.type();
 }
 
-} // crucible::core
+} // crucible::core::detail

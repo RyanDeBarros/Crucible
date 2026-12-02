@@ -12,7 +12,9 @@
 namespace crucible::core
 {
 
-// TODO move these classes to detail
+namespace detail
+{
+
 template<typename R>
 class WriteLock;
 
@@ -51,6 +53,8 @@ class WriteRange;
 template<typename R>
 class ReadRange;
 
+} // crucible::core::detail
+
 template<typename Derived, typename Element, typename Handle>
 class Registry
 {
@@ -58,20 +62,21 @@ public:
     using ElementType = Element;
     using HandleType = Handle;
 
-    using WriteLock = WriteLock<Derived>;
-    using ReadLock = ReadLock<Derived>;
-    using WriteView = WriteView<Derived>;
-    using ReadView = ReadView<Derived>;
+    using WriteLock = detail::WriteLock<Derived>;
+    using ReadLock = detail::ReadLock<Derived>;
+    using WriteView = detail::WriteView<Derived>;
+    using ReadView = detail::ReadView<Derived>;
 
 private:
-    friend class WriteViewBase<Derived>;
-    friend class ReadViewBase<Derived>;
     friend class WriteView;
     friend class ReadView;
     friend class WriteLock;
     friend class ReadLock;
-    friend class WriteIterator<Derived>;
-    friend class ReadIterator<Derived>;
+
+    friend class detail::WriteViewBase<Derived>;
+    friend class detail::ReadViewBase<Derived>;
+    friend class detail::WriteIterator<Derived>;
+    friend class detail::ReadIterator<Derived>;
 
     struct Slot
     {
@@ -98,7 +103,17 @@ public:
         pages_.emplace_back(std::make_unique<Page>());
     }
 
-protected:
+    WriteLock write()
+    {
+        return WriteLock(static_cast<Derived&>(*this));
+    }
+
+    ReadLock read() const
+    {
+        return ReadLock(static_cast<const Derived&>(*this));
+    }
+
+private:
     Handle add_unsafe(Element el)
     {
         Handle handle;
@@ -210,7 +225,6 @@ protected:
         return static_cast<Handle>((pages_.size() - 1) * Page::kSize + pages_.back()->filled);
     }
 
-private:
     bool get_indexes(Handle handle, size_t& page_index, size_t& slot_index) const
     {
         if (handle == 0)
@@ -264,6 +278,9 @@ private:
             throw std::logic_error("Handle does not exist");
     }
 };
+
+namespace detail
+{
 
 template<typename R>
 class WriteRange
@@ -708,5 +725,7 @@ private:
         }
     }
 };
+
+} // crucible::core::detail
 
 } // crucible::core

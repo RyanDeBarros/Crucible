@@ -7,19 +7,16 @@
 namespace crucible::core::modules
 {
 
-class ModuleRegistry
+class ModuleRegistry final
     : public Registry<ModuleRegistry, Module, ModuleId>
 {
-public:
-    WriteLock write();
-    ReadLock read() const;
 };
 
 extern ModuleRegistry gModuleRegistry;
 
 } // crucible::core::modules
 
-namespace crucible::core
+namespace crucible::core::detail
 {
 
 template<>
@@ -39,4 +36,4 @@ public:
     typing::Type module_type(modules::ModuleId id) const;
 };
 
-} // crucible::core
+} // crucible::core::detail
