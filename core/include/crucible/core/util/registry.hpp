@@ -285,209 +285,6 @@ namespace detail
 {
 
 template<typename R>
-class WriteRange
-{
-    friend class WriteViewBase<R>;
-    friend class WriteView<R>;
-
-    const WriteView<R>& view_;
-
-private:
-    WriteRange(const WriteView<R>& view)
-        : view_(view)
-    {
-    }
-
-public:
-    WriteIterator<R> begin() const
-    {
-        return WriteIterator<R>(view_, true);
-    }
-
-    WriteIterator<R> end() const
-    {
-        return WriteIterator<R>(view_, false);
-    }
-};
-
-template<typename R>
-class ReadRange
-{
-    friend class ReadViewBase<R>;
-    friend class ReadView<R>;
-
-    const ReadView<R>& view_;
-
-private:
-    ReadRange(const ReadView<R>& view)
-        : view_(view)
-    {
-    }
-
-public:
-    ReadIterator<R> begin() const
-    {
-        return ReadIterator<R>(view_, true);
-    }
-
-    ReadIterator<R> end() const
-    {
-        return ReadIterator<R>(view_, false);
-    }
-};
-
-template<typename R>
-class WriteViewBase
-{
-    friend class WriteLock<R>;
-    friend class ReadViewBase<R>;
-    friend class ReadView<R>;
-
-public:
-    using Element = typename R::ElementType;
-    using Handle = typename R::HandleType;
-
-protected:
-    R& registry_;
-
-    WriteViewBase(R& registry)
-        : registry_(registry)
-    {
-    }
-
-public:
-    WriteViewBase(const WriteViewBase&) = delete;
-    WriteViewBase(WriteViewBase&&) = delete;
-
-    R& registry()
-    {
-        return registry_;
-    }
-
-    const R& registry() const
-    {
-        return registry_;
-    }
-
-    Handle add(Element el)
-    {
-        return registry_.add_unsafe(std::move(el));
-    }
-
-    bool remove(Handle handle)
-    {
-        return registry_.remove_unsafe(handle);
-    }
-
-    bool exists(Handle handle) const
-    {
-        return registry_.exists_unsafe(handle);
-    }
-
-    const Element& get(Handle handle) const
-    {
-        return registry_.get_unsafe(handle);
-    }
-
-    Element& get(Handle handle)
-    {
-        return registry_.get_unsafe(handle);
-    }
-
-    WriteRange<R> write_range() const
-    {
-        return WriteRange<R>(static_cast<const WriteView<R>&>(*this));
-    }
-
-    ReadRange<R> read_range() const
-    {
-        return ReadView<R>(*this).range();
-    }
-
-    size_t size() const
-    {
-        return registry_.size_unsafe();
-    }
-
-    void clear()
-    {
-        registry_.clear_unsafe();
-    }
-
-    Handle peek_next_handle() const
-    {
-        return registry_.peek_next_handle_unsafe();
-    }
-
-    Handle max_handle() const
-    {
-        return registry_.max_handle_unsafe();
-    }
-};
-
-template<typename R>
-class ReadViewBase
-{
-    friend class ReadLock<R>;
-
-public:
-    using Element = typename R::ElementType;
-    using Handle = typename R::HandleType;
-
-protected:
-    const R& registry_;
-
-    ReadViewBase(const R& registry)
-        : registry_(registry)
-    {
-    }
-
-public:
-    ReadViewBase(const WriteViewBase<R>& v)
-        : registry_(v.registry_)
-    {
-    }
-
-    ReadViewBase(const ReadViewBase&) = delete;
-    ReadViewBase(ReadViewBase&&) = delete;
-
-    const R& registry() const
-    {
-        return registry_;
-    }
-
-    bool exists(Handle handle) const
-    {
-        return registry_.exists_unsafe(handle);
-    }
-
-    const Element& get(Handle handle) const
-    {
-        return registry_.get_unsafe(handle);
-    }
-
-    ReadRange<R> range() const
-    {
-        return ReadRange<R>(static_cast<const ReadView<R>&>(*this));
-    }
-
-    size_t size() const
-    {
-        return registry_.size_unsafe();
-    }
-
-    Handle peek_next_handle() const
-    {
-        return registry_.peek_next_handle_unsafe();
-    }
-
-    Handle max_handle() const
-    {
-        return registry_.max_handle_unsafe();
-    }
-};
-
-template<typename R>
 class WriteLock
 {
 protected:
@@ -607,6 +404,157 @@ public:
 };
 
 template<typename R>
+class WriteViewBase
+{
+    friend class WriteLock<R>;
+    friend class ReadViewBase<R>;
+    friend class ReadView<R>;
+
+public:
+    using Element = typename R::ElementType;
+    using Handle = typename R::HandleType;
+
+protected:
+    R& registry_;
+
+    WriteViewBase(R& registry)
+        : registry_(registry)
+    {
+    }
+
+public:
+    WriteViewBase(const WriteViewBase&) = delete;
+    WriteViewBase(WriteViewBase&&) = delete;
+
+    R& registry()
+    {
+        return registry_;
+    }
+
+    const R& registry() const
+    {
+        return registry_;
+    }
+
+    Handle add(Element el)
+    {
+        return registry_.add_unsafe(std::move(el));
+    }
+
+    bool remove(Handle handle)
+    {
+        return registry_.remove_unsafe(handle);
+    }
+
+    bool exists(Handle handle) const
+    {
+        return registry_.exists_unsafe(handle);
+    }
+
+    const Element& get(Handle handle) const
+    {
+        return registry_.get_unsafe(handle);
+    }
+
+    Element& get(Handle handle)
+    {
+        return registry_.get_unsafe(handle);
+    }
+
+    WriteRange<R> write_range() const
+    {
+        return WriteRange<R>(registry_);
+    }
+
+    ReadRange<R> read_range() const
+    {
+        return ReadRange<R>(registry_);
+    }
+
+    size_t size() const
+    {
+        return registry_.size_unsafe();
+    }
+
+    void clear()
+    {
+        registry_.clear_unsafe();
+    }
+
+    Handle peek_next_handle() const
+    {
+        return registry_.peek_next_handle_unsafe();
+    }
+
+    Handle max_handle() const
+    {
+        return registry_.max_handle_unsafe();
+    }
+};
+
+template<typename R>
+class ReadViewBase
+{
+    friend class ReadLock<R>;
+
+public:
+    using Element = typename R::ElementType;
+    using Handle = typename R::HandleType;
+
+protected:
+    const R& registry_;
+
+    ReadViewBase(const R& registry)
+        : registry_(registry)
+    {
+    }
+
+public:
+    ReadViewBase(const WriteViewBase<R>& v)
+        : registry_(v.registry_)
+    {
+    }
+
+    ReadViewBase(const ReadViewBase&) = delete;
+    ReadViewBase(ReadViewBase&&) = delete;
+
+    const R& registry() const
+    {
+        return registry_;
+    }
+
+    bool exists(Handle handle) const
+    {
+        return registry_.exists_unsafe(handle);
+    }
+
+    const Element& get(Handle handle) const
+    {
+        return registry_.get_unsafe(handle);
+    }
+
+    ReadRange<R> range() const
+    {
+        return ReadRange<R>(registry_);
+    }
+
+    size_t size() const
+    {
+        return registry_.size_unsafe();
+    }
+
+    Handle peek_next_handle() const
+    {
+        return registry_.peek_next_handle_unsafe();
+    }
+
+    Handle max_handle() const
+    {
+        return registry_.max_handle_unsafe();
+    }
+};
+
+template<typename R>
 class WriteIterator
 {
 public:
@@ -620,16 +568,14 @@ public:
     };
 
 private:
-    const WriteView<R>& view_;
     R& registry_;
     Handle handle_ = 0;
     Handle max_handle_ = 0;
 
 public:
-    WriteIterator(const WriteView<R>& view, bool at_start)
-        : view_(view)
-        , registry_(view.registry())
-        , max_handle_(view.max_handle())
+    WriteIterator(R& registry, bool at_start)
+        : registry_(registry)
+        , max_handle_(registry.max_handle_unsafe())
     {
         if (at_start)
             advance();
@@ -647,7 +593,7 @@ public:
     {
         return Entry{
             .handle = handle_,
-            .element = view_.get(handle_)
+            .element = registry_.get_unsafe(handle_)
         };
     }
 
@@ -681,16 +627,14 @@ public:
     };
 
 private:
-    const ReadView<R>& view_;
     const R& registry_;
     Handle handle_ = 0;
     Handle max_handle_ = 0;
 
 public:
-    ReadIterator(const ReadView<R>& view, bool at_start)
-        : view_(view)
-        , registry_(view.registry())
-        , max_handle_(view.max_handle())
+    ReadIterator(const R& registry, bool at_start)
+        : registry_(registry)
+        , max_handle_(registry.max_handle_unsafe())
     {
         if (at_start)
             advance();
@@ -708,7 +652,7 @@ public:
     {
         return Entry{
             .handle = handle_,
-            .element = view_.get(handle_)
+            .element = registry_.get_unsafe(handle_)
         };
     }
 
@@ -725,6 +669,60 @@ private:
             if (registry_.exists_unsafe(++handle_))
                 break;
         }
+    }
+};
+
+template<typename R>
+class WriteRange
+{
+    friend class WriteViewBase<R>;
+    friend class WriteView<R>;
+
+    R& registry_;
+
+private:
+    WriteRange(R& registry)
+        : registry_(registry)
+    {
+    }
+
+public:
+    WriteIterator<R> begin() const
+    {
+        return WriteIterator<R>(registry_, true);
+    }
+
+    WriteIterator<R> end() const
+    {
+        return WriteIterator<R>(registry_, false);
+    }
+};
+
+template<typename R>
+class ReadRange
+{
+    friend class WriteViewBase<R>;
+    friend class ReadViewBase<R>;
+    friend class WriteView<R>;
+    friend class ReadView<R>;
+
+    const R& registry_;
+
+private:
+    ReadRange(const R& registry)
+        : registry_(registry)
+    {
+    }
+
+public:
+    ReadIterator<R> begin() const
+    {
+        return ReadIterator<R>(registry_, true);
+    }
+
+    ReadIterator<R> end() const
+    {
+        return ReadIterator<R>(registry_, false);
     }
 };
 
