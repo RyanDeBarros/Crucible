@@ -6,7 +6,7 @@
 #include <memory>
 #include <optional>
 #include <stdexcept>
-#include <mutex>
+#include <shared_mutex>
 #include <vector>
 
 namespace crucible::core
@@ -68,6 +68,8 @@ public:
     using ReadView = detail::ReadView<Derived>;
 
 private:
+    using Mutex = std::shared_mutex;
+
     friend class WriteView;
     friend class ReadView;
     friend class WriteLock;
@@ -92,7 +94,7 @@ private:
         size_t filled = 0;
     };
 
-    mutable std::mutex mutex_; // TODO use shared_mutex and allow multiple simultaneous ReadLocks
+    mutable Mutex mutex_;
     std::vector<std::unique_ptr<Page>> pages_;
     Handle free_head_ = 0;
     size_t count_ = 0;
@@ -492,7 +494,7 @@ protected:
     R* registry_;
 
 private:
-    std::unique_lock<std::mutex> lock_;
+    std::unique_lock<typename R::Mutex> lock_;
 
 public:
     WriteLock(R& registry)
@@ -555,7 +557,7 @@ template<typename R>
 class ReadLock
 {
     const R* registry_;
-    std::unique_lock<std::mutex> lock_;
+    std::shared_lock<typename R::Mutex> lock_;
 
 public:
     ReadLock(const R& registry)
