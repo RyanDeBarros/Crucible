@@ -92,7 +92,7 @@ private:
     bool applyChanges();
     void cancelChanges();
 
-    QString titleError(const core::typing::EnumRegistry::ReadView& view) const;
+    QString titleError(core::typing::EnumRegistry::ReadView view) const;
     QString valueError() const;
 };
 

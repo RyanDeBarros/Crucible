@@ -66,12 +66,11 @@ public:
     using Handle = typename R::HandleType;
 
 private:
-    // TODO mutex?
     R* registry_;
     std::vector<Handle> listening_to_;
 
 public:
-    RegistryObserver(const detail::WriteView<R>& view)
+    RegistryObserver(detail::WriteView<R> view)
         : registry_(&view.registry())
     {
     }
@@ -161,7 +160,7 @@ public:
         listening_to_.erase(std::find(listening_to_.begin(), listening_to_.end(), handle));
     }
 
-    virtual void on_modify(Handle handle, const Element& new_element)
+    virtual void on_modify(Handle handle, const Element& modified)
     {
     }
 };
@@ -579,8 +578,8 @@ protected:
     }
 
 public:
-    WriteViewBase(const WriteViewBase&) = delete;
-    WriteViewBase(WriteViewBase&&) = delete;
+    WriteViewBase(const WriteViewBase&) = default;
+    WriteViewBase(WriteViewBase&&) = default;
 
     R& registry()
     {
@@ -682,8 +681,8 @@ public:
     {
     }
 
-    ReadViewBase(const ReadViewBase&) = delete;
-    ReadViewBase(ReadViewBase&&) = delete;
+    ReadViewBase(const ReadViewBase&) = default;
+    ReadViewBase(ReadViewBase&&) = default;
 
     const R& registry() const
     {

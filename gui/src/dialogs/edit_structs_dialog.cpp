@@ -471,7 +471,7 @@ void StructEditView::cancelChanges()
     loadStruct(user_);
 }
 
-QString StructEditView::titleError(const core::typing::StructRegistry::ReadView& view) const
+QString StructEditView::titleError(core::typing::StructRegistry::ReadView view) const
 {
     QString title = title_edit_->text();
     std::string std_title = title.toStdString();

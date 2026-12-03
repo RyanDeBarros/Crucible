@@ -51,8 +51,8 @@ static QColor colorForKind(TypeSelector::Kind kind)
 }
 
 TypeSelector::Entry::Entry(
-    const core::typing::EnumRegistry::ReadView& enum_view,
-    const core::typing::StructRegistry::ReadView& struct_view,
+    core::typing::EnumRegistry::ReadView enum_view,
+    core::typing::StructRegistry::ReadView struct_view,
     Simplex simplex)
     : name(simplexToString(enum_view, struct_view, simplex))
     , simplex(simplex)

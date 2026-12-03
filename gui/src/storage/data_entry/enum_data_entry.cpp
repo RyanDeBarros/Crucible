@@ -8,12 +8,31 @@
 namespace crucible::gui
 {
 
+struct EnumObserver
+    : public core::RegistryObserver<core::typing::EnumRegistry>
+{
+    using Super = core::RegistryObserver<core::typing::EnumRegistry>;
+
+    EnumDataEntry& data_entry;
+
+    EnumObserver(EnumDataEntry& data_entry)
+        : Super(core::typing::gEnumRegistry.write()())
+        , data_entry(data_entry)
+    {
+    }
+
+    void on_modify(Handle handle, const Element& modified) override
+    {
+        data_entry.configureItems();
+    }
+};
+
 EnumDataEntry::EnumDataEntry(UserInstance user, QWidget* parent)
     : DataEntryWidget(Type::make_enum(user), parent)
 {
     combo_box_ = new QComboBox(this);
 
-    // TODO call on enum change - observer system on Registry
+    enum_observer_ = std::make_unique<EnumObserver>(*this);
     configureItems();
 }
 

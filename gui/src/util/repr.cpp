@@ -6,8 +6,8 @@ namespace crucible::gui
 {
 
 QString typeToString(
-    const core::typing::EnumRegistry::ReadView& enum_view,
-    const core::typing::StructRegistry::ReadView& struct_view,
+    core::typing::EnumRegistry::ReadView enum_view,
+    core::typing::StructRegistry::ReadView struct_view,
     const core::typing::Type& type)
 {
     const auto simplex = type.simplex();
@@ -75,8 +75,8 @@ static QString builtin_repr(const core::typing::Kind kind)
 }
 
 QString simplexToString(
-    const core::typing::EnumRegistry::ReadView& enum_view,
-    const core::typing::StructRegistry::ReadView& struct_view,
+    core::typing::EnumRegistry::ReadView enum_view,
+    core::typing::StructRegistry::ReadView struct_view,
     const core::typing::Simplex simplex)
 {
     switch (simplex.kind)

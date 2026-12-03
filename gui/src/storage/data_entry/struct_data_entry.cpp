@@ -10,12 +10,31 @@
 namespace crucible::gui
 {
 
+struct StructObserver
+    : public core::RegistryObserver<core::typing::StructRegistry>
+{
+    using Super = core::RegistryObserver<core::typing::StructRegistry>;
+
+    StructDataEntry& data_entry;
+
+    StructObserver(StructDataEntry& data_entry)
+        : Super(core::typing::gStructRegistry.write()())
+        , data_entry(data_entry)
+    {
+    }
+
+    void on_modify(Handle handle, const Element& modified) override
+    {
+        data_entry.configureFields();
+    }
+};
+
 StructDataEntry::StructDataEntry(UserInstance user, QWidget* parent)
     : DataEntryWidget(Type::make_struct(user), parent)
 {
     tree_ = new StandardTree({ .show_hover = false }, this);
 
-    // TODO call on struct change - observer system on Registry
+    struct_observer_ = std::make_unique<StructObserver>(*this);
     configureFields();
 }
 

@@ -445,7 +445,7 @@ void EnumEditView::cancelChanges()
     loadEnum(user_);
 }
 
-QString EnumEditView::titleError(const core::typing::EnumRegistry::ReadView& view) const
+QString EnumEditView::titleError(core::typing::EnumRegistry::ReadView view) const
 {
     QString title = title_edit_->text();
     std::string std_title = title.toStdString();
