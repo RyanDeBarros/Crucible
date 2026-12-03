@@ -420,12 +420,12 @@ bool EnumEditView::applyChanges()
 
         if (error.isEmpty())
         {
-            auto& enum_data = lock().get(user_);
-            enum_data.title = title_edit_->text().toStdString();
+            auto enum_data = lock().set(user_);
+            enum_data->title = title_edit_->text().toStdString();
 
-            enum_data.names.clear();
+            enum_data->names.clear();
             for (const auto& name : model_->getElements())
-                enum_data.names.push_back(name.toStdString());
+                enum_data->names.push_back(name.toStdString());
         }
     }
 

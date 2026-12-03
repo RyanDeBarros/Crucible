@@ -446,12 +446,12 @@ bool StructEditView::applyChanges()
 
         if (error.isEmpty())
         {
-            auto& struct_data = lock().get(user_);
-            struct_data.title = title_edit_->text().toStdString();
+            auto struct_data = lock().set(user_);
+            struct_data->title = title_edit_->text().toStdString();
 
-            struct_data.fields.clear();
+            struct_data->fields.clear();
             for (const auto& field : model_->getElements())
-                struct_data.fields.push_back(std::make_pair(field.name.toStdString(), field.type.toType().value()));
+                struct_data->fields.push_back(std::make_pair(field.name.toStdString(), field.type.toType().value()));
         }
     }
 

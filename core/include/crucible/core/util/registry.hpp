@@ -1,5 +1,6 @@
 #pragma once
 
+#include <crucible/core/util/buffered_modif.hpp>
 #include <crucible/core/util/utility.hpp>
 
 #include <array>
@@ -7,6 +8,8 @@
 #include <optional>
 #include <stdexcept>
 #include <shared_mutex>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace crucible::core
@@ -55,6 +58,114 @@ class ReadRange;
 
 } // crucible::core::detail
 
+template<typename R>
+class RegistryObserver
+{
+public:
+    using Element = typename R::ElementType;
+    using Handle = typename R::HandleType;
+
+private:
+    // TODO mutex?
+    R* registry_;
+    std::vector<Handle> listening_to_;
+
+public:
+    RegistryObserver(const detail::WriteView<R>& view)
+        : registry_(&view.registry())
+    {
+    }
+
+    RegistryObserver(const RegistryObserver& o)
+        : registry_(o.registry_)
+    {
+        for (Handle h : o.listening_to_)
+            add_handle(h);
+    }
+
+    RegistryObserver(RegistryObserver&& o) noexcept
+        : registry_(o.registry_)
+    {
+        for (Handle h : o.listening_to_)
+        {
+            o.remove_handle(h);
+            add_handle(h);
+        }
+    }
+
+    virtual ~RegistryObserver()
+    {
+        for (Handle h : listening_to_)
+            remove_handle(h);
+    }
+
+    RegistryObserver& operator=(const RegistryObserver& o)
+    {
+        if (this != &o)
+        {
+            for (Handle h : listening_to_)
+                remove_handle(h);
+
+            registry_ = o.registry_;
+
+            for (Handle h : o.listening_to_)
+                add_handle(h);
+        }
+
+        return *this;
+    }
+
+    RegistryObserver& operator=(RegistryObserver&& o) noexcept
+    {
+        if (this != &o)
+        {
+            for (Handle h : listening_to_)
+                remove_handle(h);
+
+            registry_ = o.registry_;
+
+            for (Handle h : o.listening_to_)
+            {
+                o.remove_handle(h);
+                add_handle(h);
+            }
+        }
+
+        return *this;
+    }
+
+    void add_handle(Handle handle)
+    {
+        if (std::find(listening_to_.begin(), listening_to_.end(), handle) == listening_to_.end())
+        {
+            listening_to_.push_back(handle);
+            registry_->write()().add_observer(handle, this);
+        }
+    }
+
+    bool remove_handle(Handle handle)
+    {
+        auto it = std::find(listening_to_.begin(), listening_to_.end(), handle);
+        if (it != listening_to_.end())
+        {
+            listening_to_.erase(it);
+            registry_->write()().remove_observer(handle, this);
+            return true;
+        }
+        else
+            return false;
+    }
+
+    virtual void on_remove(Handle handle)
+    {
+        listening_to_.erase(std::find(listening_to_.begin(), listening_to_.end(), handle));
+    }
+
+    virtual void on_modify(Handle handle, const Element& new_element)
+    {
+    }
+};
+
 template<typename Derived, typename Element, typename Handle>
 class Registry
 {
@@ -98,6 +209,7 @@ private:
     std::vector<std::unique_ptr<Page>> pages_;
     Handle free_head_ = 0;
     size_t count_ = 0;
+    std::unordered_map<Handle, std::unordered_set<RegistryObserver<Derived>*>> observers_;
 
 public:
     Registry()
@@ -155,6 +267,12 @@ private:
             slot->next_free = free_head_;
             free_head_ = handle;
 
+            if (auto it = observers_.find(handle); it != observers_.end())
+            {
+                for (RegistryObserver<Derived>* observer : it->second)
+                    observer->on_remove(handle);
+            }
+
             --count_;
             return true;
         }
@@ -172,9 +290,31 @@ private:
         return *get_slot_unsafe(handle).el;
     }
 
-    Element& get_unsafe(Handle handle)
+    auto set_unsafe(Handle handle)
     {
-        return *get_slot_unsafe(handle).el;
+        struct Callback
+        {
+            Derived& registry;
+            Handle handle;
+
+            void operator()(const Element& el)
+            {
+                registry.on_modify_unsafe(handle, el);
+            }
+        };
+
+        return BufferedModif<Element, Callback>(
+            *get_slot_unsafe(handle).el,
+            Callback{ .registry = static_cast<Derived&>(*this), .handle = handle });
+    }
+
+    void on_modify_unsafe(Handle handle, const Element& el)
+    {
+        if (auto it = observers_.find(handle); it != observers_.end())
+        {
+            for (RegistryObserver<Derived>* observer : it->second)
+                observer->on_modify(handle, el);
+        }
     }
 
     size_t size_unsafe() const
@@ -278,6 +418,21 @@ private:
             return *slot;
         else
             throw std::logic_error("Handle does not exist");
+    }
+
+    void add_observer(Handle handle, RegistryObserver<Derived>* observer)
+    {
+        observers_[handle].insert(observer);
+    }
+
+    void remove_observer(Handle handle, RegistryObserver<Derived>* observer)
+    {
+        if (auto obs = observers_.find(handle); obs != observers_.end())
+        {
+            obs->second.erase(observer);
+            if (obs->second.empty())
+                observers_.erase(obs);
+        }
     }
 };
 
@@ -409,6 +564,7 @@ class WriteViewBase
     friend class WriteLock<R>;
     friend class ReadViewBase<R>;
     friend class ReadView<R>;
+    friend class RegistryObserver<R>;
 
 public:
     using Element = typename R::ElementType;
@@ -456,9 +612,9 @@ public:
         return registry_.get_unsafe(handle);
     }
 
-    Element& get(Handle handle)
+    auto set(Handle handle)
     {
-        return registry_.get_unsafe(handle);
+        return registry_.set_unsafe(handle);
     }
 
     WriteRange<R> write_range() const
@@ -489,6 +645,17 @@ public:
     Handle max_handle() const
     {
         return registry_.max_handle_unsafe();
+    }
+
+private:
+    void add_observer(Handle handle, RegistryObserver<R>* observer)
+    {
+        registry_.add_observer(handle, observer);
+    }
+
+    void remove_observer(Handle handle, RegistryObserver<R>* observer)
+    {
+        registry_.remove_observer(handle, observer);
     }
 };
 

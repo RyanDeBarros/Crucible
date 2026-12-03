@@ -15,7 +15,7 @@ using namespace modules;
 ModuleId WriteView<ModuleRegistry>::create(typing::Storage storage, Metadata metadata)
 {
     ModuleId id = registry_.add_unsafe({ .storage = std::move(storage), .metadata = std::move(metadata) });
-    registry_.get_unsafe(id).address = id;
+    registry_.set_unsafe(id)->address = id;
     return id;
 }
 
