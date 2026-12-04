@@ -268,13 +268,7 @@ QTableView* EnumEditView::initTable()
 
     TableModel::ColumnList columns{
         std::make_unique<DragHandleColumn<QString>>(),
-        std::make_unique<LabelColumn<QString>>(
-            [](size_t row, const QString& element, int role) -> QVariant {
-                if (role == Qt::DisplayRole)
-                    return QString::number(row);
-                else
-                    return {};
-            }),
+        makeCounterColumn<QString>(true),
         std::make_unique<LineEditColumn<QString>>(
             [](size_t row, const QString& element, int role) -> QVariant {
                 if (role == Qt::EditRole)

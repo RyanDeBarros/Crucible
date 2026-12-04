@@ -8,10 +8,6 @@ namespace crucible::gui
 SetDataEntry::SetDataEntry(const Type& element_type, QWidget* parent)
     : DataEntryWidget(Type::make_set(element_type), parent)
 {
-}
-
-void SetDataEntry::fillLayout()
-{
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);

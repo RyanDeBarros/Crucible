@@ -36,15 +36,11 @@ StructDataEntry::StructDataEntry(UserInstance user, QWidget* parent)
 
     struct_observer_ = std::make_unique<StructObserver>(*this);
     configureFields();
-}
 
-void StructDataEntry::fillLayout()
-{
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     layout->addWidget(tree_);
-    //layout->addStretch();
 }
 
 reflector::box StructDataEntry::makePayload() const
@@ -76,7 +72,6 @@ void StructDataEntry::configureFields()
     {
         auto* category = tree_->newCategory(QString::fromStdString(name));
         auto* widget = DataEntryWidget::makeNew(type);
-        widget->fillLayout();
         tree_->setItemWidget(new QTreeWidgetItem(category), 0, widget);
         field_widgets_.push_back(widget);
     }

@@ -24,7 +24,6 @@ public:
 
     virtual ~DataEntryWidget() = default;
 
-    virtual void fillLayout() {}
     virtual reflector::box makePayload() const = 0;
     
     const Type& type() const;

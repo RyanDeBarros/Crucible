@@ -211,3 +211,16 @@ struct std::hash<crucible::core::typing::JokerPayload>
 {
     size_t operator()(const crucible::core::typing::JokerPayload&) const;
 };
+
+#define CRUCIBLE_CORE_TYPING_PAYLOAD_GENERATOR(M, delim) \
+    M(crucible::core::typing::Kind::Bool, crucible::core::typing::BoolPayload) delim \
+    M(crucible::core::typing::Kind::Int, crucible::core::typing::IntPayload) delim \
+    M(crucible::core::typing::Kind::Float, crucible::core::typing::FloatPayload) delim \
+    M(crucible::core::typing::Kind::String, crucible::core::typing::StringPayload) delim \
+    M(crucible::core::typing::Kind::Pointer, crucible::core::typing::PointerPayload) delim \
+    M(crucible::core::typing::Kind::Enum, crucible::core::typing::EnumPayload) delim \
+    M(crucible::core::typing::Kind::List, crucible::core::typing::ListPayload) delim \
+    M(crucible::core::typing::Kind::Set, crucible::core::typing::SetPayload) delim \
+    M(crucible::core::typing::Kind::Map, crucible::core::typing::MapPayload) delim \
+    M(crucible::core::typing::Kind::Struct, crucible::core::typing::StructPayload) delim \
+    M(crucible::core::typing::Kind::Joker, crucible::core::typing::JokerPayload) \

@@ -15,7 +15,6 @@ class FloatDataEntry
 public:
     explicit FloatDataEntry(QWidget* parent = nullptr);
 
-    void fillLayout() override;
     reflector::box makePayload() const override;
 };
 

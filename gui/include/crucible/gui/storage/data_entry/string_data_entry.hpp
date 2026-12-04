@@ -15,7 +15,6 @@ class StringDataEntry
 public:
     explicit StringDataEntry(QWidget* parent = nullptr);
 
-    void fillLayout() override;
     reflector::box makePayload() const override;
 };
 

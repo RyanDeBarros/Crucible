@@ -1,8 +1,12 @@
 #pragma once
 
+#include <crucible/gui/util/icons.hpp>
+
 #include <QProxyStyle>
 #include <QStyledItemDelegate>
 #include <QTreeWidget>
+
+class QToolButton;
 
 namespace crucible::gui
 {
@@ -19,6 +23,20 @@ public:
         std::optional<int> spacer_role;
         int spacer_height = 8;
         bool show_hover = true;
+    };
+
+    struct CategoryConfig
+    {
+        struct InlineButton
+        {
+            Icon icon;
+            mutable QToolButton** button = nullptr;
+            QString tooltip;
+        };
+
+        bool bold = true;
+        bool italic = true;
+        std::vector<InlineButton> inline_buttons;
     };
 
 private:
@@ -62,7 +80,7 @@ private:
 public:
     explicit StandardTree(Config config = {}, QWidget* parent = nullptr);
 
-    QTreeWidgetItem* newCategory(const QString& title, bool bold = true, bool italic = true);
+    QTreeWidgetItem* newCategory(const QString& title, const CategoryConfig& config = {});
     QTreeWidgetItem* newSpacer(QTreeWidgetItem* parent = nullptr) const;
 
 protected:

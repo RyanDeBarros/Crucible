@@ -4,7 +4,9 @@
 
 #include <QApplication>
 #include <QHeaderView>
+#include <QHBoxLayout>
 #include <QPainter>
+#include <QToolButton>
 
 namespace crucible::gui
 {
@@ -23,8 +25,13 @@ void StandardTree::TreeStyle::drawPrimitive(
 {
     if (!config.show_hover)
     {
-        if (element == PE_PanelItemViewItem || element == PE_PanelItemViewRow)
+        if ((option->state & (State_MouseOver | State_Selected))
+            && (element == PE_PanelItemViewItem || element == PE_PanelItemViewRow))
+        {
             return;
+        }
+
+        // TODO else -> change colors - alternating colors + hover color overlap
     }
 
     if (element != PE_IndicatorBranch)
@@ -124,18 +131,42 @@ StandardTree::StandardTree(Config config, QWidget* parent)
     setItemDelegate(new TreeItemDelegate(config_, this));
 }
 
-QTreeWidgetItem* StandardTree::newCategory(const QString& title, bool bold, bool italic)
+QTreeWidgetItem* StandardTree::newCategory(const QString& title, const CategoryConfig& config)
 {
     auto* category = new QTreeWidgetItem(this, { title });
 
     QFont category_font = font();
-    category_font.setBold(bold);
-    category_font.setItalic(italic);
+    category_font.setBold(config.bold);
+    category_font.setItalic(config.italic);
     category->setFont(0, category_font);
 
     category->setForeground(0, palette().color(QPalette::Text));
     category->setFlags(category->flags() & ~Qt::ItemIsSelectable);
     category->setSizeHint(0, QSize(0, config_.category_height));
+
+    if (!config.inline_buttons.empty())
+    {
+        auto* widget = new QWidget(this);
+        auto* layout = new QHBoxLayout(widget);
+        layout->setContentsMargins(2, 0, 4, 0);
+        layout->addStretch();
+
+        for (const auto& inline_button : config.inline_buttons)
+        {
+            if (!inline_button.button)
+                continue; // TODO log warning
+
+            auto* button = new QToolButton(widget);
+            *inline_button.button = button;
+            button->setIcon(loadIcon(inline_button.icon));
+            button->setAutoRaise(true);
+            button->setToolTip(inline_button.tooltip);
+
+            layout->addWidget(button);
+        }
+        
+        setItemWidget(category, 0, widget);
+    }
 
     return category;
 }

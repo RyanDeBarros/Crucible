@@ -10,10 +10,7 @@ StringDataEntry::StringDataEntry(QWidget* parent)
     : DataEntryWidget(Type::make_string(), parent)
 {
     line_edit_ = new QLineEdit(this);
-}
 
-void StringDataEntry::fillLayout()
-{
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);

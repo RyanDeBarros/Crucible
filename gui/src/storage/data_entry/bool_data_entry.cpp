@@ -10,10 +10,7 @@ BoolDataEntry::BoolDataEntry(QWidget* parent)
     : DataEntryWidget(Type::make_bool(), parent)
 {
     check_box_ = new QCheckBox(tr("Value"), this);
-}
 
-void BoolDataEntry::fillLayout()
-{
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);

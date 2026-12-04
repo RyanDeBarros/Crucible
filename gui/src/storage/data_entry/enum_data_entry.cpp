@@ -32,17 +32,14 @@ EnumDataEntry::EnumDataEntry(UserInstance user, QWidget* parent)
 {
     combo_box_ = new QComboBox(this);
 
-    enum_observer_ = std::make_unique<EnumObserver>(*this);
-    configureItems();
-}
-
-void EnumDataEntry::fillLayout()
-{
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     layout->addWidget(combo_box_);
     layout->addStretch();
+
+    enum_observer_ = std::make_unique<EnumObserver>(*this);
+    configureItems();
 }
 
 reflector::box EnumDataEntry::makePayload() const

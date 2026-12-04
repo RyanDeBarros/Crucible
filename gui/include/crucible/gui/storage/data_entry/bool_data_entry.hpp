@@ -15,7 +15,6 @@ class BoolDataEntry
 public:
     explicit BoolDataEntry(QWidget* parent = nullptr);
 
-    void fillLayout() override;
     reflector::box makePayload() const override;
 };
 

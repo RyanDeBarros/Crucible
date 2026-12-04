@@ -11,10 +11,7 @@ IntDataEntry::IntDataEntry(QWidget* parent)
 {
     spin_box_ = new QSpinBox(this);
     spin_box_->setRange(std::numeric_limits<int>::min(), std::numeric_limits<int>::max());
-}
 
-void IntDataEntry::fillLayout()
-{
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);

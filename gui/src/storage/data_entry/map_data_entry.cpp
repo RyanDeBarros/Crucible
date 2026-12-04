@@ -8,10 +8,6 @@ namespace crucible::gui
 MapDataEntry::MapDataEntry(const Type& key_type, const Type& value_type, QWidget* parent)
     : DataEntryWidget(Type::make_map(key_type, value_type), parent)
 {
-}
-
-void MapDataEntry::fillLayout()
-{
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);

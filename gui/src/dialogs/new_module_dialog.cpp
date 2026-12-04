@@ -49,9 +49,7 @@ QFormLayout* NewModuleDialog::initHeader()
 
         if (auto selected_type = type_->type().toType())
         {
-            auto* widget = DataEntryWidget::makeNew(*selected_type, this);
-            widget->fillLayout();
-            data_entry_holder_->addWidget(widget);
+            data_entry_holder_->addWidget(DataEntryWidget::makeNew(*selected_type, this));
             data_entry_holder_->setCurrentIndex(0);
         }
     });
