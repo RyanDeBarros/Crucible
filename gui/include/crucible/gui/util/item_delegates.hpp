@@ -11,8 +11,6 @@ namespace crucible::gui
 class LabelDelegate
     : public QStyledItemDelegate
 {
-    Q_OBJECT;
-
 public:
     struct Config
     {
@@ -36,8 +34,6 @@ public:
 class IconDelegate
     : public QStyledItemDelegate
 {
-    Q_OBJECT;
-
 public:
     struct Config
     {
@@ -100,8 +96,6 @@ signals:
 class LineEditDelegate
     : public QStyledItemDelegate
 {
-    Q_OBJECT;
-
 public:
     struct Config
     {
@@ -117,18 +111,34 @@ public:
         Config config = {},
         QObject* parent = nullptr);
 
-    QWidget* createEditor(
-        QWidget* parent,
-        const QStyleOptionViewItem&,
-        const QModelIndex&) const override;
+    QWidget* createEditor(QWidget*, const QStyleOptionViewItem&, const QModelIndex&) const override;
 
-    void paint(
-        QPainter* painter,
-        const QStyleOptionViewItem& option,
-        const QModelIndex& index) const override;
+    void paint(QPainter*, const QStyleOptionViewItem&, const QModelIndex&) const override;
 
     void setEditorData(QWidget*, const QModelIndex&) const override;
     void setModelData(QWidget*, QAbstractItemModel*, const QModelIndex&) const override;
+};
+
+class GenericDelegate
+    : public QStyledItemDelegate
+{
+public:
+    struct Config
+    {
+        bool show_select_highlight = false;
+    };
+
+    using Func = std::function<QWidget*(QWidget* parent, size_t row)>;
+
+private:
+    Config config_;
+    Func func_;
+
+public:
+    explicit GenericDelegate(Func func, Config config = {}, QObject* parent = nullptr);
+
+    QWidget* createEditor(QWidget*, const QStyleOptionViewItem&, const QModelIndex&) const override;
+    void paint(QPainter*, const QStyleOptionViewItem&, const QModelIndex&) const override;
 };
 
 } // crucible::gui

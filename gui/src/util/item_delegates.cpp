@@ -162,4 +162,32 @@ void LineEditDelegate::setModelData(
     model->setData(index, edit->text(), Qt::EditRole);
 }
 
+GenericDelegate::GenericDelegate(Func func, Config config, QObject* parent)
+    : QStyledItemDelegate(parent)
+    , func_(std::move(func))
+    , config_(std::move(config))
+{
+}
+
+QWidget* GenericDelegate::createEditor(
+    QWidget* parent,
+    const QStyleOptionViewItem&,
+    const QModelIndex& index) const
+{
+    return func_(parent, index.row());
+}
+
+void GenericDelegate::paint(
+    QPainter* painter,
+    const QStyleOptionViewItem& option,
+    const QModelIndex& index) const
+{
+    OptionalCopy opt(option);
+
+    if (!config_.show_select_highlight)
+        opt.modify().state &= ~QStyle::State_Selected;
+
+    QStyledItemDelegate::paint(painter, *opt, index);
+}
+
 } // crucible::gui
