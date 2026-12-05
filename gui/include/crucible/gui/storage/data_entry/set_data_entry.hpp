@@ -24,6 +24,8 @@ private:
     void newItem();
     void clearItems();
     void removeItem(QTreeWidgetItem* item);
+
+    void checkDuplicates();
 };
 
 } // crucible::gui

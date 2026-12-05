@@ -14,6 +14,8 @@ MapDataEntry::MapDataEntry(const Type& key_type, const Type& value_type, QWidget
     // TODO
     //layout->addWidget();
     layout->addStretch();
+    
+    // TODO connect editingFinished
 }
 
 reflector::box MapDataEntry::makePayload() const

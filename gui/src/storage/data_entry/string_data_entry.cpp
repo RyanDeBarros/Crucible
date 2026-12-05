@@ -16,6 +16,8 @@ StringDataEntry::StringDataEntry(QWidget* parent)
     layout->setSpacing(0);
     layout->addWidget(line_edit_);
     layout->addStretch();
+
+    connect(line_edit_, &QLineEdit::editingFinished, this, &DataEntryWidget::editingFinished);
 }
 
 reflector::box StringDataEntry::makePayload() const

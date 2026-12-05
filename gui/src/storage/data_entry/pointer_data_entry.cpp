@@ -14,6 +14,8 @@ PointerDataEntry::PointerDataEntry(const Type& underlying_type, QWidget* parent)
     // TODO
     //layout->addWidget();
     layout->addStretch();
+
+    // TODO connect editingFinished
 }
 
 reflector::box PointerDataEntry::makePayload() const

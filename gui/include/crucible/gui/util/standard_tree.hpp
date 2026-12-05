@@ -38,6 +38,11 @@ public:
         bool italic = true;
         std::vector<InlineButton> inline_buttons;
     };
+    
+    enum Role
+    {
+        OutlineRole = Qt::UserRole + 100
+    };
 
 private:
     class TreeStyle
@@ -88,6 +93,16 @@ protected:
         QPainter* painter,
         const QStyleOptionViewItem& option,
         const QModelIndex& index) const override;
+
+    void paintEvent(QPaintEvent* event) override;
+
+public:
+    void removeOutline(QTreeWidgetItem& category);
+    void removeOutline(size_t row);
+    void addErrorOutline(QTreeWidgetItem& category);
+    void addErrorOutline(size_t row);
+    void addWarningOutline(QTreeWidgetItem& category);
+    void addWarningOutline(size_t row);
 };
 
 } // crucible::gui

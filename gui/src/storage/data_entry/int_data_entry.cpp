@@ -17,6 +17,8 @@ IntDataEntry::IntDataEntry(QWidget* parent)
     layout->setSpacing(0);
     layout->addWidget(spin_box_);
     layout->addStretch();
+    
+    connect(spin_box_, &QSpinBox::valueChanged, this, &DataEntryWidget::editingFinished);
 }
 
 reflector::box IntDataEntry::makePayload() const

@@ -17,6 +17,7 @@ JokerDataEntry::JokerDataEntry(QWidget* parent)
     //layout->addWidget();
     layout->addStretch();
 
+    // TODO connect editingFinished
 }
 
 reflector::box JokerDataEntry::makePayload() const

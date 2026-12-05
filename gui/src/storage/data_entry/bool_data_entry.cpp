@@ -16,6 +16,8 @@ BoolDataEntry::BoolDataEntry(QWidget* parent)
     layout->setSpacing(0);
     layout->addWidget(check_box_);
     layout->addStretch();
+
+    connect(check_box_, &QCheckBox::checkStateChanged, this, &DataEntryWidget::editingFinished);
 }
 
 reflector::box BoolDataEntry::makePayload() const

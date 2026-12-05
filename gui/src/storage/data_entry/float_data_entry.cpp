@@ -17,6 +17,8 @@ FloatDataEntry::FloatDataEntry(QWidget* parent)
     layout->setSpacing(0);
     layout->addWidget(spin_box_);
     layout->addStretch();
+
+    connect(spin_box_, &QDoubleSpinBox::valueChanged, this, &DataEntryWidget::editingFinished);
 }
 
 reflector::box FloatDataEntry::makePayload() const

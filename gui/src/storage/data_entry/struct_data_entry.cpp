@@ -74,6 +74,7 @@ void StructDataEntry::configureFields()
         auto* widget = DataEntryWidget::makeNew(type);
         tree_->setItemWidget(new QTreeWidgetItem(category), 0, widget);
         field_widgets_.push_back(widget);
+        connect(widget, &DataEntryWidget::editingFinished, this, &DataEntryWidget::editingFinished);
     }
 }
 

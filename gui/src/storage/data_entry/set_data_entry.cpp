@@ -2,6 +2,8 @@
 
 #include <crucible/gui/util/standard_tree.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>
+#include <crucible/gui/util/logger_include.hpp>
+#include <crucible/gui/util/outlines.hpp>
 
 #include <QHBoxLayout>
 #include <QPushButton>
@@ -84,15 +86,24 @@ void SetDataEntry::newItem()
 
     auto* widget = DataEntryWidget::makeNew(type().underlying(0));
     tree_->setItemWidget(new QTreeWidgetItem(category), 0, widget);
+    widget->setContentsMargins(4, 4, 4, 4);
     element_widgets_.push_back(widget);
 
     connect(delete_item, &QToolButton::clicked, this, [this, category]() { removeItem(category); });
+    connect(widget, &DataEntryWidget::editingFinished, this, &DataEntryWidget::editingFinished);
+    connect(widget, &DataEntryWidget::editingFinished, this, &SetDataEntry::checkDuplicates);
+
+    // TODO check duplicate new item
+
+    Q_EMIT editingFinished();
 }
 
 void SetDataEntry::clearItems()
 {
     tree_->clear();
     element_widgets_.clear();
+
+    Q_EMIT editingFinished();
 }
 
 void SetDataEntry::removeItem(QTreeWidgetItem* item)
@@ -103,6 +114,63 @@ void SetDataEntry::removeItem(QTreeWidgetItem* item)
 
     for (size_t i = row; i < tree_->topLevelItemCount(); ++i)
         tree_->topLevelItem(i)->setText(0, QString::number(i));
+
+    // TODO check if can remove warning from old duplicate
+
+    Q_EMIT editingFinished();
+}
+
+void SetDataEntry::checkDuplicates()
+{
+    std::unordered_set<size_t> duplicate_indexes;
+
+#define CHECK_DUPLICATES_DELIM
+#define CHECK_DUPLICATES(Kind, Payload) \
+    case Kind: \
+    { \
+        std::unordered_map<Payload, size_t> map; \
+        for (size_t i = 0; i < element_widgets_.size(); ++i) \
+        { \
+            if (auto [it, unique] = map.insert( \
+                { std::move(*element_widgets_[i]->makePayload().as<Payload>()), i }); !unique) \
+            { \
+                duplicate_indexes.insert(i); \
+                duplicate_indexes.insert(it->second); \
+            } \
+        } \
+        break; \
+    }
+
+    switch (type().underlying(0).simplex().kind)
+    {
+        CRUCIBLE_CORE_TYPING_PAYLOAD_GENERATOR(CHECK_DUPLICATES, CHECK_DUPLICATES_DELIM);
+    }
+
+#undef CHECK_DUPLICATES
+#undef CHECK_DUPLICATES_DELIM
+
+    for (size_t i = 0; i < element_widgets_.size(); ++i)
+    {
+        if (duplicate_indexes.contains(i))
+        {
+            tree_->addWarningOutline(i); // TODO this calls viewport().update() - that can be batched until the end of for-loop. Add a blocker mechanism for that
+            tree_->topLevelItem(i)->setToolTip(
+                0,
+                tr("Set already contains element. Duplicate items will be pruned."));
+        }
+        else
+        {
+            tree_->removeOutline(i);
+            tree_->topLevelItem(i)->setToolTip(0, {});
+        }
+        //syncWarningOutline(
+        //    //*tree_->topLevelItem(i)->treeWidget(),
+        //    *tree_->itemWidget(tree_->topLevelItem(i), 0),
+        //    //*tree_->widget(i),
+        //    //*element_widgets_[i],
+        //    duplicate_indexes.contains(i),
+        //    tr("Set already contains element. Duplicate items will be pruned."));
+    }
 }
 
 } // crucible::gui

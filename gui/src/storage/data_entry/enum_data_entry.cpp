@@ -38,6 +38,8 @@ EnumDataEntry::EnumDataEntry(UserInstance user, QWidget* parent)
     layout->addWidget(combo_box_);
     layout->addStretch();
 
+    connect(combo_box_, &QComboBox::currentTextChanged, this, &DataEntryWidget::editingFinished);
+
     enum_observer_ = std::make_unique<EnumObserver>(*this);
     configureItems();
 }

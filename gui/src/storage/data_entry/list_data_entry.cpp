@@ -85,12 +85,17 @@ void ListDataEntry::newItem()
     element_widgets_.push_back(widget);
 
     connect(delete_item, &QToolButton::clicked, this, [this, category]() { removeItem(category); });
+    connect(widget, &DataEntryWidget::editingFinished, this, &DataEntryWidget::editingFinished);
+
+    Q_EMIT editingFinished();
 }
 
 void ListDataEntry::clearItems()
 {
     tree_->clear();
     element_widgets_.clear();
+
+    Q_EMIT editingFinished();
 }
 
 void ListDataEntry::removeItem(QTreeWidgetItem* item)
@@ -101,6 +106,8 @@ void ListDataEntry::removeItem(QTreeWidgetItem* item)
 
     for (size_t i = row; i < tree_->topLevelItemCount(); ++i)
         tree_->topLevelItem(i)->setText(0, QString::number(i));
+
+    Q_EMIT editingFinished();
 }
 
 } // crucible::gui
