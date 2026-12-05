@@ -11,8 +11,6 @@
 #include <QTreeWidgetItem>
 #include <QVBoxLayout>
 
-// TODO warning outlines around equal elements - tooltip should just say duplicates will be removed - it shouldn't block the user from creating the set, except perhaps with a warning alert.
-
 namespace crucible::gui
 {
 
@@ -91,9 +89,11 @@ void SetDataEntry::newItem()
 
     connect(delete_item, &QToolButton::clicked, this, [this, category]() { removeItem(category); });
     connect(widget, &DataEntryWidget::editingFinished, this, &DataEntryWidget::editingFinished);
-    connect(widget, &DataEntryWidget::editingFinished, this, &SetDataEntry::checkDuplicates);
+    connect(widget, &DataEntryWidget::editingFinished, this, [this, category, widget]() {
+        syncDuplicates(duplicates_.check(category, widget->makePayload()));
+    });
 
-    // TODO check duplicate new item
+    syncDuplicates(duplicates_.check(category, widget->makePayload()));
 
     Q_EMIT editingFinished();
 }
@@ -102,6 +102,7 @@ void SetDataEntry::clearItems()
 {
     tree_->clear();
     element_widgets_.clear();
+    duplicates_.clear();
 
     Q_EMIT editingFinished();
 }
@@ -110,66 +111,31 @@ void SetDataEntry::removeItem(QTreeWidgetItem* item)
 {
     const size_t row = tree_->indexFromItem(item).row();
     element_widgets_.erase(element_widgets_.begin() + row);
+    syncDuplicates(duplicates_.remove(item));
     delete item;
 
     for (size_t i = row; i < tree_->topLevelItemCount(); ++i)
         tree_->topLevelItem(i)->setText(0, QString::number(i));
 
-    // TODO check if can remove warning from old duplicate
-
     Q_EMIT editingFinished();
 }
 
-void SetDataEntry::checkDuplicates()
+void SetDataEntry::syncDuplicates(const decltype(duplicates_)::Change& duplicate_change)
 {
-    std::unordered_set<size_t> duplicate_indexes;
+    // TODO addWarningOutline()/removeOutline() calls viewport().update() - that can be batched until the end of for-loop. Add a blocker mechanism for that
 
-#define CHECK_DUPLICATES_DELIM
-#define CHECK_DUPLICATES(Kind, Payload) \
-    case Kind: \
-    { \
-        std::unordered_map<Payload, size_t> map; \
-        for (size_t i = 0; i < element_widgets_.size(); ++i) \
-        { \
-            if (auto [it, unique] = map.insert( \
-                { std::move(*element_widgets_[i]->makePayload().as<Payload>()), i }); !unique) \
-            { \
-                duplicate_indexes.insert(i); \
-                duplicate_indexes.insert(it->second); \
-            } \
-        } \
-        break; \
+    for (auto* item : duplicate_change.new_duplicates)
+    {
+        size_t idx = tree_->indexOfTopLevelItem(item);
+        tree_->addWarningOutline(idx);
+        tree_->topLevelItem(idx)->setToolTip(0, tr("Set already contains element. Duplicate items will be pruned."));
     }
 
-    switch (type().underlying(0).simplex().kind)
+    for (auto* item : duplicate_change.new_unique)
     {
-        CRUCIBLE_CORE_TYPING_PAYLOAD_GENERATOR(CHECK_DUPLICATES, CHECK_DUPLICATES_DELIM);
-    }
-
-#undef CHECK_DUPLICATES
-#undef CHECK_DUPLICATES_DELIM
-
-    for (size_t i = 0; i < element_widgets_.size(); ++i)
-    {
-        if (duplicate_indexes.contains(i))
-        {
-            tree_->addWarningOutline(i); // TODO this calls viewport().update() - that can be batched until the end of for-loop. Add a blocker mechanism for that
-            tree_->topLevelItem(i)->setToolTip(
-                0,
-                tr("Set already contains element. Duplicate items will be pruned."));
-        }
-        else
-        {
-            tree_->removeOutline(i);
-            tree_->topLevelItem(i)->setToolTip(0, {});
-        }
-        //syncWarningOutline(
-        //    //*tree_->topLevelItem(i)->treeWidget(),
-        //    *tree_->itemWidget(tree_->topLevelItem(i), 0),
-        //    //*tree_->widget(i),
-        //    //*element_widgets_[i],
-        //    duplicate_indexes.contains(i),
-        //    tr("Set already contains element. Duplicate items will be pruned."));
+        size_t idx = tree_->indexOfTopLevelItem(item);
+        tree_->removeOutline(idx);
+        tree_->topLevelItem(idx)->setToolTip(0, {});
     }
 }
 
