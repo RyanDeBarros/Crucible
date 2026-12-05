@@ -1,6 +1,7 @@
 #include <crucible/gui/util/standard_tree.hpp>
 
 #include <crucible/gui/util/icons.hpp>
+#include <crucible/gui/util/logger_include.hpp>
 
 #include <QApplication>
 #include <QHeaderView>
@@ -154,7 +155,11 @@ QTreeWidgetItem* StandardTree::newCategory(const QString& title, const CategoryC
         for (const auto& inline_button : config.inline_buttons)
         {
             if (!inline_button.button)
-                continue; // TODO log warning
+            {
+                LOG.warning(kApp)
+                    << "Attempted to pass inline button with no out pointer to standard tree category";
+                continue;
+            }
 
             auto* button = new QToolButton(widget);
             *inline_button.button = button;

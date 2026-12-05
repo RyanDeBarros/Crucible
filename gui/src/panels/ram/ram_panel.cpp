@@ -6,9 +6,8 @@
 
 #include <crucible/gui/panels/ram/ram_controls.hpp>
 
-#include <crucible/gui/panels/logging/logger_include.hpp>
-
 #include <crucible/gui/util/layout_helpers.hpp>
+#include <crucible/gui/util/logger_include.hpp>
 
 #include <QFrame>
 #include <QVBoxLayout>

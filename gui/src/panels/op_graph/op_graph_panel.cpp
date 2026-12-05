@@ -4,7 +4,7 @@
 #include <crucible/gui/panels/op_graph/op_graph_scene.hpp>
 #include <crucible/gui/panels/op_graph/op_graph_view.hpp>
 
-#include <crucible/gui/panels/logging/logger_include.hpp>
+#include <crucible/gui/util/logger_include.hpp>
 
 #include <QVBoxLayout>
 

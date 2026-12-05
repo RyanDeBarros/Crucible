@@ -8,6 +8,7 @@ target_sources(crucible_gui
         icons.hpp
         item_delegates.hpp
         layout_helpers.hpp
+        logger_include.hpp
         modal_dialog.hpp
         outlines.hpp
         repr.hpp
