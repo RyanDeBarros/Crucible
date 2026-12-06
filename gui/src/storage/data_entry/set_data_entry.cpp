@@ -122,13 +122,15 @@ void SetDataEntry::removeItem(QTreeWidgetItem* item)
 
 void SetDataEntry::syncDuplicates(const decltype(duplicates_)::Change& duplicate_change)
 {
-    // TODO addWarningOutline()/removeOutline() calls viewport().update() - that can be batched until the end of for-loop. Add a batch mechanism that keeps track of whether an outline was set -> in dtor call update.
+    auto batcher = tree_->batchViewportUpdate();
 
     for (auto* item : duplicate_change.new_duplicates)
     {
         size_t idx = tree_->indexOfTopLevelItem(item);
         tree_->setOutline(idx, Color::Warning);
-        tree_->topLevelItem(idx)->setToolTip(0, tr("Set already contains element. Duplicate items will be pruned."));
+        tree_->topLevelItem(idx)->setToolTip(
+            0,
+            tr("Set already contains element. Duplicate items will be pruned."));
     }
 
     for (auto* item : duplicate_change.new_unique)

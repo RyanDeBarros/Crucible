@@ -45,6 +45,26 @@ public:
         OutlineRole = Qt::UserRole + 100
     };
 
+    class ViewportUpdateBatcher
+    {
+        friend class StandardTree;
+
+        StandardTree& tree_;
+        bool flush_ = false;
+
+        ViewportUpdateBatcher(StandardTree& tree);
+
+    public:
+        ViewportUpdateBatcher(const ViewportUpdateBatcher&) = delete;
+        ViewportUpdateBatcher(ViewportUpdateBatcher&&) noexcept;
+        ~ViewportUpdateBatcher();
+
+        ViewportUpdateBatcher& operator=(ViewportUpdateBatcher&&) = delete;
+
+    private:
+        void batch();
+    };
+
 private:
     class TreeStyle
         : public QProxyStyle
@@ -82,12 +102,17 @@ private:
 
 private:
     Config config_;
+    ViewportUpdateBatcher* viewport_update_batcher_ = nullptr;
 
 public:
     explicit StandardTree(Config config = {}, QWidget* parent = nullptr);
 
     QTreeWidgetItem* newCategory(const QString& title, const CategoryConfig& config = {});
     QTreeWidgetItem* newSpacer(QTreeWidgetItem* parent = nullptr) const;
+
+    ViewportUpdateBatcher batchViewportUpdate();
+    void setOutline(QTreeWidgetItem& category, Color color);
+    void setOutline(size_t row, Color color);
 
 protected:
     void drawRow(
@@ -96,10 +121,6 @@ protected:
         const QModelIndex& index) const override;
 
     void paintEvent(QPaintEvent* event) override;
-
-public:
-    void setOutline(QTreeWidgetItem& category, Color color);
-    void setOutline(size_t row, Color color);
 };
 
 } // crucible::gui

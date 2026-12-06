@@ -11,6 +11,40 @@
 namespace crucible::gui
 {
 
+StandardTree::ViewportUpdateBatcher::ViewportUpdateBatcher(StandardTree& tree)
+    : tree_(tree)
+{
+    if (tree_.viewport_update_batcher_)
+        LOG.warning(kApp) << "Cannot init viewport update batcher. Standard tree already has one active.";
+    else
+        tree_.viewport_update_batcher_ = this;
+}
+
+StandardTree::ViewportUpdateBatcher::ViewportUpdateBatcher(ViewportUpdateBatcher&& o) noexcept
+    : tree_(o.tree_)
+    , flush_(o.flush_)
+{
+    o.flush_ = false;
+    if (tree_.viewport_update_batcher_ == &o)
+        tree_.viewport_update_batcher_ = this;
+}
+
+StandardTree::ViewportUpdateBatcher::~ViewportUpdateBatcher()
+{
+    if (tree_.viewport_update_batcher_ == this)
+    {
+        if (flush_)
+            tree_.viewport()->update();
+
+        tree_.viewport_update_batcher_ = nullptr;
+    }
+}
+
+void StandardTree::ViewportUpdateBatcher::batch()
+{
+    flush_ = true;
+}
+
 StandardTree::TreeStyle::TreeStyle(Config& config, QStyle* style)
     : QProxyStyle(style)
     , config(config)
@@ -189,6 +223,26 @@ QTreeWidgetItem* StandardTree::newSpacer(QTreeWidgetItem* parent) const
     return spacer;
 }
 
+StandardTree::ViewportUpdateBatcher StandardTree::batchViewportUpdate()
+{
+    return ViewportUpdateBatcher(*this);
+}
+
+void StandardTree::setOutline(QTreeWidgetItem& category, Color color)
+{
+    category.setData(0, OutlineRole, static_cast<int>(color));
+
+    if (viewport_update_batcher_)
+        viewport_update_batcher_->batch();
+    else
+        viewport()->update();
+}
+
+void StandardTree::setOutline(size_t row, Color color)
+{
+    setOutline(*topLevelItem(row), color);
+}
+
 void StandardTree::drawRow(
     QPainter* painter,
     const QStyleOptionViewItem& option,
@@ -256,17 +310,6 @@ void StandardTree::paintEvent(QPaintEvent* event)
 
         painter.drawRect(bounds.adjusted(-config_.icon_width / 2, 0, -2, -2));
     }
-}
-
-void StandardTree::setOutline(QTreeWidgetItem& category, Color color)
-{
-    category.setData(0, OutlineRole, static_cast<int>(color));
-    viewport()->update();
-}
-
-void StandardTree::setOutline(size_t row, Color color)
-{
-    setOutline(*topLevelItem(row), color);
 }
 
 } // crucible::gui
