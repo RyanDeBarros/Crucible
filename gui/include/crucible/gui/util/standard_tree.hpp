@@ -1,5 +1,6 @@
 #pragma once
 
+#include <crucible/gui/util/colors.hpp>
 #include <crucible/gui/util/icons.hpp>
 
 #include <QProxyStyle>
@@ -97,12 +98,8 @@ protected:
     void paintEvent(QPaintEvent* event) override;
 
 public:
-    void removeOutline(QTreeWidgetItem& category);
-    void removeOutline(size_t row);
-    void addErrorOutline(QTreeWidgetItem& category);
-    void addErrorOutline(size_t row);
-    void addWarningOutline(QTreeWidgetItem& category);
-    void addWarningOutline(size_t row);
+    void setOutline(QTreeWidgetItem& category, Color color);
+    void setOutline(size_t row, Color color);
 };
 
 } // crucible::gui

@@ -1,6 +1,7 @@
 target_sources(crucible_gui
     PRIVATE
         alerts.hpp
+        colors.hpp
         delegate_columns.hpp
         dialog_underlay.hpp
         element_table_model.hpp
@@ -10,7 +11,6 @@ target_sources(crucible_gui
         layout_helpers.hpp
         logger_include.hpp
         modal_dialog.hpp
-        outlines.hpp
         repr.hpp
         scrollbar_preserver.hpp
         signal_property.hpp

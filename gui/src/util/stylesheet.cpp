@@ -4,6 +4,7 @@
 #include <QMap>
 #include <QString>
 #include <QTextStream>
+#include <QWidget>
 
 namespace crucible::gui
 {
@@ -95,6 +96,17 @@ const QString& loadStyleSheet(StyleSheet stylesheet)
             stylesheet,
             std::make_unique<QString>(loadStyleSheetImpl(stylesheet))).first->second;
     }
+}
+
+void setOutline(QWidget& widget, Color color, uint thickness)
+{
+    if (color != Color::None)
+    {
+        widget.setStyleSheet(QStringLiteral("QWidget { border: %1px solid %2; }")
+            .arg(QString::number(thickness), loadColor(color).name()));
+    }
+    else
+        widget.setStyleSheet({});
 }
 
 } // crucible::gui

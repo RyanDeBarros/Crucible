@@ -4,8 +4,8 @@
 #include <crucible/gui/util/delegate_columns.hpp>
 #include <crucible/gui/util/item_delegates.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>
-#include <crucible/gui/util/outlines.hpp>
 #include <crucible/gui/util/repr.hpp>
+#include <crucible/gui/util/stylesheet.hpp>
 
 #include <QCloseEvent>
 #include <QFormLayout>
@@ -361,7 +361,8 @@ void EnumEditView::syncDirtyState()
 void EnumEditView::syncTitleStatus()
 {
     QString error = titleError(core::typing::gEnumRegistry.read()());
-    syncErrorOutline(*title_edit_, !error.isEmpty(), error);
+    setOutline(*title_edit_, error.isEmpty() ? Color::None : Color::Error);
+    title_edit_->setToolTip(error);
 }
 
 void EnumEditView::syncValueStatuses()
@@ -380,14 +381,26 @@ void EnumEditView::syncValueStatuses()
         {
             ++count;
 
+            auto& edit = valueEdit(jt->second);
+
             if (count <= 1)
-                syncErrorOutline(valueEdit(jt->second), false, {});
+            {
+                setOutline(edit, Color::None);
+                edit.setToolTip({});
+            }
 
             if (count > 1)
-                syncErrorOutline(valueEdit(jt->second), true, tr("Duplicate enum value"));
+            {
+                setOutline(edit, Color::Error);
+                edit.setToolTip(tr("Duplicate enum value"));
+            }
 
             if (count == 2)
-                syncErrorOutline(valueEdit(first->second), true, tr("Duplicate enum value"));
+            {
+                auto& edit = valueEdit(first->second);
+                setOutline(edit, Color::Error);
+                edit.setToolTip(tr("Duplicate enum value"));
+            }
         }
 
         it = last;

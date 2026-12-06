@@ -1,9 +1,9 @@
 #include <crucible/gui/storage/data_entry/set_data_entry.hpp>
 
-#include <crucible/gui/util/standard_tree.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>
 #include <crucible/gui/util/logger_include.hpp>
-#include <crucible/gui/util/outlines.hpp>
+#include <crucible/gui/util/standard_tree.hpp>
+#include <crucible/gui/util/stylesheet.hpp>
 
 #include <QHBoxLayout>
 #include <QPushButton>
@@ -122,19 +122,19 @@ void SetDataEntry::removeItem(QTreeWidgetItem* item)
 
 void SetDataEntry::syncDuplicates(const decltype(duplicates_)::Change& duplicate_change)
 {
-    // TODO addWarningOutline()/removeOutline() calls viewport().update() - that can be batched until the end of for-loop. Add a blocker mechanism for that
+    // TODO addWarningOutline()/removeOutline() calls viewport().update() - that can be batched until the end of for-loop. Add a batch mechanism that keeps track of whether an outline was set -> in dtor call update.
 
     for (auto* item : duplicate_change.new_duplicates)
     {
         size_t idx = tree_->indexOfTopLevelItem(item);
-        tree_->addWarningOutline(idx);
+        tree_->setOutline(idx, Color::Warning);
         tree_->topLevelItem(idx)->setToolTip(0, tr("Set already contains element. Duplicate items will be pruned."));
     }
 
     for (auto* item : duplicate_change.new_unique)
     {
         size_t idx = tree_->indexOfTopLevelItem(item);
-        tree_->removeOutline(idx);
+        tree_->setOutline(idx, Color::None);
         tree_->topLevelItem(idx)->setToolTip(0, {});
     }
 }

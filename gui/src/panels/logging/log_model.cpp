@@ -3,6 +3,8 @@
 #include <crucible/gui/panels/logging/log_categories.hpp>
 #include <crucible/gui/panels/logging/log_column.hpp>
 
+#include <crucible/gui/util/colors.hpp>
+
 #include <QBrush>
 #include <QDateTime>
 
@@ -112,16 +114,16 @@ QVariant LogModel::data(const QModelIndex& index, int role) const
             switch (entry.level)
             {
             case core::LogLevel::Debug:
-                return QBrush(QColor(130, 160, 190));
+                return QBrush(loadColor(Color::Debug));
 
             case core::LogLevel::Info:
-                return QBrush(QColor(130, 180, 130));
+                return QBrush(loadColor(Color::Info));
 
             case core::LogLevel::Warning:
-                return QBrush(QColor(220, 170, 70));
+                return QBrush(loadColor(Color::Warning));
 
             case core::LogLevel::Error:
-                return QBrush(QColor(220, 90, 90));
+                return QBrush(loadColor(Color::Error));
 
             default:
                 return {};

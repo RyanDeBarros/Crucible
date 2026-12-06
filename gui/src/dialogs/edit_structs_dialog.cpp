@@ -6,8 +6,8 @@
 #include <crucible/gui/util/delegate_columns.hpp>
 #include <crucible/gui/util/item_delegates.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>
-#include <crucible/gui/util/outlines.hpp>
 #include <crucible/gui/util/repr.hpp>
+#include <crucible/gui/util/stylesheet.hpp>
 
 #include <crucible/core/typing/user_registries.hpp>
 
@@ -393,7 +393,8 @@ void StructEditView::syncDirtyState()
 void StructEditView::syncTitleStatus()
 {
     QString error = titleError(core::typing::gStructRegistry.read()());
-    syncErrorOutline(*title_edit_, !error.isEmpty(), error);
+    setOutline(*title_edit_, error.isEmpty() ? Color::None : Color::Error);
+    title_edit_->setToolTip(error);
 }
 
 void StructEditView::syncFieldStatuses()
@@ -412,14 +413,26 @@ void StructEditView::syncFieldStatuses()
         {
             ++count;
 
+            auto& edit = fieldNameEdit(jt->second);
+
             if (count <= 1)
-                syncErrorOutline(fieldNameEdit(jt->second), false, {});
+            {
+                setOutline(edit, Color::None);
+                edit.setToolTip({});
+            }
 
             if (count > 1)
-                syncErrorOutline(fieldNameEdit(jt->second), true, tr("Duplicate field name"));
+            {
+                setOutline(edit, Color::Error);
+                edit.setToolTip(tr("Duplicate field value"));
+            }
 
             if (count == 2)
-                syncErrorOutline(fieldNameEdit(first->second), true, tr("Duplicate field name"));
+            {
+                auto& edit = fieldNameEdit(first->second);
+                setOutline(edit, Color::Error);
+                edit.setToolTip(tr("Duplicate field value"));
+            }
         }
 
         it = last;

@@ -1,6 +1,5 @@
 #include <crucible/gui/util/standard_tree.hpp>
 
-#include <crucible/gui/util/icons.hpp>
 #include <crucible/gui/util/logger_include.hpp>
 
 #include <QApplication>
@@ -11,13 +10,6 @@
 
 namespace crucible::gui
 {
-
-enum OutlineLevel
-{
-    None = 0,
-    Error = 1,
-    Warning = 2,
-};
 
 StandardTree::TreeStyle::TreeStyle(Config& config, QStyle* style)
     : QProxyStyle(style)
@@ -215,10 +207,6 @@ void StandardTree::paintEvent(QPaintEvent* event)
     QPainter painter(viewport());
     painter.setRenderHint(QPainter::Antialiasing);
 
-    // TODO standardize colors with outlines file, and log model file
-    constexpr QColor error_color(220, 90, 90);
-    constexpr QColor warning_color(220, 170, 70);
-
     const auto is_spacer = [this](const QTreeWidgetItem* item) {
         return config_.spacer_role && item->data(0, *config_.spacer_role).toBool();
     };
@@ -244,8 +232,8 @@ void StandardTree::paintEvent(QPaintEvent* event)
     {
         auto* category = topLevelItem(i);
 
-        const auto level = static_cast<OutlineLevel>(category->data(0, OutlineRole).toInt()); // TODO later: can set color directly instead of level
-        if (level == OutlineLevel::None)
+        const auto color = static_cast<Color>(category->data(0, OutlineRole).toInt());
+        if (color == Color::None)
             continue;
 
         if (category->isHidden())
@@ -263,44 +251,22 @@ void StandardTree::paintEvent(QPaintEvent* event)
 
         const QRect bounds = first_rect.united(last_rect);
 
-        painter.setPen(QPen(level == OutlineLevel::Error ? error_color : warning_color, 1));
+        painter.setPen(QPen(loadColor(color), 1));
         painter.setBrush(Qt::NoBrush);
 
         painter.drawRect(bounds.adjusted(-config_.icon_width / 2, 0, -2, -2));
     }
 }
 
-void StandardTree::removeOutline(QTreeWidgetItem& category)
+void StandardTree::setOutline(QTreeWidgetItem& category, Color color)
 {
-    category.setData(0, OutlineRole, OutlineLevel::None);
+    category.setData(0, OutlineRole, static_cast<int>(color));
     viewport()->update();
 }
 
-void StandardTree::removeOutline(size_t row)
+void StandardTree::setOutline(size_t row, Color color)
 {
-    removeOutline(*topLevelItem(row));
-}
-
-void StandardTree::addErrorOutline(QTreeWidgetItem& category)
-{
-    category.setData(0, OutlineRole, OutlineLevel::Error);
-    viewport()->update();
-}
-
-void StandardTree::addErrorOutline(size_t row)
-{
-    addErrorOutline(*topLevelItem(row));
-}
-
-void StandardTree::addWarningOutline(QTreeWidgetItem& category)
-{
-    category.setData(0, OutlineRole, OutlineLevel::Warning);
-    viewport()->update();
-}
-
-void StandardTree::addWarningOutline(size_t row)
-{
-    addWarningOutline(*topLevelItem(row));
+    setOutline(*topLevelItem(row), color);
 }
 
 } // crucible::gui
