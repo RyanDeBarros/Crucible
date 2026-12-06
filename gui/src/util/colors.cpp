@@ -20,6 +20,30 @@ static std::optional<Color> getColor(const QString& key)
         return Color::Warning;
     else if (key == QStringLiteral("error"))
         return Color::Error;
+    else if (key == QStringLiteral("type.bool"))
+        return Color::Type_Bool;
+    else if (key == QStringLiteral("type.int"))
+        return Color::Type_Int;
+    else if (key == QStringLiteral("type.float"))
+        return Color::Type_Float;
+    else if (key == QStringLiteral("type.string"))
+        return Color::Type_String;
+    else if (key == QStringLiteral("type.pointer"))
+        return Color::Type_Pointer;
+    else if (key == QStringLiteral("type.enum"))
+        return Color::Type_Enum;
+    else if (key == QStringLiteral("type.list"))
+        return Color::Type_List;
+    else if (key == QStringLiteral("type.set"))
+        return Color::Type_Set;
+    else if (key == QStringLiteral("type.map"))
+        return Color::Type_Map;
+    else if (key == QStringLiteral("type.struct"))
+        return Color::Type_Struct;
+    else if (key == QStringLiteral("type.joker"))
+        return Color::Type_Joker;
+    else if (key == QStringLiteral("type.unselected"))
+        return Color::Type_Unselected;
     else
         return std::nullopt;
 }

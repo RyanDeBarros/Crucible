@@ -1,5 +1,6 @@
 #include <crucible/gui/storage/type_selector/type_selector.hpp>
 
+#include <crucible/gui/util/colors.hpp>
 #include <crucible/gui/util/fuzzy.hpp>
 #include <crucible/gui/util/repr.hpp>
 #include <crucible/gui/util/standard_tree.hpp>
@@ -13,41 +14,57 @@ namespace crucible::gui
 {
 
 constexpr int kMargin = 3;
-constexpr int kPadding = 4;
+constexpr int kPadding = 6;
 constexpr int kSpacing = 3;
 
 static const char* kUnselected = "--select--";
-static const QColor kUnselectedColor = QColor(0xAA, 0xAA, 0xAA);
+
+static QFont transformFont(QFont font)
+{
+    font.setWeight(QFont::Bold);
+    return font;
+}
 
 static QColor colorForKind(TypeSelector::Kind kind)
 {
-    // TODO color scheme + different colors for each built-in type
-
     switch (kind)
     {
     case TypeSelector::Kind::Bool:
+        return loadColor(Color::Type_Bool);
+
     case TypeSelector::Kind::Int:
+        return loadColor(Color::Type_Int);
+
     case TypeSelector::Kind::Float:
+        return loadColor(Color::Type_Float);
+
     case TypeSelector::Kind::String:
-        return QColor(0x47, 0x7C, 0xA8);
+        return loadColor(Color::Type_String);
 
     case TypeSelector::Kind::Pointer:
-    case TypeSelector::Kind::List:
-    case TypeSelector::Kind::Set:
-    case TypeSelector::Kind::Map:
-        return QColor(0x98, 0x73, 0xB5);
+        return loadColor(Color::Type_Pointer);
 
     case TypeSelector::Kind::Enum:
-        return QColor(0x4C, 0x96, 0x7C);
+        return loadColor(Color::Type_Enum);
+
+    case TypeSelector::Kind::List:
+        return loadColor(Color::Type_List);
+
+    case TypeSelector::Kind::Set:
+        return loadColor(Color::Type_Set);
+
+    case TypeSelector::Kind::Map:
+        return loadColor(Color::Type_Map);
 
     case TypeSelector::Kind::Struct:
-        return QColor(0xB5, 0x8A, 0x4B);
+        return loadColor(Color::Type_Struct);
 
     case TypeSelector::Kind::Joker:
-        return QColor(0x77, 0x77, 0x77);
-    }
+        return loadColor(Color::Type_Joker);
 
-    return kUnselectedColor;
+    default:
+        return loadColor(Color::Type_Unselected);
+    }
 }
 
 TypeSelector::Entry::Entry(
@@ -368,21 +385,20 @@ void TypeSelector::paintNode(
     const QPalette& palette) const
 {
     const QString name = type.simplex ? simplexToString(*type.simplex) : tr(kUnselected);
-    const QColor color = type.simplex ? colorForKind(type.simplex->kind) : kUnselectedColor;
+    const QColor color = colorForKind(type.simplex ? type.simplex->kind : Kind::None);
 
     const QRect box_rect = layout.rect.adjusted(kMargin, kMargin, -kMargin, -kMargin);
-
-    painter->setPen(QPen(color.darker(130), 1));
-    painter->setBrush(color.lighter(175));
-    painter->drawRoundedRect(box_rect, 4, 4);
 
     if ((hovered_path_ && *hovered_path_ == path) ||
         (!popup_->isHidden() && popup_->path == path))
     {
         painter->setPen(QPen(palette.color(QPalette::Highlight), 1.5));
-        painter->setBrush(Qt::NoBrush);
-        painter->drawRoundedRect(box_rect.adjusted(1, 1, -1, -1), 3, 3);
     }
+    else
+        painter->setPen(QPen(color.darker(130), 1));
+
+    painter->setBrush(color);
+    painter->drawRoundedRect(box_rect, 4, 4);
 
     const QRect text_rect(
         box_rect.left() + kPadding,
@@ -390,7 +406,9 @@ void TypeSelector::paintNode(
         box_rect.width() - 2 * kPadding,
         box_rect.height());
 
-    painter->setPen(color.darker(180));
+    painter->setFont(transformFont(font));
+
+    painter->setPen(color.lighter(240));
     painter->drawText(text_rect, Qt::AlignVCenter | Qt::AlignLeft, name);
 
     for (size_t i = 0; i < type.arguments.size(); ++i)
@@ -405,7 +423,7 @@ QSize TypeSelector::calculateSize(const OptType& type, const QFont& font)
 {
     static const QSize kExtraSize((kPadding + kMargin) * 2, (kPadding + kMargin) * 2);
 
-    QFontMetrics metrics(font);
+    QFontMetrics metrics(transformFont(font));
 
     const QString name = type.simplex ? simplexToString(*type.simplex) : tr(kUnselected);
 
@@ -438,7 +456,7 @@ TypeSelector::NodeLayout TypeSelector::calculateLayout(
     if (!type.simplex || type.arguments.empty())
         return result;
 
-    const QFontMetrics metrics(font);
+    const QFontMetrics metrics(transformFont(font));
     const QString name = simplexToString(*type.simplex);
 
     int x = rect.left() + kPadding + kMargin + metrics.horizontalAdvance(name) + kSpacing;
