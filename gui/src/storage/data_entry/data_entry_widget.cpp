@@ -26,19 +26,22 @@ const DataEntryWidget::Type& DataEntryWidget::type() const
     return type_;
 }
 
-DataEntryWidget::Storage DataEntryWidget::makeUninitialized() const
+DataEntryWidget::Storage DataEntryWidget::makeStorage() const
 {
-    return Storage::make_uninitialized(type_);
-}
+    switch (storageState())
+    {
+    case StorageState::Null:
+        return Storage::make_null(type_);
 
-DataEntryWidget::Storage DataEntryWidget::makeInitialized() const
-{
-    return Storage::make_initialized(type_, makePayload());
-}
+    case StorageState::Uninitialized:
+        return Storage::make_uninitialized(type_);
 
-DataEntryWidget::Storage DataEntryWidget::makeNull() const
-{
-    return Storage::make_null(type_);
+    case StorageState::Initialized:
+        return Storage::make_initialized(type_, makePayload());
+
+    default:
+        throw std::runtime_error("Unsupported storage state");
+    }
 }
 
 DataEntryWidget* DataEntryWidget::makeNew(const DataEntryWidget::Type& type, QWidget* parent)

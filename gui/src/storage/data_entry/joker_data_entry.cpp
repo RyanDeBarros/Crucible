@@ -25,4 +25,9 @@ reflector::box JokerDataEntry::makePayload() const
     return reflector::make_box<core::typing::JokerPayload>(); // TODO
 }
 
+DataEntryWidget::StorageState JokerDataEntry::storageState() const
+{
+    return StorageState::Initialized;
+}
+
 } // crucible::gui

@@ -67,6 +67,11 @@ reflector::box SetDataEntry::makePayload() const
 #undef MAKE_PAYLOAD_DELIM
 }
 
+DataEntryWidget::StorageState SetDataEntry::storageState() const
+{
+    return StorageState::Initialized;
+}
+
 void SetDataEntry::newItem()
 {
     QToolButton* delete_item = nullptr;

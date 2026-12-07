@@ -23,4 +23,9 @@ reflector::box MapDataEntry::makePayload() const
     return reflector::make_box<core::typing::MapPayload>(); // TODO
 }
 
+DataEntryWidget::StorageState MapDataEntry::storageState() const
+{
+    return StorageState::Initialized;
+}
+
 } // crucible::gui

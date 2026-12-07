@@ -12,6 +12,7 @@ public:
     explicit JokerDataEntry(QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
+    StorageState storageState() const override;
 };
 
 } // crucible::gui

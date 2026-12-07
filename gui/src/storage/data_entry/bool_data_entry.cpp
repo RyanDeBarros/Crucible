@@ -25,4 +25,9 @@ reflector::box BoolDataEntry::makePayload() const
     return reflector::make_box<core::typing::BoolPayload>(check_box_->isChecked());
 }
 
+DataEntryWidget::StorageState BoolDataEntry::storageState() const
+{
+    return StorageState::Initialized;
+}
+
 } // crucible::gui

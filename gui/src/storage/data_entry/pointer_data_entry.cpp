@@ -29,15 +29,27 @@ PointerDataEntry::PointerDataEntry(const Type& underlying_type, QWidget* parent)
         QSignalBlocker blocker(combo_box_);
         combo_box_->clear();
 
+        combo_box_->addItem(QStringLiteral("%1 (null)").arg(hexToString(core::modules::ModuleId{})));
+        combo_box_->setItemData(0, core::modules::ModuleId{}, kAddressRole);
+
         auto lock = core::modules::gModuleRegistry.read();
+        auto subtype = type().underlying(0);
         for (const auto& [handle, module] : lock().range())
         {
+            if (module.storage.type() != subtype)
+                continue;
+
             const size_t i = combo_box_->count();
             combo_box_->addItem(QStringLiteral("%1 (%2)")
                 .arg(hexToString(module.address), module.metadata.name));
             combo_box_->setItemData(i, module.address, kAddressRole);
         }
     }
+}
+
+DataEntryWidget::StorageState PointerDataEntry::storageState() const
+{
+    return StorageState::Initialized;
 }
 
 reflector::box PointerDataEntry::makePayload() const

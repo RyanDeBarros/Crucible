@@ -17,6 +17,7 @@ public:
     using UserInstance = core::typing::UserInstance;
     using Type = core::typing::Type;
     using Storage = core::typing::Storage;
+    using StorageState = core::typing::StorageState;
 
 private:
     Type type_;
@@ -31,12 +32,11 @@ signals:
 
 public:
     virtual reflector::box makePayload() const = 0;
+    virtual StorageState storageState() const = 0;
     
     const Type& type() const;
 
-    Storage makeUninitialized() const;
-    Storage makeInitialized() const;
-    Storage makeNull() const;
+    Storage makeStorage() const;
 
     static DataEntryWidget* makeNew(const DataEntryWidget::Type& type, QWidget* parent = nullptr);
 };

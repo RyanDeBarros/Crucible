@@ -22,6 +22,7 @@ public:
     explicit StructDataEntry(UserInstance user, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
+    StorageState storageState() const override;
 
 private:
     void configureFields();

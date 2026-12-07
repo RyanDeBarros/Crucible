@@ -22,6 +22,7 @@ public:
     explicit SetDataEntry(const Type& element_type, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
+    StorageState storageState() const override;
 
 private:
     void newItem();

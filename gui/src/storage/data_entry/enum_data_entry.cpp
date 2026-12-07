@@ -65,4 +65,9 @@ void EnumDataEntry::configureItems()
     combo_box_->addItems(items);
 }
 
+DataEntryWidget::StorageState EnumDataEntry::storageState() const
+{
+    return StorageState::Initialized;
+}
+
 } // crucible::gui

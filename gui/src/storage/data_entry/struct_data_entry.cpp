@@ -54,6 +54,11 @@ reflector::box StructDataEntry::makePayload() const
     return reflector::make_box<core::typing::StructPayload>(std::move(fields));
 }
 
+DataEntryWidget::StorageState StructDataEntry::storageState() const
+{
+    return StorageState::Initialized;
+}
+
 void StructDataEntry::configureFields()
 {
     QVector<QPair<std::string, Type>> fields;

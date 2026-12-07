@@ -12,6 +12,7 @@ public:
     explicit MapDataEntry(const Type& key_type, const Type& value_type, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
+    StorageState storageState() const override;
 };
 
 } // crucible::gui

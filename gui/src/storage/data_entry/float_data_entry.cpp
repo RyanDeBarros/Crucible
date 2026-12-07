@@ -26,4 +26,9 @@ reflector::box FloatDataEntry::makePayload() const
     return reflector::make_box<core::typing::FloatPayload>(spin_box_->value());
 }
 
+DataEntryWidget::StorageState FloatDataEntry::storageState() const
+{
+    return StorageState::Initialized;
+}
+
 } // crucible::gui

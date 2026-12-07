@@ -7,8 +7,10 @@
 #include <crucible/core/modules/module_registry.hpp>
 
 #include <QFormLayout>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPushButton>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
@@ -24,6 +26,21 @@ NewModuleDialog::NewModuleDialog(QWidget* parent)
 
     data_entry_holder_ = new QStackedWidget(this);
     layout->addWidget(data_entry_holder_, 1);
+
+    auto* strip_layout = new QHBoxLayout();
+    strip_layout->addStretch();
+
+    create_button_ = new QPushButton(tr("Create"), this);
+    connect(create_button_, &QPushButton::clicked, this, &NewModuleDialog::createModule);
+    create_button_->setDisabled(true);
+    strip_layout->addWidget(create_button_);
+
+    create_and_close_button_ = new QPushButton(tr("Create and close"), this);
+    connect(create_and_close_button_, &QPushButton::clicked, this, &NewModuleDialog::createModuleAndClose);
+    create_and_close_button_->setDisabled(true);
+    strip_layout->addWidget(create_and_close_button_);
+
+    layout->addLayout(strip_layout);
 }
 
 QFormLayout* NewModuleDialog::initHeader()
@@ -44,13 +61,46 @@ QFormLayout* NewModuleDialog::initHeader()
 
         if (auto selected_type = type_->type().toType())
         {
-            data_entry_holder_->addWidget(DataEntryWidget::makeNew(*selected_type, this));
+            data_entry_ = DataEntryWidget::makeNew(*selected_type, this);
+            data_entry_holder_->addWidget(data_entry_);
             data_entry_holder_->setCurrentIndex(0);
+            create_button_->setDisabled(false);
+            create_and_close_button_->setDisabled(false);
+        }
+        else
+        {
+            data_entry_ = nullptr;
+            create_button_->setDisabled(true);
+            create_and_close_button_->setDisabled(true);
         }
     });
     hbox->addRow(tr("Type"), type_);
 
     return hbox;
+}
+
+bool NewModuleDialog::createModule()
+{
+    if (!data_entry_)
+        return false;
+
+    auto lock = core::modules::gModuleRegistry.write();
+    core::modules::Metadata metadata{
+        .name = title_->text().toStdString()
+    };
+    lock().create(data_entry_->makeStorage(), std::move(metadata));
+    return true;
+}
+
+bool NewModuleDialog::createModuleAndClose()
+{
+    if (createModule())
+    {
+        close();
+        return true;
+    }
+    else
+        return false;
 }
 
 } // crucible::gui

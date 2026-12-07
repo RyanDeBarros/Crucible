@@ -25,4 +25,9 @@ reflector::box StringDataEntry::makePayload() const
     return reflector::make_box<core::typing::StringPayload>(line_edit_->text().toStdString());
 }
 
+DataEntryWidget::StorageState StringDataEntry::storageState() const
+{
+    return StorageState::Initialized;
+}
+
 } // crucible::gui
