@@ -15,11 +15,6 @@
 namespace crucible::gui
 {
 
-static QString repr(core::modules::ModuleId id)
-{
-    return QString::fromStdString(std::format("0x{:08X}", id));
-}
-
 NewModuleDialog::NewModuleDialog(QWidget* parent)
     : ModalDialog(tr("New Module"), QSize(720, 405), parent)
 {

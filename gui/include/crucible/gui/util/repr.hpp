@@ -9,6 +9,8 @@
 namespace crucible::gui
 {
 
+extern QString hexToString(size_t num);
+
 extern QString typeToString(
     core::typing::EnumRegistry::ReadView enum_view,
     core::typing::StructRegistry::ReadView struct_view,

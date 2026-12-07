@@ -23,11 +23,6 @@
 namespace crucible::gui
 {
 
-static QString repr(core::typing::UserInstance user)
-{
-    return QString::fromStdString(std::format("0x{:08X}", user));
-}
-
 EnumListView::EnumListView(QWidget* parent)
     : QWidget(parent)
 {
@@ -48,7 +43,7 @@ void EnumListView::loadEnums()
         enums.push_back({
             .title = QString::fromStdString(element.title),
             .user = handle,
-            .id = repr(handle)
+            .id = hexToString(handle)
         });
     }
 
@@ -148,7 +143,7 @@ void EnumListView::newEnum()
     model_->addElement({
         .title = std::move(title),
         .user = user,
-        .id = repr(user)
+        .id = hexToString(user)
     });
 }
 
@@ -176,7 +171,7 @@ void EnumEditView::loadEnum(core::typing::UserInstance user)
 
         const auto& enum_data = lock().get(user_);
 
-        id_label_->setText(repr(user_));
+        id_label_->setText(hexToString(user_));
         title_edit_->setText(QString::fromStdString(enum_data.title));
 
         std::vector<QString> names;

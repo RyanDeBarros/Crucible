@@ -22,11 +22,6 @@
 namespace crucible::gui
 {
 
-static QString repr(core::typing::UserInstance user)
-{
-    return QString::fromStdString(std::format("0x{:08X}", user));
-}
-
 StructListView::StructListView(QWidget* parent)
     : QWidget(parent)
 {
@@ -47,7 +42,7 @@ void StructListView::loadStructs()
         structs.push_back({
             .title = QString::fromStdString(element.title),
             .user = handle,
-            .id = repr(handle)
+            .id = hexToString(handle)
         });
     }
 
@@ -147,7 +142,7 @@ void StructListView::newStruct()
     model_->addElement({
         .title = std::move(title),
         .user = user,
-        .id = repr(user)
+        .id = hexToString(user)
     });
 }
 
@@ -175,7 +170,7 @@ void StructEditView::loadStruct(core::typing::UserInstance user)
 
         const auto& struct_data = lock().get(user_);
 
-        id_label_->setText(repr(user_));
+        id_label_->setText(hexToString(user_));
         title_edit_->setText(QString::fromStdString(struct_data.title));
 
         std::vector<FieldTemplate> fields;

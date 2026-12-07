@@ -5,6 +5,11 @@
 namespace crucible::gui
 {
 
+QString hexToString(size_t num)
+{
+    return QString::fromStdString(std::format("0x{:08X}", num));
+}
+
 QString typeToString(
     core::typing::EnumRegistry::ReadView enum_view,
     core::typing::StructRegistry::ReadView struct_view,

@@ -1,5 +1,7 @@
 #include <crucible/gui/storage/data_entry/pointer_data_entry.hpp>
 
+#include <crucible/gui/util/repr.hpp>
+
 #include <crucible/core/modules/module_registry.hpp>
 
 #include <QComboBox>
@@ -31,13 +33,8 @@ PointerDataEntry::PointerDataEntry(const Type& underlying_type, QWidget* parent)
         for (const auto& [handle, module] : lock().range())
         {
             const size_t i = combo_box_->count();
-
-            // TODO utility for formatting of ids
-            combo_box_->addItem(
-                QStringLiteral("%1 (%2)").arg(
-                    QString::fromStdString(std::format("0x{:08X}", module.address)),
-                    module.metadata.name));
-
+            combo_box_->addItem(QStringLiteral("%1 (%2)")
+                .arg(hexToString(module.address), module.metadata.name));
             combo_box_->setItemData(i, module.address, kAddressRole);
         }
     }
