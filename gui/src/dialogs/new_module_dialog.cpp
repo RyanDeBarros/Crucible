@@ -6,6 +6,7 @@
 
 #include <crucible/core/modules/module_registry.hpp>
 
+#include <QCoreApplication>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -13,6 +14,8 @@
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QVBoxLayout>
+
+#include <generated/strings.h>
 
 namespace crucible::gui
 {
@@ -30,12 +33,12 @@ NewModuleDialog::NewModuleDialog(QWidget* parent)
     auto* strip_layout = new QHBoxLayout();
     strip_layout->addStretch();
 
-    create_button_ = new QPushButton(tr("Create"), this);
+    create_button_ = new QPushButton(en::Dialog.Create(), this);
     connect(create_button_, &QPushButton::clicked, this, &NewModuleDialog::createModule);
     create_button_->setDisabled(true);
     strip_layout->addWidget(create_button_);
 
-    create_and_close_button_ = new QPushButton(tr("Create and close"), this);
+    create_and_close_button_ = new QPushButton(en::CreateAndClose(), this);
     connect(create_and_close_button_, &QPushButton::clicked, this, &NewModuleDialog::createModuleAndClose);
     create_and_close_button_->setDisabled(true);
     strip_layout->addWidget(create_and_close_button_);
