@@ -3,6 +3,8 @@
 #include <crucible/gui/util/element_table_model.hpp>
 #include <crucible/gui/util/item_delegates.hpp>
 
+#include <generated/strings.h>
+
 namespace crucible::gui
 {
 
@@ -134,7 +136,7 @@ struct DeleteButtonColumn
         auto* delete_buttons = new ButtonDelegate(
             table.table(),
             Icon::Delete,
-            { .tooltip = table.tr("Delete") },
+            { .tooltip = en::Delete() },
             &table);
 
         table.connect(delete_buttons, &ButtonDelegate::onClick, &table, [&table](const QModelIndex& idx) {
@@ -159,7 +161,7 @@ struct EditButtonColumn
         auto* edit_buttons = new ButtonDelegate(
             table.table(),
             Icon::Edit,
-            { .tooltip = table.tr("Edit") },
+            { .tooltip = en::Edit() },
             &table);
 
         table.connect(edit_buttons, &ButtonDelegate::onClick, &table, [&table](const QModelIndex& idx) {

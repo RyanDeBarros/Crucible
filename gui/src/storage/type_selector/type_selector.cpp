@@ -10,14 +10,14 @@
 #include <QPainter>
 #include <QVBoxLayout>
 
+#include <generated/strings.h>
+
 namespace crucible::gui
 {
 
 constexpr int kMargin = 3;
 constexpr int kPadding = 6;
 constexpr int kSpacing = 3;
-
-static const char* kUnselected = "--select--";
 
 static QFont transformFont(QFont font)
 {
@@ -104,7 +104,7 @@ public:
         layout->setContentsMargins(5, 5, 5, 5);
 
         search = new QLineEdit(this);
-        search->setPlaceholderText(tr("Search types..."));
+        search->setPlaceholderText(en::SearchTypes());
 
         tree = new StandardTree({ .spacer_role = SpacerRole }, this);
 
@@ -384,7 +384,9 @@ void TypeSelector::paintNode(
     const QFont& font,
     const QPalette& palette) const
 {
-    const QString name = type.simplex ? simplexToString(*type.simplex) : tr(kUnselected);
+    const QString name = type.simplex
+        ? simplexToString(*type.simplex)
+        : QStringLiteral("--%1--").arg(en::Select_lowercase());
     const QColor color = colorForKind(type.simplex ? type.simplex->kind : Kind::None);
 
     const QRect box_rect = layout.rect.adjusted(kMargin, kMargin, -kMargin, -kMargin);
@@ -425,7 +427,9 @@ QSize TypeSelector::calculateSize(const OptType& type, const QFont& font)
 
     QFontMetrics metrics(transformFont(font));
 
-    const QString name = type.simplex ? simplexToString(*type.simplex) : tr(kUnselected);
+    const QString name = type.simplex
+        ? simplexToString(*type.simplex)
+        : QStringLiteral("--%1--").arg(en::Select_lowercase());
 
     const QSize label(metrics.horizontalAdvance(name), metrics.height());
 

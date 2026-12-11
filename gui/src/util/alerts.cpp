@@ -2,6 +2,8 @@
 
 #include <QMessageBox>
 
+#include <generated/strings.h>
+
 namespace crucible::gui::alerts
 {
 
@@ -9,7 +11,7 @@ void cannotApplyChanges(QWidget& parent, const QString& description)
 {
     QMessageBox::critical(
         &parent,
-        parent.tr("Cannot apply changes"),
+        en::Dialog.CannotApplyChanges(),
         description,
         QMessageBox::Ok,
         QMessageBox::Ok);

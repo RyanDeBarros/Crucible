@@ -1,6 +1,136 @@
 {
-    "Dialog": {
-        "Create":  "Create"
+    "NewItem": "New item",
+    "Edit": "Edit",
+    "Delete": "Delete",
+    "DeleteItem": "Delete item",
+    "DeleteAll": "Delete all",
+
+    "SearchTypes": "Search types...",
+    "Select_lowercase": "select",
+    "Value": "Value",
+    "Ms": "ms",
+
+    "MainWindow": {
+        "Ready": "Ready",
+        "RAM": "RAM",
+        "Log": "Log",
+        "Telemetry": "Telemetry",
+        "OperationExplorer": "Operation Explorer",
+        "OperationGraph": "Operation Graph",
+        "OperationOutput": "Operation Output",
+        "ModuleInspector": "Module Inspector",
+
+        "Menu": {
+            "Window": "Window",
+            "Edit": "Edit",
+            "NewModule": "New Module",
+            "EditStructs": "Edit Structs",
+            "EditEnums": "Edit Enums",
+            "Preferences": "Preferences..."
+        }
     },
-    "CreateAndClose": "Create and close"
+
+    "Dialog": {
+        "Apply": "Apply",
+        "Back": "Back",
+        "Cancel": "Cancel",
+        "UnsavedChanges": "Unsaved changes",
+        "UnsavedChangesDecision": "What do you want to do with your unsaved changes?",
+        "CannotApplyChanges": "Cannot apply changes"
+    },
+
+    "Structs": {
+        "ID": "ID",
+        "Name": "Name",
+        "Delete": "Delete struct",
+        "DeleteAllFields": "Delete all fields",
+        "ConfirmDelete": "Are you sure you want to delete '%1'? This action cannot be undone.",
+        "New": "New struct",
+        "Edit": "Edit structs",
+        "NewField": "New field",
+        "DuplicateField": "Duplicate field",
+        "NameAlreadyExists": "An struct with the name '%1' already exists",
+        "ReservedName": "Cannot use reserved struct name '%1'",
+        "InvalidName": "Cannot use invalid characters ('[', ']', '*') in struct name '%1'",
+        "IncompleteField": "Field '%1' has incomplete type",
+        "DuplicateFieldsExist": "There are duplicate field names"
+    },
+
+    "Enums": {
+        "ID": "ID",
+        "Name": "Name",
+        "Delete": "Delete enum",
+        "DeleteAllValues": "Delete all values",
+        "ConfirmDelete": "Are you sure you want to delete '%1'? This action cannot be undone.",
+        "New": "New enum",
+        "Edit": "Edit enums",
+        "NewValue": "New value",
+        "DuplicateValue": "Duplicate value",
+        "NameAlreadyExists": "An enum with the name '%1' already exists",
+        "ReservedName": "Cannot use reserved enum name '%1'",
+        "InvalidName": "Cannot use invalid characters ('[', ']', '*') in enum name '%1'",
+        "DuplicateValuesExist": "There are duplicate values"
+    },
+
+    "Modules": {
+        "Create": "Create",
+        "CreateAndClose": "Create and close",
+        "New": "New Module",
+        "Name": "Name",
+        "Type": "Type"
+    },
+
+    "Logging": {
+        "Clear": "Clear log",
+        "ConfirmClear": "Are you sure you want to clear the log? This action cannot be undone.",
+
+        "Debug": "Debug",
+        "Info": "Info",
+        "Warning": "Warning",
+        "Error": "Error",
+        "Timestamp": "Timestamp",
+        "Level": "Level",
+        "Category": "Category",
+
+        "FilterOptions": "Filter options",
+        "ToggleWordWrap": "Toggle word wrap"
+    },
+
+    "RAM": {
+        "NewModule": "New module",
+        "EditStructs": "Edit structs",
+        "EditEnums": "Edit enums"
+    },
+
+    "ModuleInspector": {
+        "NewModule": "New module",
+        "EditStructs": "Edit structs",
+        "EditEnums": "Edit enums"
+    },
+
+    "OpGraph": {
+        "CopyNode": "Copy Node",
+        "CopyNodes": "Copy Nodes",
+        "CutNode": "Cut Node",
+        "CutNodes": "Cut Nodes",
+        "DeleteNode": "Delete Node",
+        "DeleteNodes": "Delete Nodes",
+        "CreateNode": "Create Node",
+        "PasteNodes": "Paste Node(s)",
+
+        "Input": "Input",
+        "Output": "Output",
+        "Node": "Node"
+    },
+
+    "Preferences": {
+        "Title": "Preferences[*]",
+        "General": "General",
+        "Logging": "Logging",
+        "RefreshInterval": "Refresh interval"
+    },
+
+    "Warnings": {
+        "SetDuplicateItemWillBePruned": "Set already contains element. Duplicate items will be pruned."
+    }
 }

@@ -21,6 +21,8 @@
 #include <QScreen>
 #include <QStatusBar>
 
+#include <generated/strings.h>
+
 namespace crucible::gui
 {
 
@@ -42,7 +44,7 @@ MainWindow::MainWindow(QWidget* parent)
     createMenuBar();
     connectPanels();
 
-    statusBar()->showMessage(tr("Ready"));
+    statusBar()->showMessage(en::MainWindow.Ready());
 }
 
 MainWindow::~MainWindow()
@@ -64,13 +66,13 @@ void MainWindow::createPanels()
 
     ram_panel_ = new RamPanel();
     auto* ram_dock = createPanelDock(
-        tr("RAM"),
+        en::MainWindow.RAM(),
         QStringLiteral("ram_dock"),
         ram_panel_,
         Qt::LeftDockWidgetArea);
 
     auto* log_dock = createPanelDock(
-        tr("Log"),
+        en::MainWindow.Log(),
         QStringLiteral("log_dock"),
         new LogPanel(LOG),
         Qt::LeftDockWidgetArea);
@@ -78,13 +80,13 @@ void MainWindow::createPanels()
     splitDockWidget(ram_dock, log_dock, Qt::Vertical);
 
     auto* telemetry_dock = createPanelDock(
-        tr("Telemetry"),
+        en::MainWindow.Telemetry(),
         QStringLiteral("telemetry_dock"),
         new QWidget(),
         Qt::LeftDockWidgetArea);
 
     auto* op_explorer_dock = createPanelDock(
-        tr("Operation Explorer"),
+        en::MainWindow.OperationExplorer(),
         QStringLiteral("op_explorer_dock"),
         new QWidget(),
         Qt::LeftDockWidgetArea);
@@ -95,13 +97,13 @@ void MainWindow::createPanels()
     ram_dock->raise();
 
     auto* op_graph_dock = createPanelDock(
-        tr("Operation Graph"),
+        en::MainWindow.OperationGraph(),
         QStringLiteral("op_graph_dock"),
         new OpGraphPanel(),
         Qt::RightDockWidgetArea);
 
     auto* op_output_dock = createPanelDock(
-        tr("Operation Output"),
+        en::MainWindow.OperationOutput(),
         QStringLiteral("op_output_dock"),
         new QWidget(),
         Qt::RightDockWidgetArea);
@@ -110,7 +112,7 @@ void MainWindow::createPanels()
 
     module_inspector_panel_ = new ModuleInspectorPanel();
     auto* module_inspector_dock = createPanelDock(
-        tr("Module Inspector"),
+        en::MainWindow.ModuleInspector(),
         QStringLiteral("module_inspector_dock"),
         module_inspector_panel_,
         Qt::RightDockWidgetArea);
@@ -130,7 +132,7 @@ void MainWindow::createMenuBar()
 {
     createEditMenu();
 
-    auto* window_menu = menuBar()->addMenu(tr("Window"));
+    auto* window_menu = menuBar()->addMenu(en::MainWindow.Menu.Window());
 
     for (auto* dock : panel_docks_)
         window_menu->addAction(dock->toggleViewAction());
@@ -138,26 +140,26 @@ void MainWindow::createMenuBar()
 
 void MainWindow::createEditMenu()
 {
-    auto* edit_menu = menuBar()->addMenu(tr("Edit"));
+    auto* edit_menu = menuBar()->addMenu(en::MainWindow.Menu.Edit());
 
     auto* new_module_action = edit_menu->addAction(
-        tr("New Module"),
+        en::MainWindow.Menu.NewModule(),
         QKeySequence(Qt::ControlModifier | Qt::Key_M));
 
     connect(new_module_action, &QAction::triggered, this, &MainWindow::newModule);
 
     edit_menu->addSeparator();
     
-    auto* edit_struct_action = edit_menu->addAction(tr("Edit Structs"));
+    auto* edit_struct_action = edit_menu->addAction(en::MainWindow.Menu.EditStructs());
     connect(edit_struct_action, &QAction::triggered, this, &MainWindow::editStructs);
 
-    auto* edit_enum_action = edit_menu->addAction(tr("Edit Enums"));
+    auto* edit_enum_action = edit_menu->addAction(en::MainWindow.Menu.EditEnums());
     connect(edit_enum_action, &QAction::triggered, this, &MainWindow::editEnums);
 
     edit_menu->addSeparator();
 
     auto* preferences_action = edit_menu->addAction(
-        tr("Preferences..."),
+        en::MainWindow.Menu.Preferences(),
         QKeySequence(Qt::ControlModifier | Qt::Key_Comma));
     
     connect(preferences_action, &QAction::triggered, this, [this]() {

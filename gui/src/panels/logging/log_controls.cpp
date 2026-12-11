@@ -11,6 +11,8 @@
 #include <QMenu>
 #include <QToolButton>
 
+#include <generated/strings.h>
+
 namespace crucible::gui
 {
 
@@ -49,7 +51,7 @@ void LogControls::createFilterButton()
 {
     filter_button_ = new QToolButton(this);
     filter_button_->setIcon(loadIcon(Icon::Filter));
-    filter_button_->setToolTip(tr("Filter options"));
+    filter_button_->setToolTip(en::Logging.FilterOptions());
     connect(filter_button_, &QToolButton::clicked, this, &LogControls::toggleFilterPopup);
 
     filter_popup_ = new LogFilterPopup(this);
@@ -61,7 +63,7 @@ void LogControls::createWordWrapButton()
 {
     word_wrap_button_ = new QToolButton(this);
     word_wrap_button_->setIcon(loadIcon(Icon::WordWrap));
-    word_wrap_button_->setToolTip(tr("Toggle word wrap"));
+    word_wrap_button_->setToolTip(en::Logging.ToggleWordWrap());
     word_wrap_button_->setCheckable(true);
     word_wrap_button_->setStyleSheet(loadStyleSheet(StyleSheet::ToggleIcon));
     word_wrap_button_->setChecked(*GuiState{}.logging.word_wrap());
@@ -76,7 +78,7 @@ void LogControls::createClearButton()
 {
     clear_button_ = new QToolButton(this);
     clear_button_->setIcon(loadIcon(Icon::ClearLog));
-    clear_button_->setToolTip(tr("Clear log"));
+    clear_button_->setToolTip(en::Logging.Clear());
 
     connect(clear_button_, &QToolButton::clicked, this, &LogControls::clearRequested);
 }

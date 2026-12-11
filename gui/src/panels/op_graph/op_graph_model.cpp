@@ -3,6 +3,8 @@
 #include <QtNodes/internal/ConnectionIdUtils.hpp>
 #include <QtNodes/internal/StyleCollection.hpp>
 
+#include <generated/strings.h>
+
 namespace crucible::gui
 {
 
@@ -14,8 +16,6 @@ using QtNodes::PortIndex;
 using QtNodes::PortRole;
 using QtNodes::PortType;
 using QtNodes::StyleCollection;
-
-static const char* kDefaultNodeName = "Node";
 
 std::unordered_set<NodeId> OpGraphModel::allNodeIds() const
 {
@@ -239,7 +239,7 @@ QVariant OpGraphModel::portData(
         return true;
 
     case PortRole::Caption:
-        return port_type == PortType::In ? tr("Input") : tr("Output");
+        return port_type == PortType::In ? en::OpGraph.Input() : en::OpGraph.Output();
     }
 
     return {};
@@ -263,7 +263,7 @@ bool OpGraphModel::setPortData(
 
 QString OpGraphModel::defaultNodeName() const
 {
-    return tr(kDefaultNodeName);
+    return en::OpGraph.Node();
 }
 
 } // crucible::gui

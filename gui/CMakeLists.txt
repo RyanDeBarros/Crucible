@@ -59,9 +59,7 @@ set(STRINGS_JSON "${CMAKE_CURRENT_SOURCE_DIR}/localization/en.json")
 set(STRINGS_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/tools/strings.py")
 set(STRINGS_HEADER "${CMAKE_CURRENT_BINARY_DIR}/generated/strings.h")
 
-add_custom_command(
-    OUTPUT "${STRINGS_HEADER}"
-
+execute_process(
     COMMAND "${Python3_EXECUTABLE}"
             "${STRINGS_SCRIPT}"
             "${STRINGS_JSON}"
@@ -69,30 +67,25 @@ add_custom_command(
             --namespace en
             --qt-translate en
 
-    DEPENDS
-        "${STRINGS_SCRIPT}"
-        "${STRINGS_JSON}"
-
-    COMMENT "Generating localization strings"
-    VERBATIM
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    RESULT_VARIABLE STRINGS_RESULT
+    COMMAND_ERROR_IS_FATAL ANY
+    OUTPUT_VARIABLE STRINGS_OUTPUT
+    ERROR_VARIABLE STRINGS_ERROR
 )
 
-add_custom_target(generate_strings DEPENDS "${STRINGS_HEADER}")
-
-add_dependencies(crucible_gui generate_strings)
-
-target_include_directories(crucible_gui PRIVATE
-    "${CMAKE_CURRENT_BINARY_DIR}"
-)
+message(STATUS "Generated localization strings")
 
 target_include_directories(crucible_gui
     PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+        "${CMAKE_CURRENT_BINARY_DIR}"
 )
 
 target_sources(crucible_gui
     PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/resources/crucible.qrc
+        "${CMAKE_CURRENT_SOURCE_DIR}/resources/crucible.qrc"
+        "${STRINGS_HEADER}"
 )
 
 add_subdirectory(include/crucible/gui)

@@ -9,6 +9,8 @@
 #include <QTreeWidgetItem>
 #include <QVBoxLayout>
 
+#include <generated/strings.h>
+
 namespace crucible::gui
 {
 
@@ -27,12 +29,12 @@ ListDataEntry::ListDataEntry(const Type& element_type, QWidget* parent)
 
     auto* controls = new QVBoxLayout();
 
-    auto* new_item = new QPushButton(loadIcon(Icon::Plus), tr("New item"));
+    auto* new_item = new QPushButton(loadIcon(Icon::Plus), en::NewItem());
     new_item->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(new_item, &QPushButton::clicked, this, &ListDataEntry::newItem);
     controls->addWidget(new_item);
 
-    auto* delete_all = new QPushButton(loadIcon(Icon::DeleteAll), tr("Delete all"));
+    auto* delete_all = new QPushButton(loadIcon(Icon::DeleteAll), en::DeleteAll());
     delete_all->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(delete_all, &QPushButton::clicked, this, &ListDataEntry::clearItems);
     controls->addWidget(delete_all);
@@ -80,7 +82,7 @@ void ListDataEntry::newItem()
                 {
                     .icon = Icon::Delete,
                     .button = &delete_item,
-                    .tooltip = tr("Delete item")
+                    .tooltip = en::DeleteItem()
                 }
             }
         });

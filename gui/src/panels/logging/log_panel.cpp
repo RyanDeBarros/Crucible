@@ -22,6 +22,8 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
+#include <generated/strings.h>
+
 namespace crucible::gui
 {
 
@@ -166,8 +168,8 @@ void LogPanel::clearLog()
 {
     auto reply = QMessageBox::question(
         this,
-        tr("Clear log"),
-        tr("Are you sure you want to clear the log? This action cannot be undone."),
+        en::Logging.Clear(),
+        en::Logging.ConfirmClear(),
         { QMessageBox::Yes, QMessageBox::No },
         QMessageBox::No);
 

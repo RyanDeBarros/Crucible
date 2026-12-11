@@ -21,7 +21,7 @@ namespace crucible::gui
 {
 
 NewModuleDialog::NewModuleDialog(QWidget* parent)
-    : ModalDialog(tr("New Module"), QSize(720, 405), parent)
+    : ModalDialog(en::Modules.New(), QSize(720, 405), parent)
 {
     auto* layout = new QVBoxLayout(this);
     
@@ -33,12 +33,12 @@ NewModuleDialog::NewModuleDialog(QWidget* parent)
     auto* strip_layout = new QHBoxLayout();
     strip_layout->addStretch();
 
-    create_button_ = new QPushButton(en::Dialog.Create(), this);
+    create_button_ = new QPushButton(en::Modules.Create(), this);
     connect(create_button_, &QPushButton::clicked, this, &NewModuleDialog::createModule);
     create_button_->setDisabled(true);
     strip_layout->addWidget(create_button_);
 
-    create_and_close_button_ = new QPushButton(en::CreateAndClose(), this);
+    create_and_close_button_ = new QPushButton(en::Modules.CreateAndClose(), this);
     connect(create_and_close_button_, &QPushButton::clicked, this, &NewModuleDialog::createModuleAndClose);
     create_and_close_button_->setDisabled(true);
     strip_layout->addWidget(create_and_close_button_);
@@ -51,7 +51,7 @@ QFormLayout* NewModuleDialog::initHeader()
     auto* hbox = new QFormLayout();
 
     title_ = new QLineEdit(this);
-    hbox->addRow(tr("Name"), title_);
+    hbox->addRow(en::Modules.Name(), title_);
 
     type_ = new TypeSelector([](const core::typing::Simplex&) { return true; }, this);
     connect(type_, &TypeSelector::editingFinished, this, [this]() {
@@ -77,7 +77,7 @@ QFormLayout* NewModuleDialog::initHeader()
             create_and_close_button_->setDisabled(true);
         }
     });
-    hbox->addRow(tr("Type"), type_);
+    hbox->addRow(en::Modules.Type(), type_);
 
     return hbox;
 }

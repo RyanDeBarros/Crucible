@@ -19,6 +19,8 @@
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
+#include <generated/strings.h>
+
 namespace crucible::gui
 {
 
@@ -78,9 +80,8 @@ QTableView* StructListView::initTable()
             .pre_delete_check = [this](size_t row) -> bool {
                 auto reply = QMessageBox::question(
                     this,
-                    tr("Delete struct"),
-                    tr("Are you sure you want to delete '%1'? This action cannot be undone.")
-                        .arg(model_->at(row).title),
+                    en::Structs.Delete(),
+                    en::Structs.ConfirmDelete().arg(model_->at(row).title),
                     { QMessageBox::Yes, QMessageBox::No },
                     QMessageBox::No);
 
@@ -105,7 +106,7 @@ QVBoxLayout* StructListView::initOptions()
 {
     auto* layout = new QVBoxLayout();
 
-    auto* add_button = new QPushButton(loadIcon(Icon::Plus), tr("New struct"), this);
+    auto* add_button = new QPushButton(loadIcon(Icon::Plus), en::Structs.New(), this);
     add_button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(add_button, &QPushButton::clicked, this, &StructListView::newStruct);
     layout->addWidget(add_button);
@@ -117,7 +118,7 @@ QVBoxLayout* StructListView::initOptions()
 
 void StructListView::newStruct()
 {
-    QString title = tr("New struct");
+    QString title = en::Structs.New();
     core::typing::UserInstance user;
 
     {
@@ -236,8 +237,8 @@ bool StructEditView::alertUnsavedChanges()
 
     auto reply = QMessageBox::warning(
         this,
-        tr("Unsaved Changes"),
-        tr("What do you want to do with your unsaved changes?"),
+        en::Dialog.UnsavedChanges(),
+        en::Dialog.UnsavedChangesDecision(),
         { QMessageBox::Save, QMessageBox::Discard, QMessageBox::Cancel },
         QMessageBox::Cancel);
 
@@ -260,12 +261,12 @@ QVBoxLayout* StructEditView::initMainLayout()
 
     id_label_ = new QLineEdit(this);
     id_label_->setReadOnly(true);
-    form->addRow(tr("ID"), id_label_);
+    form->addRow(en::Structs.ID(), id_label_);
 
     title_edit_ = new QLineEdit(this);
     connect(title_edit_, &QLineEdit::editingFinished, this, &StructEditView::syncDirtyState);
     connect(title_edit_, &QLineEdit::editingFinished, this, &StructEditView::syncTitleStatus);
-    form->addRow(tr("Name"), title_edit_);
+    form->addRow(en::Structs.Name(), title_edit_);
 
     layout->addLayout(form);
 
@@ -331,44 +332,44 @@ QVBoxLayout* StructEditView::initOptions()
 {
     auto* layout = new QVBoxLayout();
 
-    auto* back_button = new QPushButton(loadIcon(Icon::BackArrow), tr("Back"), this);
+    auto* back_button = new QPushButton(loadIcon(Icon::BackArrow), en::Dialog.Back(), this);
     back_button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(back_button, &QPushButton::clicked, this, &StructEditView::backRequested);
     layout->addWidget(back_button);
 
     addSeparator(*this, *layout);
 
-    apply_button_ = new QPushButton(loadIcon(Icon::Apply), tr("Apply"), this);
+    apply_button_ = new QPushButton(loadIcon(Icon::Apply), en::Dialog.Apply(), this);
     apply_button_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(apply_button_, &QPushButton::clicked, this, &StructEditView::applyChanges);
     layout->addWidget(apply_button_);
 
-    cancel_button_ = new QPushButton(loadIcon(Icon::Cancel), tr("Cancel"), this);
+    cancel_button_ = new QPushButton(loadIcon(Icon::Cancel), en::Dialog.Cancel(), this);
     cancel_button_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(cancel_button_, &QPushButton::clicked, this, &StructEditView::cancelChanges);
     layout->addWidget(cancel_button_);
 
     addSeparator(*this, *layout);
 
-    auto* new_element_button = new QPushButton(loadIcon(Icon::Plus), tr("New field"), this);
+    auto* new_element_button = new QPushButton(loadIcon(Icon::Plus), en::Structs.NewField(), this);
     new_element_button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(new_element_button, &QPushButton::clicked, model_, [this]() {
-        const char* base_name = "New field";
         std::unordered_set<QString> existing_names;
 
         for (const auto& field : model_->getElements())
             existing_names.insert(field.name);
 
-        QString new_name = tr(base_name);
+        const QString base_name = en::Structs.NewField();
+        QString new_name = base_name;
         size_t index = 0;
         while (existing_names.contains(new_name))
-            new_name = tr(std::format("{} (%1)", base_name).c_str()).arg(++index);
+            new_name = QStringLiteral("%1 (%2)").arg(base_name, ++index);
 
         model_->addElement({ .name = new_name });
     });
     layout->addWidget(new_element_button);
 
-    auto* delete_all_button = new QPushButton(loadIcon(Icon::DeleteAll), tr("Delete all fields"), this);
+    auto* delete_all_button = new QPushButton(loadIcon(Icon::DeleteAll), en::Structs.DeleteAllFields(), this);
     delete_all_button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(delete_all_button, &QPushButton::clicked, model_, &TableModel::clearElements);
     layout->addWidget(delete_all_button);
@@ -419,14 +420,14 @@ void StructEditView::syncFieldStatuses()
             if (count > 1)
             {
                 setOutline(edit, Color::Error);
-                edit.setToolTip(tr("Duplicate field value"));
+                edit.setToolTip(en::Structs.DuplicateField());
             }
 
             if (count == 2)
             {
                 auto& edit = fieldNameEdit(first->second);
                 setOutline(edit, Color::Error);
-                edit.setToolTip(tr("Duplicate field value"));
+                edit.setToolTip(en::Structs.DuplicateField());
             }
         }
 
@@ -487,14 +488,14 @@ QString StructEditView::titleError(core::typing::StructRegistry::ReadView view) 
     for (const auto& entry : view.range())
     {
         if (entry.handle != user_ && entry.element.title == std_title)
-            return tr("A struct with the name '%1' already exists").arg(title_edit_->text());
+            return en::Structs.NameAlreadyExists().arg(title_edit_->text());
     }
 
     if (reservedTypeName(title_edit_->text()))
-        return tr("Cannot use reserved struct name '%1'").arg(title_edit_->text());
+        return en::Structs.ReservedName().arg(title_edit_->text());
 
     if (!validCharactersInTypeName(title_edit_->text()))
-        return tr("Cannot use invalid characters ('[', ']', '*') in struct name '%1'").arg(title_edit_->text());
+        return en::Structs.InvalidName().arg(title_edit_->text());
 
     return {};
 }
@@ -505,20 +506,20 @@ QString StructEditView::fieldError() const
     for (size_t i = 0; i < model_->elementCount(); ++i)
     {
         if (!field_names.insert(model_->at(i).name).second)
-            return tr("There are duplicate field names");
+            return en::Structs.DuplicateFieldsExist();
     }
 
     for (const auto& field : model_->getElements())
     {
         if (!field.type.toType())
-            return tr("Field '%1' has incomplete type").arg(field.name);
+            return en::Structs.IncompleteField().arg(field.name);
     }
 
     return {};
 }
 
 EditStructsDialog::EditStructsDialog(QWidget* parent)
-    : ModalDialog(tr("Edit Structs"), QSize(720, 405), parent)
+    : ModalDialog(en::Structs.Edit(), QSize(720, 405), parent)
 {
     initStack();
 

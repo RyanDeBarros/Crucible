@@ -3,13 +3,15 @@
 #include <QCheckBox>
 #include <QVBoxLayout>
 
+#include <generated/strings.h>
+
 namespace crucible::gui
 {
 
 BoolDataEntry::BoolDataEntry(QWidget* parent)
     : DataEntryWidget(Type::make_bool(), parent)
 {
-    check_box_ = new QCheckBox(tr("Value"), this);
+    check_box_ = new QCheckBox(en::Value(), this);
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);

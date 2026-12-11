@@ -8,6 +8,8 @@
 #include <QContextMenuEvent>
 #include <QMenu>
 
+#include <generated/strings.h>
+
 namespace crucible::gui
 {
 
@@ -20,7 +22,6 @@ OpGraphView::OpGraphView(OpGraphScene& scene, OpGraphModel& model)
     , model_(model)
     , scene_(scene)
 {
-    setObjectName(QStringLiteral("op_graph_view"));
     setScaleRange(0.25, 2.0);
 }
 
@@ -60,15 +61,15 @@ void OpGraphView::contextMenuNode(QContextMenuEvent* event, QtNodes::NodeGraphic
     QMenu menu(this);
 
     auto* copy_action = menu.addAction(
-        plural_nodes ? tr("Copy Nodes") : tr("Copy Node"));
+        plural_nodes ? en::OpGraph.CopyNodes() : en::OpGraph.CopyNode());
 
     auto* cut_action = menu.addAction(
-        plural_nodes ? tr("Cut Nodes") : tr("Cut Node"));
+        plural_nodes ? en::OpGraph.CutNodes() : en::OpGraph.CutNode());
 
     menu.addSeparator();
 
     auto* delete_action = menu.addAction(
-        plural_nodes ? tr("Delete Nodes") : tr("Delete Node"));
+        plural_nodes ? en::OpGraph.DeleteNodes() : en::OpGraph.DeleteNode());
 
     const auto* selected_action = menu.exec(event->globalPos());
 
@@ -89,8 +90,8 @@ void OpGraphView::contextMenuVoid(QContextMenuEvent* event)
 {
     QMenu menu(this);
 
-    auto* create_action = menu.addAction(tr("Create Node"));
-    auto* paste_action = menu.addAction(tr("Paste Node(s)"));
+    auto* create_action = menu.addAction(en::OpGraph.CreateNode());
+    auto* paste_action = menu.addAction(en::OpGraph.PasteNodes());
 
     const auto* selected_action = menu.exec(event->globalPos());
 

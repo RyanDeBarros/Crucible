@@ -14,11 +14,13 @@
 #include <QTabWidget>
 #include <QWidget>
 
+#include <generated/strings.h>
+
 namespace crucible::gui
 {
 
 PreferencesDialog::PreferencesDialog(QWidget* parent)
-    : ModalDialog(tr("Preferences[*]"), QSize(1440, 810), parent)
+    : ModalDialog(en::Preferences.Title(), QSize(1440, 810), parent)
 {
     setWindowModified(false);
 
@@ -47,11 +49,11 @@ PreferencesDialog::PreferencesDialog(QWidget* parent)
 
     general_tab_ = new GeneralPreferences(tabs_);
     connect(general_tab_, &GeneralPreferences::modified, this, &PreferencesDialog::modified);
-    tabs_->addTab(general_tab_, tr("General"));
+    tabs_->addTab(general_tab_, en::Preferences.General());
 
     logging_tab_ = new LoggingPreferences(tabs_);
     connect(logging_tab_, &LoggingPreferences::modified, this, &PreferencesDialog::modified);
-    tabs_->addTab(logging_tab_, tr("Logging"));
+    tabs_->addTab(logging_tab_, en::Preferences.Logging());
 }
 
 void PreferencesDialog::modified()

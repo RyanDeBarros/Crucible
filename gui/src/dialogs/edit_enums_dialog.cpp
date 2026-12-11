@@ -79,9 +79,8 @@ QTableView* EnumListView::initTable()
             .pre_delete_check = [this](size_t row) -> bool {
                 auto reply = QMessageBox::question(
                     this,
-                    tr("Delete enum"),
-                    tr("Are you sure you want to delete '%1'? This action cannot be undone.")
-                        .arg(model_->at(row).title),
+                    en::Enums.Delete(),
+                    en::Enums.ConfirmDelete().arg(model_->at(row).title),
                     { QMessageBox::Yes, QMessageBox::No },
                     QMessageBox::No);
 
@@ -106,7 +105,7 @@ QVBoxLayout* EnumListView::initOptions()
 {
     auto* layout = new QVBoxLayout();
 
-    auto* add_button = new QPushButton(loadIcon(Icon::Plus), tr("New enum"), this);
+    auto* add_button = new QPushButton(loadIcon(Icon::Plus), en::Enums.New(), this);
     add_button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(add_button, &QPushButton::clicked, this, &EnumListView::newEnum);
     layout->addWidget(add_button);
@@ -118,7 +117,7 @@ QVBoxLayout* EnumListView::initOptions()
 
 void EnumListView::newEnum()
 {
-    QString title = tr("New enum");
+    QString title = en::Enums.New();
     core::typing::UserInstance user;
 
     {
@@ -217,8 +216,8 @@ bool EnumEditView::alertUnsavedChanges()
 
     auto reply = QMessageBox::warning(
         this,
-        tr("Unsaved Changes"),
-        tr("What do you want to do with your unsaved changes?"),
+        en::Dialog.UnsavedChanges(),
+        en::Dialog.UnsavedChangesDecision(),
         { QMessageBox::Save, QMessageBox::Discard, QMessageBox::Cancel },
         QMessageBox::Cancel);
 
@@ -241,12 +240,12 @@ QVBoxLayout* EnumEditView::initMainLayout()
 
     id_label_ = new QLineEdit(this);
     id_label_->setReadOnly(true);
-    form->addRow(tr("ID"), id_label_);
+    form->addRow(en::Enums.ID(), id_label_);
 
     title_edit_ = new QLineEdit(this);
     connect(title_edit_, &QLineEdit::editingFinished, this, &EnumEditView::syncDirtyState);
     connect(title_edit_, &QLineEdit::editingFinished, this, &EnumEditView::syncTitleStatus);
-    form->addRow(tr("Name"), title_edit_);
+    form->addRow(en::Enums.Name(), title_edit_);
 
     layout->addLayout(form);
 
@@ -299,44 +298,44 @@ QVBoxLayout* EnumEditView::initOptions()
 {
     auto* layout = new QVBoxLayout();
 
-    auto* back_button = new QPushButton(loadIcon(Icon::BackArrow), tr("Back"), this);
+    auto* back_button = new QPushButton(loadIcon(Icon::BackArrow), en::Dialog.Back(), this);
     back_button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(back_button, &QPushButton::clicked, this, &EnumEditView::backRequested);
     layout->addWidget(back_button);
 
     addSeparator(*this, *layout);
 
-    apply_button_ = new QPushButton(loadIcon(Icon::Apply), tr("Apply"), this);
+    apply_button_ = new QPushButton(loadIcon(Icon::Apply), en::Dialog.Apply(), this);
     apply_button_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(apply_button_, &QPushButton::clicked, this, &EnumEditView::applyChanges);
     layout->addWidget(apply_button_);
     
-    cancel_button_ = new QPushButton(loadIcon(Icon::Cancel), tr("Cancel"), this);
+    cancel_button_ = new QPushButton(loadIcon(Icon::Cancel), en::Dialog.Cancel(), this);
     cancel_button_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(cancel_button_, &QPushButton::clicked, this, &EnumEditView::cancelChanges);
     layout->addWidget(cancel_button_);
 
     addSeparator(*this, *layout);
 
-    auto* new_element_button = new QPushButton(loadIcon(Icon::Plus), tr("New value"), this);
+    auto* new_element_button = new QPushButton(loadIcon(Icon::Plus), en::Enums.NewValue(), this);
     new_element_button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(new_element_button, &QPushButton::clicked, model_, [this]() {
-        const char* base_name = "New value";
         std::unordered_set<QString> existing_names;
 
         for (const auto& name : model_->getElements())
             existing_names.insert(name);
 
-        QString new_name = tr(base_name);
+        const QString base_name = en::Enums.NewValue();
+        QString new_name = base_name;
         size_t index = 0;
         while (existing_names.contains(new_name))
-            new_name = tr(std::format("{} (%1)", base_name).c_str()).arg(++index);
+            new_name = QStringLiteral("%1 (%2)").arg(base_name, ++index);
 
         model_->addElement(new_name);
     });
     layout->addWidget(new_element_button);
 
-    auto* delete_all_button = new QPushButton(loadIcon(Icon::DeleteAll), tr("Delete all values"), this);
+    auto* delete_all_button = new QPushButton(loadIcon(Icon::DeleteAll), en::Enums.DeleteAllValues(), this);
     delete_all_button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(delete_all_button, &QPushButton::clicked, model_, &TableModel::clearElements);
     layout->addWidget(delete_all_button);
@@ -387,14 +386,14 @@ void EnumEditView::syncValueStatuses()
             if (count > 1)
             {
                 setOutline(edit, Color::Error);
-                edit.setToolTip(tr("Duplicate enum value"));
+                edit.setToolTip(en::Enums.DuplicateValue());
             }
 
             if (count == 2)
             {
                 auto& edit = valueEdit(first->second);
                 setOutline(edit, Color::Error);
-                edit.setToolTip(tr("Duplicate enum value"));
+                edit.setToolTip(en::Enums.DuplicateValue());
             }
         }
 
@@ -454,14 +453,14 @@ QString EnumEditView::titleError(core::typing::EnumRegistry::ReadView view) cons
     for (const auto& entry : view.range())
     {
         if (entry.handle != user_ && entry.element.title == std_title)
-            return tr("An enum with the name '%1' already exists").arg(title);
+            return en::Enums.NameAlreadyExists().arg(title);
     }
 
     if (reservedTypeName(title))
-        return tr("Cannot use reserved enum name '%1'").arg(title);
+        return en::Enums.ReservedName().arg(title);
     
     if (!validCharactersInTypeName(title))
-        return tr("Cannot use invalid characters ('[', ']', '*') in enum name '%1'").arg(title);
+        return en::Enums.InvalidName().arg(title);
 
     return {};
 }
@@ -472,14 +471,14 @@ QString EnumEditView::valueError() const
     for (size_t i = 0; i < model_->elementCount(); ++i)
     {
         if (!values.insert(model_->at(i)).second)
-            return tr("There are duplicate enum values");
+            return en::Enums.DuplicateValuesExist();
     }
 
     return {};
 }
 
 EditEnumsDialog::EditEnumsDialog(QWidget* parent)
-    : ModalDialog(tr("Edit Enums"), QSize(720, 405), parent)
+    : ModalDialog(en::Enums.Edit(), QSize(720, 405), parent)
 {
     initStack();
 

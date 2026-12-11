@@ -5,6 +5,8 @@
 #include <QCheckBox>
 #include <QVBoxLayout>
 
+#include <generated/strings.h>
+
 namespace crucible::gui
 {
 
@@ -17,14 +19,14 @@ LogFilterPopup::LogFilterPopup(QWidget* parent)
     layout->setContentsMargins(4, 4, 4, 4);
     layout->setSpacing(2);
 
-    addFilter(core::LogLevel::Debug, tr("Debug"));
-    addFilter(core::LogLevel::Info, tr("Info"));
-    addFilter(core::LogLevel::Warning, tr("Warning"));
-    addFilter(core::LogLevel::Error, tr("Error"));
+    addFilter(core::LogLevel::Debug, en::Logging.Debug());
+    addFilter(core::LogLevel::Info, en::Logging.Info());
+    addFilter(core::LogLevel::Warning, en::Logging.Warning());
+    addFilter(core::LogLevel::Error, en::Logging.Error());
 
-    addFilter(LogColumn::Timestamp, tr("Timestamp"));
-    addFilter(LogColumn::Level, tr("Level"));
-    addFilter(LogColumn::Category, tr("Category"));
+    addFilter(LogColumn::Timestamp, en::Logging.Timestamp());
+    addFilter(LogColumn::Level, en::Logging.Level());
+    addFilter(LogColumn::Category, en::Logging.Category());
 
     for (auto* button : level_buttons_)
         layout->addWidget(button);
