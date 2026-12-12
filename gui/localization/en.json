@@ -131,6 +131,7 @@
     },
 
     "Warnings": {
-        "SetDuplicateItemWillBePruned": "Set already contains element. Duplicate items will be pruned."
+        "SetDuplicateItemWillBePruned": "Set already contains element. Duplicate items will be pruned.",
+        "MapDuplicateKeyWillBePruned": "Map already contains key. Only the first item with duplicate key will be kept."
     }
 }

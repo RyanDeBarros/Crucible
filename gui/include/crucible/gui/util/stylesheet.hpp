@@ -11,7 +11,6 @@ namespace crucible::gui
 enum class StyleSheet
 {
     MainWindow,
-    Separator,
     ToggleIcon,
 };
 

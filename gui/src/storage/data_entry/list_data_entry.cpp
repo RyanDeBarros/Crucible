@@ -46,25 +46,16 @@ ListDataEntry::ListDataEntry(const Type& element_type, QWidget* parent)
 
 reflector::box ListDataEntry::makePayload() const
 {
-#define MAKE_PAYLOAD_DELIM
-#define MAKE_PAYLOAD(Kind, Payload) \
-    case Kind: \
-    { \
+#define MAKE_PAYLOAD(Payload) \
         std::vector<Payload> list; \
         for (auto* widget : element_widgets_) \
             list.push_back(std::move(*widget->makePayload().as<Payload>())); \
         return reflector::make_box<core::typing::ListPayload>(std::move(list)); \
-    }
 
-    switch (type().underlying(0).simplex().kind)
-    {
-        CRUCIBLE_CORE_TYPING_PAYLOAD_GENERATOR(MAKE_PAYLOAD, MAKE_PAYLOAD_DELIM);
-    }
-
+    CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH(type().underlying(0).simplex().kind, MAKE_PAYLOAD);
     throw std::runtime_error("Unsupported type");
 
 #undef MAKE_PAYLOAD
-#undef MAKE_PAYLOAD_DELIM
 }
 
 DataEntryWidget::StorageState ListDataEntry::storageState() const

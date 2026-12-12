@@ -13,3 +13,7 @@ target_sources(crucible_gui
         struct_data_entry.cpp
         joker_data_entry.cpp
 )
+
+target_compile_options(crucible_gui PRIVATE
+    "$<$<CXX_COMPILER_ID:MSVC>:/bigobj>"
+)

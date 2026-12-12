@@ -212,15 +212,50 @@ struct std::hash<crucible::core::typing::JokerPayload>
     size_t operator()(const crucible::core::typing::JokerPayload&) const;
 };
 
-#define CRUCIBLE_CORE_TYPING_PAYLOAD_GENERATOR(M, delim) \
-    M(crucible::core::typing::Kind::Bool, crucible::core::typing::BoolPayload) delim \
-    M(crucible::core::typing::Kind::Int, crucible::core::typing::IntPayload) delim \
-    M(crucible::core::typing::Kind::Float, crucible::core::typing::FloatPayload) delim \
-    M(crucible::core::typing::Kind::String, crucible::core::typing::StringPayload) delim \
-    M(crucible::core::typing::Kind::Pointer, crucible::core::typing::PointerPayload) delim \
-    M(crucible::core::typing::Kind::Enum, crucible::core::typing::EnumPayload) delim \
-    M(crucible::core::typing::Kind::List, crucible::core::typing::ListPayload) delim \
-    M(crucible::core::typing::Kind::Set, crucible::core::typing::SetPayload) delim \
-    M(crucible::core::typing::Kind::Map, crucible::core::typing::MapPayload) delim \
-    M(crucible::core::typing::Kind::Struct, crucible::core::typing::StructPayload) delim \
-    M(crucible::core::typing::Kind::Joker, crucible::core::typing::JokerPayload) \
+#define CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH(kind, M) \
+    switch (kind) \
+    { \
+    case crucible::core::typing::Kind::Bool: { M(crucible::core::typing::BoolPayload); break; } \
+    case crucible::core::typing::Kind::Int: { M(crucible::core::typing::IntPayload); break; } \
+    case crucible::core::typing::Kind::Float: { M(crucible::core::typing::FloatPayload); break; } \
+    case crucible::core::typing::Kind::String: { M(crucible::core::typing::StringPayload); break; } \
+    case crucible::core::typing::Kind::Pointer: { M(crucible::core::typing::PointerPayload); break; } \
+    case crucible::core::typing::Kind::Enum: { M(crucible::core::typing::EnumPayload); break; } \
+    case crucible::core::typing::Kind::List: { M(crucible::core::typing::ListPayload); break; } \
+    case crucible::core::typing::Kind::Set: { M(crucible::core::typing::SetPayload); break; } \
+    case crucible::core::typing::Kind::Map: { M(crucible::core::typing::MapPayload); break; } \
+    case crucible::core::typing::Kind::Struct: { M(crucible::core::typing::StructPayload); break; } \
+    case crucible::core::typing::Kind::Joker: { M(crucible::core::typing::JokerPayload); break; } \
+    }
+
+#define _CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_INNER(kind2, M, P1) \
+    switch (kind2) \
+    { \
+    case crucible::core::typing::Kind::Bool: { M(P1, crucible::core::typing::BoolPayload); break; } \
+    case crucible::core::typing::Kind::Int: { M(P1, crucible::core::typing::IntPayload); break; } \
+    case crucible::core::typing::Kind::Float: { M(P1, crucible::core::typing::FloatPayload); break; } \
+    case crucible::core::typing::Kind::String: { M(P1, crucible::core::typing::StringPayload); break; } \
+    case crucible::core::typing::Kind::Pointer: { M(P1, crucible::core::typing::PointerPayload); break; } \
+    case crucible::core::typing::Kind::Enum: { M(P1, crucible::core::typing::EnumPayload); break; } \
+    case crucible::core::typing::Kind::List: { M(P1, crucible::core::typing::ListPayload); break; } \
+    case crucible::core::typing::Kind::Set: { M(P1, crucible::core::typing::SetPayload); break; } \
+    case crucible::core::typing::Kind::Map: { M(P1, crucible::core::typing::MapPayload); break; } \
+    case crucible::core::typing::Kind::Struct: { M(P1, crucible::core::typing::StructPayload); break; } \
+    case crucible::core::typing::Kind::Joker: { M(P1, crucible::core::typing::JokerPayload); break; } \
+    }
+
+#define CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_2(kind1, kind2, M) \
+    switch (kind1) \
+    { \
+    case crucible::core::typing::Kind::Bool: { _CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_INNER(kind2, M, crucible::core::typing::BoolPayload); break; } \
+    case crucible::core::typing::Kind::Int: { _CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_INNER(kind2, M, crucible::core::typing::IntPayload); break; } \
+    case crucible::core::typing::Kind::Float: { _CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_INNER(kind2, M, crucible::core::typing::FloatPayload); break; } \
+    case crucible::core::typing::Kind::String: { _CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_INNER(kind2, M, crucible::core::typing::StringPayload); break; } \
+    case crucible::core::typing::Kind::Pointer: { _CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_INNER(kind2, M, crucible::core::typing::PointerPayload); break; } \
+    case crucible::core::typing::Kind::Enum: { _CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_INNER(kind2, M, crucible::core::typing::EnumPayload); break; } \
+    case crucible::core::typing::Kind::List: { _CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_INNER(kind2, M, crucible::core::typing::ListPayload); break; } \
+    case crucible::core::typing::Kind::Set: { _CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_INNER(kind2, M, crucible::core::typing::SetPayload); break; } \
+    case crucible::core::typing::Kind::Map: { _CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_INNER(kind2, M, crucible::core::typing::MapPayload); break; } \
+    case crucible::core::typing::Kind::Struct: { _CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_INNER(kind2, M, crucible::core::typing::StructPayload); break; } \
+    case crucible::core::typing::Kind::Joker: { _CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_INNER(kind2, M, crucible::core::typing::JokerPayload); break; } \
+    }

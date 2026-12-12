@@ -70,11 +70,6 @@ static QString loadStyleSheetImpl(StyleSheet stylesheet)
             QStringLiteral(":/style/main_window.qss"),
             QStringLiteral(":/style/dark.vars"));
 
-    case StyleSheet::Separator:
-        return loadStyleSheet(
-            QStringLiteral(":/style/separator.qss"),
-            QStringLiteral(":/style/dark.vars"));
-
     case StyleSheet::ToggleIcon:
         return loadStyleSheet(
             QStringLiteral(":/style/toggle_icon.qss"),

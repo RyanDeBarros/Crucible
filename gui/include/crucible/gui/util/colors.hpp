@@ -26,6 +26,8 @@ enum class Color
     Type_Enum,
     Type_Joker,
     Type_Unselected,
+
+    Separator,
 };
 
 extern QColor loadColor(Color color);

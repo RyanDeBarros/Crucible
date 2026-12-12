@@ -44,6 +44,8 @@ static std::optional<Color> getColor(const QString& key)
         return Color::Type_Joker;
     else if (key == QStringLiteral("type.unselected"))
         return Color::Type_Unselected;
+    else if (key == QStringLiteral("separator"))
+        return Color::Separator;
     else
         return std::nullopt;
 }
