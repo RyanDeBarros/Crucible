@@ -53,6 +53,7 @@ public:
     std::string enum_name(typing::UserInstance user, uint64_t index) const;
     uint64_t enum_count(typing::UserInstance user) const;
 
+    void serialize(std::ostream& stream);
     void deserialize(std::istream& stream);
 };
 

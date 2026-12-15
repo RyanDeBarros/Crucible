@@ -11,13 +11,22 @@
 namespace crucible::core::typing
 {
 
-struct
+namespace serial
 {
-    static inline const char* const enum_array = "enum";
-    static inline const char* const user = "user";
-    static inline const char* const title = "title";
-    static inline const char* const values = "values";
-} static serial;
+
+struct EnumEntry
+{
+    UserInstance user;
+    std::string title;
+    std::vector<std::string> values;
+};
+
+static const char* const enum_array = "enum";
+static const char* const user = "user";
+static const char* const title = "title";
+static const char* const values = "values";
+
+} // serial
 
 EnumRegistry gEnumRegistry{};
 StructRegistry gStructRegistry{};
@@ -66,6 +75,31 @@ uint64_t WriteView<EnumRegistry>::enum_count(UserInstance user) const
     return get(user).names.size();
 }
 
+// TODO expose in ReadView instead
+void WriteView<EnumRegistry>::serialize(std::ostream& stream)
+{
+    toml::array enum_array;
+    enum_array.reserve(size());
+
+    for (const auto& [handle, entry] : read_range())
+    {
+        toml::table enum_entry;
+        enum_entry.insert(serial::user, static_cast<int64_t>(handle));
+        enum_entry.insert(serial::title, entry.title);
+
+        toml::array values;
+        values.reserve(entry.names.size());
+        for (const auto& name : entry.names)
+            values.push_back(name);
+
+        enum_entry.insert(serial::values, std::move(values));
+    }
+
+    toml::table main;
+    main.insert(serial::enum_array, std::move(enum_array));
+    stream << main;
+}
+
 void WriteView<EnumRegistry>::deserialize(std::istream& stream)
 {
     toml::parse_result parsed;
@@ -84,22 +118,15 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
         return;
     }
 
-    auto* array = parsed[serial.enum_array].as_array();
+    auto* array = parsed[serial::enum_array].as_array();
     if (!array)
     {
-        LOG.warning(kIO) << "Enum registry serialization is missing \"" << serial.enum_array << "\" field";
+        LOG.warning(kIO) << "Enum registry serialization is missing \"" << serial::enum_array << "\" field";
         return;
     }
 
-    struct EnumEntry
-    {
-        UserInstance user;
-        std::string title;
-        std::vector<std::string> values;
-    };
-
     std::unordered_map<UserInstance, size_t> user_counter;
-    std::vector<EnumEntry> entries;
+    std::vector<serial::EnumEntry> entries;
     entries.reserve(array->size());
 
     bool failed = false;
@@ -110,9 +137,9 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
         {
             bool entry_failed = false;
 
-            EnumEntry enum_entry;
+            serial::EnumEntry enum_entry;
 
-            if (auto user = entry[serial.user].value<int64_t>())
+            if (auto user = entry[serial::user].value<int64_t>())
                 enum_entry.user = *user;
             else
             {
@@ -120,7 +147,7 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
                 LOG.error(kIO) << "Cannot parse enum entry (" << idx << ")'s user instance";
             }
 
-            if (auto title = entry[serial.title].value<std::string>())
+            if (auto title = entry[serial::title].value<std::string>())
                 enum_entry.title = *title;
             else
             {
@@ -128,7 +155,7 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
                 LOG.error(kIO) << "Cannot parse enum entry (" << idx << ")'s title";
             }
             
-            if (auto values_array = entry[serial.values].as_array())
+            if (auto values_array = entry[serial::values].as_array())
             {
                 enum_entry.values.reserve(values_array->size());
                 for (size_t i = 0; i < values_array->size(); ++i)
