@@ -1,0 +1,15 @@
+target_sources(crucible_gui
+    PRIVATE
+        data_entry_widget.hpp
+        bool_data_entry.hpp
+        int_data_entry.hpp
+        float_data_entry.hpp
+        string_data_entry.hpp
+        pointer_data_entry.hpp
+        enum_data_entry.hpp
+        list_data_entry.hpp
+        set_data_entry.hpp
+        map_data_entry.hpp
+        struct_data_entry.hpp
+        joker_data_entry.hpp
+)

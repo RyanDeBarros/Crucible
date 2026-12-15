@@ -1,0 +1,5 @@
+add_subdirectory(logging)
+add_subdirectory(module_inspector)
+add_subdirectory(op_graph)
+add_subdirectory(preferences)
+add_subdirectory(ram)

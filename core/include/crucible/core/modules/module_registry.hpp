@@ -2,26 +2,41 @@
 
 #include <crucible/core/modules/module.hpp>
 
-#include <crucible/core/utility/registry.hpp>
+#include <crucible/core/util/registry.hpp>
 
 namespace crucible::core::modules
 {
 
-class ModuleRegistry
-    : private Registry<Module, ModuleId>
+class ModuleRegistry final
+    : public Registry<ModuleRegistry, Module, ModuleId>
 {
-    using Super = Registry<Module, ModuleId>;
-
-public:
-    using Super::remove;
-    using Super::exists;
-    using Super::get;
-
-    ModuleId create(typing::Storage storage, Metadata metadata);
-
-    typing::QualifiedType module_type(ModuleId id) const;
 };
 
 extern ModuleRegistry gModuleRegistry;
 
 } // crucible::core::modules
+
+namespace crucible::core::detail
+{
+
+template<>
+class ReadView<modules::ModuleRegistry>
+    : public ReadViewBase<modules::ModuleRegistry>
+{
+public:
+    typing::Type module_type(modules::ModuleId id) const;
+};
+
+template<>
+class WriteView<modules::ModuleRegistry>
+    : public WriteViewBase<modules::ModuleRegistry>
+{
+public:
+    modules::ModuleId create(typing::Storage storage, modules::Metadata metadata);
+    typing::Type module_type(modules::ModuleId id) const;
+
+private:
+    using WriteViewBase<modules::ModuleRegistry>::add;
+};
+
+} // crucible::core::detail

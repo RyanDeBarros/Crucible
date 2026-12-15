@@ -1,8 +1,19 @@
 target_sources(crucible_gui
     PRIVATE
-        block_signals.hpp
+        alerts.hpp
+        colors.hpp
+        delegate_columns.hpp
+        dialog_underlay.hpp
+        element_table_model.hpp
+        fuzzy.hpp
         icons.hpp
+        item_delegates.hpp
+        layout_helpers.hpp
+        logger_include.hpp
+        modal_dialog.hpp
+        repr.hpp
         scrollbar_preserver.hpp
         signal_property.hpp
+        standard_tree.hpp
         stylesheet.hpp
 )

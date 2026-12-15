@@ -1,23 +1,22 @@
 #include <crucible/core/typing/storage.hpp>
 
-#include <crucible/core/typing/intern_registries.hpp>
-#include <crucible/core/typing/nominal_registries.hpp>
+#include <crucible/core/typing/user_registries.hpp>
 
 #include <crucible/core/modules/module_registry.hpp>
 
-#include <crucible/core/utility/utility.hpp>
+#include <crucible/core/util/utility.hpp>
 
 namespace crucible::core::typing
 {
 
-Storage::Storage(QualifiedType type, reflector::box payload, StorageState state)
+Storage::Storage(Type type, reflector::box payload, StorageState state)
     : type_(std::move(type))
     , payload_(std::move(payload))
     , state_(state)
 {
 }
 
-const QualifiedType& Storage::type() const
+const Type& Storage::type() const
 {
     return type_;
 }
@@ -27,27 +26,41 @@ StorageState Storage::state() const
     return state_;
 }
 
-Storage Storage::make_uninitialized(QualifiedType type)
+Storage Storage::make_uninitialized(Type type)
 {
     return Storage(std::move(type), reflector::box{}, StorageState::Uninitialized);
 }
 
-Storage Storage::make_initialized(QualifiedType type, reflector::box payload)
+Storage Storage::make_initialized(Type type, reflector::box payload)
 {
     return Storage(std::move(type), std::move(payload), StorageState::Initialized);
 }
 
-Storage Storage::make_null(QualifiedType type)
+Storage Storage::make_null(Type type)
 {
     return Storage(std::move(type), reflector::box{}, StorageState::Null);
 }
 
-static bool validate_pointer(Specialization spec, const PointerPayload& payload);
-static bool validate_enum(Specialization spec, const EnumPayload& payload);
-static bool validate_list(Specialization spec, const ListPayload& payload);
-static bool validate_set(Specialization spec, const SetPayload& payload);
-static bool validate_map(Specialization spec, const MapPayload& payload);
-static bool validate_struct(Specialization spec, const StructPayload& payload);
+struct RegistryReadLockPack
+{
+    modules::ModuleRegistry::ReadLock module_lock;
+    EnumRegistry::ReadLock enum_lock;
+    StructRegistry::ReadLock struct_lock;
+
+    RegistryReadLockPack()
+        : module_lock(modules::gModuleRegistry.read())
+        , enum_lock(gEnumRegistry.read())
+        , struct_lock(gStructRegistry.read())
+    {
+    }
+};
+
+static bool validate_pointer(const RegistryReadLockPack& locks, const Type& type, const PointerPayload& payload);
+static bool validate_enum(const RegistryReadLockPack& locks, const Type& type, const EnumPayload& payload);
+static bool validate_list(const RegistryReadLockPack& locks, const Type& type, const ListPayload& payload);
+static bool validate_set(const RegistryReadLockPack& locks, const Type& type, const SetPayload& payload);
+static bool validate_map(const RegistryReadLockPack& locks, const Type& type, const MapPayload& payload);
+static bool validate_struct(const RegistryReadLockPack& locks, const Type& type, const StructPayload& payload);
 
 template<typename PayloadType>
 constexpr bool kShouldItercheck =
@@ -59,49 +72,45 @@ constexpr bool kShouldItercheck =
     std::is_same_v<PayloadType, StructPayload>;
 
 template<typename PayloadType>
-static bool validate_element(Specialization spec, const PayloadType& payload)
+static bool validate_element(const RegistryReadLockPack& locks, const Type& type, const PayloadType& payload)
 {
     if constexpr (std::is_same_v<PayloadType, PointerPayload>)
-        return validate_pointer(spec, payload);
+        return validate_pointer(locks, type, payload);
 
     else if constexpr (std::is_same_v<PayloadType, EnumPayload>)
-        return validate_enum(spec, payload);
+        return validate_enum(locks, type, payload);
 
     else if constexpr (std::is_same_v<PayloadType, ListPayload>)
-        return validate_list(spec, payload);
+        return validate_list(locks, type, payload);
 
     else if constexpr (std::is_same_v<PayloadType, SetPayload>)
-        return validate_set(spec, payload);
+        return validate_set(locks, type, payload);
 
     else if constexpr (std::is_same_v<PayloadType, MapPayload>)
-        return validate_map(spec, payload);
+        return validate_map(locks, type, payload);
 
     else if constexpr (std::is_same_v<PayloadType, StructPayload>)
-        return validate_struct(spec, payload);
+        return validate_struct(locks, type, payload);
 
     else
         static_assert(kFalse<PayloadType>);
 }
 
-static bool validate_pointer(Specialization spec, const PointerPayload& payload)
+static bool validate_pointer(const RegistryReadLockPack& locks, const Type& type, const PointerPayload& payload)
 {
-    if (!gPointerRegistry.exists(spec))
-        return false;
-
-    const auto expected_underlying_type = gPointerRegistry.underlying_type(spec);
-    return modules::gModuleRegistry.module_type(payload.value) == expected_underlying_type;
+    return locks.module_lock().module_type(payload.value) == type.underlying(0);
 }
 
-static bool validate_enum(Specialization spec, const EnumPayload& payload)
+static bool validate_enum(const RegistryReadLockPack& locks, const Type& type, const EnumPayload& payload)
 {
-    if (!gEnumRegistry.exists(spec))
+    if (!locks.enum_lock().exists(type.simplex().user))
         return false;
     
-    return payload.value < gEnumRegistry.enum_count(spec);
+    return payload.value < locks.enum_lock().enum_count(type.simplex().user);
 }
 
 template<typename ElementPayloadType, typename PayloadContainer>
-bool std_itercheck(const auto& payload, const QualifiedType& expected_element_type)
+bool std_itercheck(const RegistryReadLockPack& locks, const auto& payload, const Type& expected_element_type)
 {
     if (const auto* pld = payload.value.as<PayloadContainer>())
     {
@@ -109,7 +118,7 @@ bool std_itercheck(const auto& payload, const QualifiedType& expected_element_ty
         {
             for (const auto& el : *pld)
             {
-                if (!validate_element(expected_element_type.specialization(), el))
+                if (!validate_element(locks, expected_element_type, el))
                     return false;
             }
         }
@@ -120,43 +129,49 @@ bool std_itercheck(const auto& payload, const QualifiedType& expected_element_ty
         return false;
 }
 
-#define ITERCHECK(Container, PayloadType) \
-        return std_itercheck<PayloadType, Container<PayloadType>>( \
-            payload, \
-            expected_element_type);
+#define EXPAND_MACRO_0(M) \
+        M(Bool) \
+        M(Int) \
+        M(Float) \
+        M(String) \
+        M(Pointer) \
+        M(Enum) \
+        M(List) \
+        M(Set) \
+        M(Map) \
+        M(Struct) \
+        M(Joker)
+
+#define EXPAND_MACRO_1(M, Arg) \
+        M(Arg, Bool) \
+        M(Arg, Int) \
+        M(Arg, Float) \
+        M(Arg, String) \
+        M(Arg, Pointer) \
+        M(Arg, Enum) \
+        M(Arg, List) \
+        M(Arg, Set) \
+        M(Arg, Map) \
+        M(Arg, Struct) \
+        M(Arg, Joker)
+
+#define ITERCHECK(Container, ElementType) \
+        case Kind::ElementType: return std_itercheck<ElementType##Payload, Container<ElementType##Payload>>( \
+            locks, payload, expected_element_type);
 
 #define VALIDATE_ITERABLE(Container) \
-        switch (expected_element_type.kind()) \
-        { \
-        case Kind::Bool:    ITERCHECK(Container, BoolPayload) \
-        case Kind::Int:     ITERCHECK(Container, IntPayload) \
-        case Kind::Float:   ITERCHECK(Container, FloatPayload) \
-        case Kind::String:  ITERCHECK(Container, StringPayload) \
-        case Kind::Pointer: ITERCHECK(Container, PointerPayload) \
-        case Kind::Enum:    ITERCHECK(Container, EnumPayload) \
-        case Kind::List:    ITERCHECK(Container, ListPayload) \
-        case Kind::Set:     ITERCHECK(Container, SetPayload) \
-        case Kind::Map:     ITERCHECK(Container, MapPayload) \
-        case Kind::Struct:  ITERCHECK(Container, StructPayload) \
-        case Kind::Joker:   ITERCHECK(Container, JokerPayload) \
-        }
+        switch (expected_element_type.simplex().kind) { EXPAND_MACRO_1(ITERCHECK, Container) }
 
-static bool validate_list(Specialization spec, const ListPayload& payload)
+static bool validate_list(const RegistryReadLockPack& locks, const Type& type, const ListPayload& payload)
 {
-    if (!gListRegistry.exists(spec))
-        return false;
-
-    const auto expected_element_type = gListRegistry.element_type(spec);
+    auto expected_element_type = type.underlying(0);
     VALIDATE_ITERABLE(std::vector);
     return false;
 }
 
-static bool validate_set(Specialization spec, const SetPayload& payload)
+static bool validate_set(const RegistryReadLockPack& locks, const Type& type, const SetPayload& payload)
 {
-    if (!gSetRegistry.exists(spec))
-        return false;
-
-    const auto expected_element_type = gSetRegistry.element_type(spec);
+    auto expected_element_type = type.underlying(0);
     VALIDATE_ITERABLE(std::unordered_set);
     return false;
 }
@@ -166,9 +181,10 @@ static bool validate_set(Specialization spec, const SetPayload& payload)
 
 template<typename KeyPayloadType, typename ValuePayloadType, typename PayloadContainer>
 bool map_itercheck(
+    const RegistryReadLockPack& locks,
     const PayloadContainer& payload,
-    const QualifiedType& expected_key_type,
-    const QualifiedType& expected_value_type)
+    const Type& expected_key_type,
+    const Type& expected_value_type)
 {
     if (const auto* pld = payload.value.as<std::unordered_map<KeyPayloadType, ValuePayloadType>>())
     {
@@ -176,7 +192,7 @@ bool map_itercheck(
         {
             for (const auto& [key, _] : *pld)
             {
-                if (!validate_element(expected_key_type.specialization(), key))
+                if (!validate_element(locks, expected_key_type, key))
                     return false;
             }
         }
@@ -185,7 +201,7 @@ bool map_itercheck(
         {
             for (const auto& [_, value] : *pld)
             {
-                if (!validate_element(expected_value_type.specialization(), value))
+                if (!validate_element(locks, expected_value_type, value))
                     return false;
             }
         }
@@ -196,77 +212,45 @@ bool map_itercheck(
         return false;
 }
 
-#define VALIDATE_MAP_INNER(KeyPayloadType) \
-        switch (expected_value_type.kind()) \
-        { \
-        case Kind::Bool: \
-            return map_itercheck<KeyPayloadType, BoolPayload>(payload, expected_key_type, expected_value_type); \
-        case Kind::Int: \
-            return map_itercheck<KeyPayloadType, IntPayload>(payload, expected_key_type, expected_value_type); \
-        case Kind::Float: \
-            return map_itercheck<KeyPayloadType, FloatPayload>(payload, expected_key_type, expected_value_type); \
-        case Kind::String: \
-            return map_itercheck<KeyPayloadType, StringPayload>(payload, expected_key_type, expected_value_type); \
-        case Kind::Pointer: \
-            return map_itercheck<KeyPayloadType, PointerPayload>(payload, expected_key_type, expected_value_type); \
-        case Kind::Enum: \
-            return map_itercheck<KeyPayloadType, EnumPayload>(payload, expected_key_type, expected_value_type); \
-        case Kind::List: \
-            return map_itercheck<KeyPayloadType, ListPayload>(payload, expected_key_type, expected_value_type); \
-        case Kind::Set: \
-            return map_itercheck<KeyPayloadType, SetPayload>(payload, expected_key_type, expected_value_type); \
-        case Kind::Map: \
-            return map_itercheck<KeyPayloadType, MapPayload>(payload, expected_key_type, expected_value_type); \
-        case Kind::Struct: \
-            return map_itercheck<KeyPayloadType, StructPayload>(payload, expected_key_type, expected_value_type); \
-        case Kind::Joker: \
-            return map_itercheck<KeyPayloadType, JokerPayload>(payload, expected_key_type, expected_value_type); \
-        }
+#define MAP_ITERCHECK(KeyPayloadType, ValueType) \
+        case Kind::ValueType: return map_itercheck<KeyPayloadType, ValueType##Payload>( \
+            locks, payload, expected_key_type, expected_value_type);
 
-#define VALIDATE_MAP_OUTER \
-        switch (expected_key_type.kind()) \
-        { \
-        case Kind::Bool:    VALIDATE_MAP_INNER(BoolPayload) \
-        case Kind::Int:     VALIDATE_MAP_INNER(IntPayload) \
-        case Kind::Float:   VALIDATE_MAP_INNER(FloatPayload) \
-        case Kind::String:  VALIDATE_MAP_INNER(StringPayload) \
-        case Kind::Pointer: VALIDATE_MAP_INNER(PointerPayload) \
-        case Kind::Enum:    VALIDATE_MAP_INNER(EnumPayload) \
-        case Kind::List:    VALIDATE_MAP_INNER(ListPayload) \
-        case Kind::Set:     VALIDATE_MAP_INNER(SetPayload) \
-        case Kind::Map:     VALIDATE_MAP_INNER(MapPayload) \
-        case Kind::Struct:  VALIDATE_MAP_INNER(StructPayload) \
-        case Kind::Joker:   VALIDATE_MAP_INNER(JokerPayload) \
-        }
+#define VALIDATE_MAP_INNER(KeyType) \
+        case Kind::KeyType: \
+            switch (expected_value_type.simplex().kind) { EXPAND_MACRO_1(MAP_ITERCHECK, KeyType##Payload) }
 
-static bool validate_map(Specialization spec, const MapPayload& payload)
+#define VALIDATE_MAP_OUTER switch (expected_key_type.simplex().kind) { EXPAND_MACRO_0(VALIDATE_MAP_INNER) }
+
+static bool validate_map(const RegistryReadLockPack& locks, const Type& type, const MapPayload& payload)
 {
-    if (!gMapRegistry.exists(spec))
-        return false;
-
-    const auto expected_key_type = gMapRegistry.key_type(spec);
-    const auto expected_value_type = gMapRegistry.value_type(spec);
+    auto expected_key_type = type.underlying(0);
+    auto expected_value_type = type.underlying(1);
     VALIDATE_MAP_OUTER;
     return false;
 }
 
 #undef VALIDATE_MAP_OUTER
 #undef VALIDATE_MAP_INNER
+#undef MAP_ITERCHECK
 
-static bool validate_struct(Specialization spec, const StructPayload& payload)
+#undef EXPAND_MACRO_0
+#undef EXPAND_MACRO_1
+
+static bool validate_struct(const RegistryReadLockPack& locks, const Type& type, const StructPayload& payload)
 {
-    if (!gStructRegistry.exists(spec))
+    if (!locks.struct_lock().exists(type.simplex().user))
         return false;
 
-    const size_t field_count = gStructRegistry.struct_field_count(spec);
+    const size_t field_count = locks.struct_lock().struct_field_count(type.simplex().user);
     if (field_count != payload.value.size())
         return false;
 
     for (size_t i = 0; i < field_count; ++i)
     {
         if (!Storage::is_valid_payload(
-            gStructRegistry.struct_field_type(spec, i),
-            payload.value[i]))
+                locks.struct_lock().struct_field_type(type.simplex().user, i),
+                payload.value[i]))
         {
             return false;
         }
@@ -275,9 +259,11 @@ static bool validate_struct(Specialization spec, const StructPayload& payload)
     return true;
 }
 
-bool Storage::is_valid_payload(const QualifiedType& type, const reflector::box& payload)
+bool Storage::is_valid_payload(const Type& type, const reflector::box& payload)
 {
-    switch (type.kind())
+    RegistryReadLockPack locks;
+
+    switch (type.simplex().kind)
     {
     case Kind::Bool:
         return payload.holds<BoolPayload>();
@@ -293,38 +279,38 @@ bool Storage::is_valid_payload(const QualifiedType& type, const reflector::box& 
 
     case Kind::Pointer:
         if (auto* pld = payload.as<PointerPayload>())
-            return validate_pointer(type.specialization(), *pld);
+            return validate_pointer(locks, type, *pld);
         else
             return false;
 
     case Kind::Enum:
         if (auto* pld = payload.as<EnumPayload>())
-            return validate_enum(type.specialization(), *pld);
+            return validate_enum(locks, type, *pld);
         else
             return false;
 
     case Kind::List:
         if (auto* pld = payload.as<ListPayload>())
-            return validate_list(type.specialization(), *pld);
+            return validate_list(locks, type, *pld);
         else
             return false;
 
     case Kind::Set:
         if (auto* pld = payload.as<SetPayload>())
-            return validate_set(type.specialization(), *pld);
+            return validate_set(locks, type, *pld);
         else
             return false;
 
     case Kind::Map:
         if (auto* pld = payload.as<MapPayload>())
-            return validate_map(type.specialization(), *pld);
+            return validate_map(locks, type, *pld);
         else
             return false;
 
     case Kind::Struct:
     {
         if (const auto* pld = payload.as<StructPayload>())
-            return validate_struct(type.specialization(), *pld);
+            return validate_struct(locks, type, *pld);
         else
             return false;
     }
@@ -336,7 +322,7 @@ bool Storage::is_valid_payload(const QualifiedType& type, const reflector::box& 
     return false;
 }
 
-const reflector::box* Storage::get(const QualifiedType& type) const
+const reflector::box* Storage::get(const Type& type) const
 {
     if (state_ != StorageState::Initialized)
         return nullptr;
@@ -347,7 +333,7 @@ const reflector::box* Storage::get(const QualifiedType& type) const
     return &payload_;
 }
 
-reflector::box* Storage::get(const QualifiedType& type)
+reflector::box* Storage::get(const Type& type)
 {
     if (state_ != StorageState::Initialized)
         return nullptr;
@@ -379,7 +365,7 @@ size_t std::hash<crucible::core::typing::BoolPayload>::operator()(
 size_t std::hash<crucible::core::typing::IntPayload>::operator()(
     const crucible::core::typing::IntPayload& pld) const
 {
-    return std::hash<std::int64_t>{}(pld.value);
+    return std::hash<int64_t>{}(pld.value);
 }
 
 size_t std::hash<crucible::core::typing::FloatPayload>::operator()(
@@ -403,7 +389,7 @@ size_t std::hash<crucible::core::typing::PointerPayload>::operator()(
 size_t std::hash<crucible::core::typing::EnumPayload>::operator()(
     const crucible::core::typing::EnumPayload& pld) const
 {
-    return std::hash<std::uint64_t>{}(pld.value);
+    return std::hash<uint64_t>{}(pld.value);
 }
 
 size_t std::hash<crucible::core::typing::ListPayload>::operator()(

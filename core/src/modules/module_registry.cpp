@@ -5,17 +5,28 @@ namespace crucible::core::modules
 
 ModuleRegistry gModuleRegistry{};
 
-ModuleId ModuleRegistry::create(typing::Storage storage, Metadata metadata)
+} // crucible::core::modules
+
+namespace crucible::core::detail
 {
-    std::unique_lock lock(Super::mutex_);
-    ModuleId id = Super::add_unsafe({ .storage = std::move(storage), .metadata = std::move(metadata) });
-    Super::get_unsafe(id).address = id;
+
+using namespace modules;
+
+ModuleId WriteView<ModuleRegistry>::create(typing::Storage storage, Metadata metadata)
+{
+    ModuleId id = registry_.add_unsafe({ .storage = std::move(storage), .metadata = std::move(metadata) });
+    registry_.set_unsafe(id)->address = id;
     return id;
 }
 
-typing::QualifiedType ModuleRegistry::module_type(ModuleId id) const
+typing::Type WriteView<ModuleRegistry>::module_type(ModuleId id) const
 {
-    return get(id)->storage.type();
+    return get(id).storage.type();
 }
 
-} // crucible::core::modules
+typing::Type ReadView<ModuleRegistry>::module_type(ModuleId id) const
+{
+    return get(id).storage.type();
+}
+
+} // crucible::core::detail

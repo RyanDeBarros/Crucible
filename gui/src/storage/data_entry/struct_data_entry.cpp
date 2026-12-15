@@ -1,0 +1,86 @@
+#include <crucible/gui/storage/data_entry/struct_data_entry.hpp>
+
+#include <crucible/gui/util/standard_tree.hpp>
+
+#include <crucible/core/typing/user_registries.hpp>
+
+#include <QTreeWidgetItem>
+#include <QVBoxLayout>
+
+namespace crucible::gui
+{
+
+struct StructObserver
+    : public core::RegistryObserver<core::typing::StructRegistry>
+{
+    using Super = core::RegistryObserver<core::typing::StructRegistry>;
+
+    StructDataEntry& data_entry;
+
+    StructObserver(StructDataEntry& data_entry)
+        : Super(core::typing::gStructRegistry.write()())
+        , data_entry(data_entry)
+    {
+    }
+
+    void on_modify(Handle handle, const Element& modified) override
+    {
+        data_entry.configureFields();
+    }
+};
+
+StructDataEntry::StructDataEntry(UserInstance user, QWidget* parent)
+    : DataEntryWidget(Type::make_struct(user), parent)
+{
+    tree_ = new StandardTree({ .show_hover = false }, this);
+
+    struct_observer_ = std::make_unique<StructObserver>(*this);
+    configureFields();
+
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(tree_);
+}
+
+reflector::box StructDataEntry::makePayload() const
+{
+    std::vector<reflector::box> fields;
+
+    fields.reserve(field_widgets_.size());
+    for (auto* widget : field_widgets_)
+        fields.push_back(widget->makePayload());
+
+    return reflector::make_box<core::typing::StructPayload>(std::move(fields));
+}
+
+DataEntryWidget::StorageState StructDataEntry::storageState() const
+{
+    return StorageState::Initialized;
+}
+
+void StructDataEntry::configureFields()
+{
+    QVector<QPair<std::string, Type>> fields;
+
+    {
+        auto lock = core::typing::gStructRegistry.read();
+        auto user = type().simplex().user;
+        fields.reserve(lock().struct_field_count(user));
+        for (size_t i = 0; i < fields.capacity(); ++i)
+            fields.push_back(qMakePair(lock().struct_field_name(user, i), lock().struct_field_type(user, i)));
+    }
+
+    tree_->clear();
+    field_widgets_.clear();
+    for (const auto& [name, type] : fields)
+    {
+        auto* category = tree_->newCategory(QString::fromStdString(name));
+        auto* widget = DataEntryWidget::makeNew(type);
+        tree_->setItemWidget(new QTreeWidgetItem(category), 0, widget);
+        field_widgets_.push_back(widget);
+        connect(widget, &DataEntryWidget::editingFinished, this, &DataEntryWidget::editingFinished);
+    }
+}
+
+} // crucible::gui

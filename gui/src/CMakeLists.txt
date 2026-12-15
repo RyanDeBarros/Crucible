@@ -5,7 +5,7 @@ target_sources(crucible_gui
         main_window.cpp
 )
 
-add_subdirectory(log_panel)
-add_subdirectory(op_graph)
-add_subdirectory(preferences)
+add_subdirectory(dialogs)
+add_subdirectory(panels)
+add_subdirectory(storage)
 add_subdirectory(util)

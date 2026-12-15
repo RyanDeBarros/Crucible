@@ -1,12 +1,26 @@
 <RCC>
     <qresource prefix="/style">
-        <file alias="dark.qss">style/dark.qss</file>
         <file alias="dark.vars">style/dark.vars</file>
+        <file alias="main_window.qss">style/main_window.qss</file>
         <file alias="toggle_icon.qss">style/toggle_icon.qss</file>
     </qresource>
     <qresource prefix="/icons">
-        <file alias="filter">icons/filter.svg</file>
+        <file alias="apply">icons/apply.svg</file>
+        <file alias="back_arrow">icons/back_arrow.svg</file>
+        <file alias="cancel">icons/cancel.svg</file>
         <file alias="clear_log">icons/clear_log.svg</file>
+        <file alias="close">icons/close.svg</file>
+        <file alias="delete">icons/delete.svg</file>
+        <file alias="delete_all">icons/delete_all.svg</file>
+        <file alias="drag_handle">icons/drag_handle.svg</file>
+        <file alias="edit">icons/edit.svg</file>
+        <file alias="edit_enum">icons/edit_enum.svg</file>
+        <file alias="edit_struct">icons/edit_struct.svg</file>
+        <file alias="expand_down">icons/expand_down.svg</file>
+        <file alias="expand_right">icons/expand_right.svg</file>
+        <file alias="filter">icons/filter.svg</file>
+        <file alias="new_module">icons/new_module.svg</file>
+        <file alias="plus">icons/plus.svg</file>
         <file alias="word_wrap">icons/word_wrap.svg</file>
     </qresource>
 </RCC>

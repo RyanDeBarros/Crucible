@@ -53,14 +53,39 @@ add_custom_command(TARGET crucible_gui POST_BUILD
     COMMENT "Copying QtNodes runtime DLL"
 )
 
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+set(STRINGS_JSON "${CMAKE_CURRENT_SOURCE_DIR}/localization/en.json")
+set(STRINGS_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/tools/strings.py")
+set(STRINGS_HEADER "${CMAKE_CURRENT_BINARY_DIR}/generated/strings.h")
+
+execute_process(
+    COMMAND "${Python3_EXECUTABLE}"
+            "${STRINGS_SCRIPT}"
+            "${STRINGS_JSON}"
+            "${STRINGS_HEADER}"
+            --namespace en
+            --qt-translate en
+
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    RESULT_VARIABLE STRINGS_RESULT
+    COMMAND_ERROR_IS_FATAL ANY
+    OUTPUT_VARIABLE STRINGS_OUTPUT
+    ERROR_VARIABLE STRINGS_ERROR
+)
+
+message(STATUS "Generated localization strings")
+
 target_include_directories(crucible_gui
     PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+        "${CMAKE_CURRENT_BINARY_DIR}"
 )
 
 target_sources(crucible_gui
     PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/resources/crucible.qrc
+        "${CMAKE_CURRENT_SOURCE_DIR}/resources/crucible.qrc"
+        "${STRINGS_HEADER}"
 )
 
 add_subdirectory(include/crucible/gui)
