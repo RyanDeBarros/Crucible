@@ -392,7 +392,10 @@ void TypeSelector::paintNode(
     const QString name = type.simplex
         ? simplexToString(*type.simplex)
         : QStringLiteral("--%1--").arg(en::Select_lowercase());
-    const QColor color = colorForKind(type.simplex ? type.simplex->kind : Kind::None);
+    QColor color = colorForKind(type.simplex ? type.simplex->kind : Kind::None);
+
+    if (!isEnabled())
+        color = color.darker(160);
 
     const QRect box_rect = layout.rect.adjusted(kMargin, kMargin, -kMargin, -kMargin);
 
@@ -415,7 +418,7 @@ void TypeSelector::paintNode(
 
     painter->setFont(transformFont(font));
 
-    painter->setPen(color.lighter(240));
+    painter->setPen(isEnabled() ? color.lighter(240) : palette.color(QPalette::Disabled, QPalette::Text));
     painter->drawText(text_rect, Qt::AlignVCenter | Qt::AlignLeft, name);
 
     for (size_t i = 0; i < type.arguments.size(); ++i)
