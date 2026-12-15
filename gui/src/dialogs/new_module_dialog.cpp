@@ -59,7 +59,7 @@ QFormLayout* NewModuleDialog::initHeader()
         {
             auto* old = data_entry_holder_->widget(0);
             data_entry_holder_->removeWidget(old);
-            old->deleteLater();
+            delete old;
         }
 
         if (auto selected_type = type_->type().toType())

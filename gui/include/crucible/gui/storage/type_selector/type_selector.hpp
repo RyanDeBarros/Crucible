@@ -59,6 +59,7 @@ signals:
     void layoutSizeChanged();
 
 public:
+    QSize minimumSizeHint() const override;
     QSize sizeHint() const override;
 
     OptType type() const;

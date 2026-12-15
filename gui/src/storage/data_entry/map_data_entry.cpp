@@ -67,7 +67,10 @@ reflector::box MapDataEntry::makePayload() const
 #define MAKE_PAYLOAD(KeyPayload, ValuePayload) \
         return makeMapPayload<KeyPayload, ValuePayload>(entry_widgets_);
 
-    CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_2(type().underlying(0).simplex().kind, type().underlying(1).simplex().kind, MAKE_PAYLOAD);
+    CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_2(
+        type().underlying(0).simplex().kind,
+        type().underlying(1).simplex().kind,
+        MAKE_PAYLOAD);
     throw std::runtime_error("Unsupported type");
 
 #undef MAKE_PAYLOAD

@@ -5,6 +5,8 @@
     "DeleteItem": "Delete item",
     "DeleteAll": "Delete all",
 
+    "Null": "Null",
+
     "SearchTypes": "Search types...",
     "Select_lowercase": "select",
     "Value": "Value",

@@ -64,8 +64,6 @@ void StandardTree::TreeStyle::drawPrimitive(
         {
             return;
         }
-
-        // TODO else -> change colors - alternating colors + hover color overlap
     }
 
     if (element != PE_IndicatorBranch)

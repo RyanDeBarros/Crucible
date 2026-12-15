@@ -9,6 +9,8 @@
 namespace crucible::gui
 {
 
+// TODO remove parent
+
 QFrame* addSeparator(QWidget& parent, QHBoxLayout& layout, unsigned int thickness)
 {
     auto* line = new QFrame(&parent);

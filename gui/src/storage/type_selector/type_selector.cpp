@@ -191,6 +191,11 @@ TypeSelector::TypeSelector(FilterFn filter, QWidget* parent)
     setMouseTracking(true);
 }
 
+QSize TypeSelector::minimumSizeHint() const
+{
+    return calculateSize(root_, font());
+}
+
 QSize TypeSelector::sizeHint() const
 {
     return calculateSize(root_, font());
