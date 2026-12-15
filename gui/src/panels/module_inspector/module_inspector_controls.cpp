@@ -23,7 +23,7 @@ ModuleInspectorControls::ModuleInspectorControls(QWidget* parent)
     connect(new_module_button, &QToolButton::clicked, this, &ModuleInspectorControls::newModule);
     controls_layout->addWidget(new_module_button);
 
-    addSeparator(*this, *controls_layout);
+    addSeparator(*controls_layout);
 
     auto* edit_struct_button = new QToolButton(this);
     edit_struct_button->setIcon(loadIcon(Icon::EditStruct));

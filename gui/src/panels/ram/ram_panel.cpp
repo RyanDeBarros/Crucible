@@ -25,7 +25,7 @@ RamPanel::RamPanel(QWidget* parent)
     controls_ = new RamControls(this);
 
     layout->addWidget(controls_);
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
 
     layout->addStretch();
 

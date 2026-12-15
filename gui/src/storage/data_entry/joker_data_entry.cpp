@@ -34,7 +34,7 @@ JokerDataEntry::JokerDataEntry(QWidget* parent)
 
     layout->addLayout(header);
 
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
 
     subwidget_holder_ = new QVBoxLayout();
     subwidget_holder_->setContentsMargins(0, 0, 0, 0);

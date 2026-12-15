@@ -31,7 +31,7 @@ LogFilterPopup::LogFilterPopup(QWidget* parent)
     for (auto* button : level_buttons_)
         layout->addWidget(button);
 
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
 
     for (auto* button : column_buttons_)
     {

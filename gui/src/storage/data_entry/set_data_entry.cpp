@@ -27,7 +27,7 @@ SetDataEntry::SetDataEntry(const Type& element_type, QWidget* parent)
 
     layout->addWidget(tree_, 1);
 
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
 
     auto* controls = new QVBoxLayout();
 

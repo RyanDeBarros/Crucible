@@ -29,7 +29,7 @@ EnumListView::EnumListView(QWidget* parent)
     auto* layout = new QHBoxLayout(this);
 
     layout->addWidget(initTable(), 1);
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
     layout->addLayout(initOptions());
 }
 
@@ -152,7 +152,7 @@ EnumEditView::EnumEditView(QWidget* parent)
     auto* layout = new QHBoxLayout(this);
 
     layout->addLayout(initMainLayout(), 1);
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
     layout->addLayout(initOptions());
 }
 
@@ -303,7 +303,7 @@ QVBoxLayout* EnumEditView::initOptions()
     connect(back_button, &QPushButton::clicked, this, &EnumEditView::backRequested);
     layout->addWidget(back_button);
 
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
 
     apply_button_ = new QPushButton(loadIcon(Icon::Apply), en::Dialog.Apply(), this);
     apply_button_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
@@ -315,7 +315,7 @@ QVBoxLayout* EnumEditView::initOptions()
     connect(cancel_button_, &QPushButton::clicked, this, &EnumEditView::cancelChanges);
     layout->addWidget(cancel_button_);
 
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
 
     auto* new_element_button = new QPushButton(loadIcon(Icon::Plus), en::Enums.NewValue(), this);
     new_element_button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);

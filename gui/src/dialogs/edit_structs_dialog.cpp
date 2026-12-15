@@ -30,7 +30,7 @@ StructListView::StructListView(QWidget* parent)
     auto* layout = new QHBoxLayout(this);
 
     layout->addWidget(initTable(), 1);
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
     layout->addLayout(initOptions());
 }
 
@@ -153,7 +153,7 @@ StructEditView::StructEditView(QWidget* parent)
     auto* layout = new QHBoxLayout(this);
 
     layout->addLayout(initMainLayout(), 1);
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
     layout->addLayout(initOptions());
 }
 
@@ -337,7 +337,7 @@ QVBoxLayout* StructEditView::initOptions()
     connect(back_button, &QPushButton::clicked, this, &StructEditView::backRequested);
     layout->addWidget(back_button);
 
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
 
     apply_button_ = new QPushButton(loadIcon(Icon::Apply), en::Dialog.Apply(), this);
     apply_button_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
@@ -349,7 +349,7 @@ QVBoxLayout* StructEditView::initOptions()
     connect(cancel_button_, &QPushButton::clicked, this, &StructEditView::cancelChanges);
     layout->addWidget(cancel_button_);
 
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
 
     auto* new_element_button = new QPushButton(loadIcon(Icon::Plus), en::Structs.NewField(), this);
     new_element_button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);

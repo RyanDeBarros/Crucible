@@ -24,7 +24,7 @@ ModuleInspectorPanel::ModuleInspectorPanel(QWidget* parent)
     controls_ = new ModuleInspectorControls(this);
 
     layout->addWidget(controls_);
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
 
     layout->addStretch();
 

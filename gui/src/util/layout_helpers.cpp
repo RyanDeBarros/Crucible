@@ -9,11 +9,9 @@
 namespace crucible::gui
 {
 
-// TODO remove parent
-
-QFrame* addSeparator(QWidget& parent, QHBoxLayout& layout, unsigned int thickness)
+QFrame* addSeparator(QHBoxLayout& layout, unsigned int thickness)
 {
-    auto* line = new QFrame(&parent);
+    auto* line = new QFrame();
     line->setFrameShape(QFrame::VLine);
     line->setStyleSheet(QStringLiteral(R"(
         QFrame[frameShape="5"] {
@@ -27,9 +25,9 @@ QFrame* addSeparator(QWidget& parent, QHBoxLayout& layout, unsigned int thicknes
     return line;
 }
 
-QFrame* addSeparator(QWidget& parent, QVBoxLayout& layout, unsigned int thickness)
+QFrame* addSeparator(QVBoxLayout& layout, unsigned int thickness)
 {
-    auto* line = new QFrame(&parent);
+    auto* line = new QFrame();
     line->setFrameShape(QFrame::HLine);
     line->setStyleSheet(QStringLiteral(R"(
         QFrame[frameShape="4"] {

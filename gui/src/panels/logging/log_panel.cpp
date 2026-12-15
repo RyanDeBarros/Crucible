@@ -84,7 +84,7 @@ void LogPanel::createLayout()
     createTable();
 
     layout->addWidget(controls_);
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
     layout->addWidget(table_);
 
     connect(controls_, &LogControls::levelFilterChanged, this, &LogPanel::setLevelFilter);

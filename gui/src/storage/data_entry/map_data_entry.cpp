@@ -27,7 +27,7 @@ MapDataEntry::MapDataEntry(const Type& key_type, const Type& value_type, QWidget
 
     layout->addWidget(tree_, 1);
 
-    addSeparator(*this, *layout);
+    addSeparator(*layout);
 
     auto* controls = new QVBoxLayout();
 
@@ -104,7 +104,7 @@ void MapDataEntry::newItem()
     auto* key_widget = DataEntryWidget::makeNew(type().underlying(0));
     entry_layout->addWidget(key_widget);
 
-    addSeparator(*entry_widget, *entry_layout, 2u);
+    addSeparator(*entry_layout, 2u);
 
     auto* value_widget = DataEntryWidget::makeNew(type().underlying(1));
     entry_layout->addWidget(value_widget);
