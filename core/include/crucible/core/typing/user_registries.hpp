@@ -48,12 +48,6 @@ class WriteView<typing::EnumRegistry>
     : public WriteViewBase<typing::EnumRegistry>
 {
 public:
-    // TODO implicitly convert to ReadView so we don't need to repeat these getters
-    std::string enum_title(typing::UserInstance user) const;
-    std::string enum_name(typing::UserInstance user, uint64_t index) const;
-    uint64_t enum_count(typing::UserInstance user) const;
-
-    void serialize(std::ostream& stream);
     void deserialize(std::istream& stream);
 };
 
@@ -65,6 +59,8 @@ public:
     std::string enum_title(typing::UserInstance user) const;
     std::string enum_name(typing::UserInstance user, uint64_t index) const;
     uint64_t enum_count(typing::UserInstance user) const;
+
+    void serialize(std::ostream& stream) const;
 };
 
 template<>
@@ -73,13 +69,6 @@ class WriteView<typing::StructRegistry>
 {
 public:
     typing::UserInstance add(typing::StructTemplate tmpl);
-
-    std::string struct_title(typing::UserInstance user) const;
-    size_t struct_field_count(typing::UserInstance user) const;
-    std::string struct_field_name(typing::UserInstance user, uint64_t index) const;
-    typing::Type struct_field_type(typing::UserInstance user, uint64_t index) const;
-    typing::Type struct_field_type(typing::UserInstance user, const std::string_view name) const;
-
 private:
     using WriteViewBase<typing::StructRegistry>::add;
 };

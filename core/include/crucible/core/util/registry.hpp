@@ -177,6 +177,17 @@ public:
     using WriteView = detail::WriteView<Derived>;
     using ReadView = detail::ReadView<Derived>;
 
+    struct SetCallback
+    {
+        Derived& registry;
+        Handle handle;
+
+        void operator()(const Element& el)
+        {
+            registry.on_modify_unsafe(handle, el);
+        }
+    };
+
 private:
     using Mutex = std::shared_mutex;
 
@@ -351,20 +362,9 @@ private:
 
     auto set_unsafe(Handle handle)
     {
-        struct Callback
-        {
-            Derived& registry;
-            Handle handle;
-
-            void operator()(const Element& el)
-            {
-                registry.on_modify_unsafe(handle, el);
-            }
-        };
-
-        return BufferedModif<Element, Callback>(
+        return BufferedModif<Element, SetCallback>(
             *get_slot_unsafe(handle).el,
-            Callback{ .registry = static_cast<Derived&>(*this), .handle = handle });
+            SetCallback{ .registry = static_cast<Derived&>(*this), .handle = handle });
     }
 
     void on_modify_unsafe(Handle handle, const Element& el)
@@ -641,12 +641,17 @@ public:
     WriteViewBase(const WriteViewBase&) = default;
     WriteViewBase(WriteViewBase&&) = default;
 
-    R& registry()
+    operator ReadView<R>() const
     {
-        return registry_;
+        return read();
     }
 
-    const R& registry() const
+    ReadView<R> read() const
+    {
+        return ReadView<R>(registry_);
+    }
+
+    R& registry()
     {
         return registry_;
     }
@@ -661,49 +666,19 @@ public:
         return registry_.remove_unsafe(handle);
     }
 
-    bool exists(Handle handle) const
-    {
-        return registry_.exists_unsafe(handle);
-    }
-
-    const Element& get(Handle handle) const
-    {
-        return registry_.get_unsafe(handle);
-    }
-
     auto set(Handle handle)
     {
         return registry_.set_unsafe(handle);
     }
 
-    WriteRange<R> write_range() const
+    WriteRange<R> range()
     {
         return WriteRange<R>(registry_);
-    }
-
-    ReadRange<R> read_range() const
-    {
-        return ReadRange<R>(registry_);
-    }
-
-    size_t size() const
-    {
-        return registry_.size_unsafe();
     }
 
     void clear()
     {
         registry_.clear_unsafe();
-    }
-
-    Handle peek_next_handle() const
-    {
-        return registry_.peek_next_handle_unsafe();
-    }
-
-    Handle max_handle() const
-    {
-        return registry_.max_handle_unsafe();
     }
 
 protected:
@@ -738,6 +713,7 @@ template<typename R>
 class ReadViewBase
 {
     friend class ReadLock<R>;
+    friend class WriteViewBase<R>;
 
 public:
     using Element = typename R::ElementType;
@@ -806,7 +782,7 @@ public:
     struct Entry
     {
         Handle handle;
-        Element& element;
+        BufferedModif<Element, typename R::SetCallback> element;
     };
 
 private:
@@ -831,11 +807,11 @@ public:
         return *this;
     }
 
-    Entry operator*() const
+    Entry operator*()
     {
         return Entry{
             .handle = handle_,
-            .element = registry_.get_unsafe(handle_)
+            .element = registry_.set_unsafe(handle_)
         };
     }
 

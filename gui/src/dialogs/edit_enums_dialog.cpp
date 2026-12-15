@@ -124,7 +124,7 @@ void EnumListView::newEnum()
         auto lock = core::typing::gEnumRegistry.write();
 
         std::unordered_set<std::string> titles;
-        for (const auto& entry : lock().read_range())
+        for (const auto& entry : lock().read().range())
             titles.insert(entry.element.title);
 
         std::string std_title = title.toStdString();
