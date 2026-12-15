@@ -257,6 +257,66 @@ private:
         ++count_;
         return handle;
     }
+    
+    bool insert_unsafe(Handle handle, Element el)
+    {
+        if (!insert_raw_unsafe(handle, std::move(el)))
+            return false;
+
+        rebuild_unsafe();
+        return true;
+    }
+
+    bool insert_raw_unsafe(Handle handle, Element el)
+    {
+        size_t page_index, slot_index;
+        if (!get_indexes(handle, page_index, slot_index))
+            return false;
+
+        while (pages_.size() <= page_index)
+        {
+            if (!pages_.empty())
+                pages_.back()->filled = Page::kSize;
+
+            pages_.emplace_back(std::make_unique<Page>());
+        }
+
+        Page& page = *pages_[page_index];
+        Slot& slot = page.my_slots[slot_index];
+
+        if (slot.el)
+            return false;
+
+        page.filled = std::max(page.filled, slot_index + 1);
+        slot.el.emplace(std::move(el));
+        slot.next_free = 0;
+
+        ++count_;
+        return true;
+    }
+
+    void rebuild_unsafe()
+    {
+        free_head_ = 0;
+
+        for (size_t p = pages_.size(); p > 0;)
+        {
+            Page& page = *pages_[--p];
+
+            for (size_t s = page.filled; s > 0;)
+            {
+                Slot& slot = page.my_slots[--s];
+
+                if (!slot.el)
+                {
+                    slot.next_free = free_head_;
+                    free_head_ = static_cast<Handle>(p * Page::kSize + s + 1);
+                }
+                else
+                    slot.next_free = 0;
+            }
+        }
+    }
 
     bool remove_unsafe(Handle handle)
     {
@@ -644,6 +704,22 @@ public:
     Handle max_handle() const
     {
         return registry_.max_handle_unsafe();
+    }
+
+protected:
+    bool insert(Handle handle, Element el)
+    {
+        return registry_.insert_unsafe(handle, std::move(el));
+    }
+
+    bool insert_raw(Handle handle, Element el)
+    {
+        return registry_.insert_raw_unsafe(handle, std::move(el));
+    }
+
+    void rebuild()
+    {
+        registry_.rebuild_unsafe();
     }
 
 private:

@@ -48,9 +48,12 @@ class WriteView<typing::EnumRegistry>
     : public WriteViewBase<typing::EnumRegistry>
 {
 public:
+    // TODO implicitly convert to ReadView so we don't need to repeat these getters
     std::string enum_title(typing::UserInstance user) const;
     std::string enum_name(typing::UserInstance user, uint64_t index) const;
     uint64_t enum_count(typing::UserInstance user) const;
+
+    void deserialize(std::istream& stream);
 };
 
 template<>
