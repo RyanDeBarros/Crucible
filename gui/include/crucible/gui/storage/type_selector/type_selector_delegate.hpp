@@ -1,13 +1,20 @@
 #pragma once
 
-#include <crucible/gui/storage/type_selector/opt_type.hpp>
-
 #include <crucible/gui/util/element_table_model.hpp>
 
 #include <QStyledItemDelegate>
 
+namespace crucible::core::typing
+{
+
+struct Simplex;
+
+} // crucible::core::typing
+
 namespace crucible::gui
 {
+
+struct OptType;
 
 class TypeSelectorDelegate
     : public QStyledItemDelegate

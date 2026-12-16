@@ -1,8 +1,7 @@
 #pragma once
 
-#include <crucible/core/typing/user_registries.hpp>
-
 #include <crucible/core/typing/type.hpp>
+#include <crucible/core/typing/user_registries.hpp>
 
 #include <QString>
 

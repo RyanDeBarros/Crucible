@@ -4,6 +4,8 @@
 
 #include <crucible/gui/util/layout_helpers.hpp>
 
+#include <crucible/core/typing/storage.hpp>
+
 #include <QCheckBox>
 #include <QHBoxLayout>
 #include <QVBoxLayout>

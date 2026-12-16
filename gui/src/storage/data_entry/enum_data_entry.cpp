@@ -1,5 +1,6 @@
 #include <crucible/gui/storage/data_entry/enum_data_entry.hpp>
 
+#include <crucible/core/typing/storage.hpp>
 #include <crucible/core/typing/user_registries.hpp>
 
 #include <QComboBox>

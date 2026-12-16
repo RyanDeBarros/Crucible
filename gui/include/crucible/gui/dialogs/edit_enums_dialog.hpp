@@ -1,10 +1,9 @@
 #pragma once
 
-#include <crucible/core/typing/kind.hpp>
-
 #include <crucible/gui/util/element_table_model.hpp>
 #include <crucible/gui/util/modal_dialog.hpp>
 
+#include <crucible/core/typing/simplex.hpp>
 #include <crucible/core/typing/user_registries.hpp>
 
 class QLineEdit;
@@ -99,9 +98,6 @@ private:
 class EditEnumsDialog
     : public ModalDialog
 {
-    Q_OBJECT;
-
-private:
     QStackedWidget* stack_ = nullptr;
 
     EnumListView* list_view_ = nullptr;

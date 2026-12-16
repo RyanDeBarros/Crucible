@@ -4,6 +4,8 @@
 
 #include <crucible/core/modules/module_registry.hpp>
 
+#include <crucible/core/typing/storage.hpp>
+
 #include <QComboBox>
 #include <QVBoxLayout>
 

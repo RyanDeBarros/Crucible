@@ -1,9 +1,12 @@
 #include <crucible/gui/storage/data_entry/set_data_entry.hpp>
 
+#include <crucible/gui/util/colors.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>
 #include <crucible/gui/util/logger_include.hpp>
 #include <crucible/gui/util/standard_tree.hpp>
 #include <crucible/gui/util/stylesheet.hpp>
+
+#include <crucible/core/typing/storage.hpp>
 
 #include <QHBoxLayout>
 #include <QPushButton>

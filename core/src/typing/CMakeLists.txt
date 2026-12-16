@@ -1,6 +1,7 @@
 target_sources(crucible_core
     PRIVATE
-        user_registries.cpp
-        type.cpp
+        simplex.cpp
         storage.cpp
+        type.cpp
+        user_registries.cpp
 )

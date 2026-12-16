@@ -26,4 +26,14 @@ enum class Kind
 
 using UserInstance = uint32_t;
 
+struct Simplex
+{
+    Kind kind;
+    UserInstance user = 0;
+
+    bool operator==(const Simplex&) const = default;
+
+    size_t argcount() const;
+};
+
 } // crucible::core::typing

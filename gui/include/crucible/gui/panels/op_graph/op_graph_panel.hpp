@@ -12,9 +12,6 @@ class OpGraphView;
 class OpGraphPanel
     : public QWidget
 {
-    Q_OBJECT;
-
-private:
     std::unique_ptr<OpGraphModel> model_;
     std::unique_ptr<OpGraphScene> scene_;
 

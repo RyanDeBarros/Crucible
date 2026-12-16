@@ -1,9 +1,5 @@
 #pragma once
 
-#include <crucible/core/logging/logger.hpp>
-
-#include <crucible/gui/panels/logging/log_column.hpp>
-
 #include <QWidget>
 
 class QTableView;
@@ -13,21 +9,20 @@ namespace crucible::core
 {
 
 class Logger;
+struct LogLevelMask;
 
 } // crucible::core
 
 namespace crucible::gui
 {
 
+struct LogColumnMask;
 class LogControls;
 class LogModel;
 
 class LogPanel
     : public QWidget
 {
-    Q_OBJECT;
-
-private:
     LogControls* controls_ = nullptr;
     LogModel* model_ = nullptr;
     QTableView* table_ = nullptr;

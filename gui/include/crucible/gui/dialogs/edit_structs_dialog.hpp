@@ -1,7 +1,6 @@
 #pragma once
 
 #include <crucible/gui/util/element_table_model.hpp>
-
 #include <crucible/gui/util/modal_dialog.hpp>
 
 #include <crucible/gui/storage/type_selector/opt_type.hpp>
@@ -108,9 +107,6 @@ private:
 class EditStructsDialog
     : public ModalDialog
 {
-    Q_OBJECT;
-
-private:
     QStackedWidget* stack_ = nullptr;
 
     StructListView* list_view_ = nullptr;

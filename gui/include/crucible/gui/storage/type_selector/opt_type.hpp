@@ -1,9 +1,16 @@
 #pragma once
 
-#include <crucible/core/typing/type.hpp>
+#include <crucible/core/typing/simplex.hpp>
 
 #include <optional>
 #include <vector>
+
+namespace crucible::core::typing
+{
+
+class Type;
+
+} // crucible::core::typing
 
 namespace crucible::gui
 {

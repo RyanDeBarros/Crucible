@@ -1,5 +1,7 @@
 #include <crucible/gui/storage/data_entry/bool_data_entry.hpp>
 
+#include <crucible/core/typing/storage.hpp>
+
 #include <QCheckBox>
 #include <QVBoxLayout>
 

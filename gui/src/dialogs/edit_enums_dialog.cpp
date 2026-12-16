@@ -1,6 +1,7 @@
 #include <crucible/gui/dialogs/edit_enums_dialog.hpp>
 
 #include <crucible/gui/util/alerts.hpp>
+#include <crucible/gui/util/colors.hpp>
 #include <crucible/gui/util/delegate_columns.hpp>
 #include <crucible/gui/util/item_delegates.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>

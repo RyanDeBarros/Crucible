@@ -1,6 +1,5 @@
 #pragma once
 
-#include <crucible/gui/util/colors.hpp>
 #include <crucible/gui/util/icons.hpp>
 
 #include <QProxyStyle>
@@ -11,6 +10,8 @@ class QToolButton;
 
 namespace crucible::gui
 {
+
+enum class Color;
 
 class StandardTree
     : public QTreeWidget

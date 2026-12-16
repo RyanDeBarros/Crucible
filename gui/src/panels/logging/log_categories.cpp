@@ -1,5 +1,7 @@
 #include <crucible/gui/panels/logging/log_categories.hpp>
 
+#include <QColor>
+
 #include <utility>
 
 namespace crucible::gui

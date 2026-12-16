@@ -1,6 +1,6 @@
 #pragma once
 
-#include <crucible/core/typing/kind.hpp>
+#include <crucible/core/typing/simplex.hpp>
 
 #include <crucible/core/util/registry.hpp>
 

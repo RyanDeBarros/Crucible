@@ -1,6 +1,6 @@
 #pragma once
 
-#include <QColor>
+class QColor;
 
 namespace crucible::gui
 {

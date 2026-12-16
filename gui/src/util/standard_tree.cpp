@@ -1,5 +1,6 @@
 #include <crucible/gui/util/standard_tree.hpp>
 
+#include <crucible/gui/util/colors.hpp>
 #include <crucible/gui/util/logger_include.hpp>
 
 #include <QApplication>
