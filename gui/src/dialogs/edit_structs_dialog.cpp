@@ -363,7 +363,7 @@ QVBoxLayout* StructEditView::initOptions()
         QString new_name = base_name;
         size_t index = 0;
         while (existing_names.contains(new_name))
-            new_name = QStringLiteral("%1 (%2)").arg(base_name, ++index);
+            new_name = QStringLiteral("%1 (%2)").arg(base_name, QString::number(++index));
 
         model_->addElement({ .name = new_name });
     });
