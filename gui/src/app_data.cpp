@@ -1,6 +1,6 @@
 #include <crucible/gui/app_data.hpp>
 
-#include <crucible/core/typing/user_registries.hpp>
+#include <crucible/core/typing/enum_registry.hpp>
 
 #include <crucible/gui/util/logger_include.hpp>
 

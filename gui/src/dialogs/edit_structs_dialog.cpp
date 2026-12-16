@@ -10,7 +10,7 @@
 #include <crucible/gui/util/repr.hpp>
 #include <crucible/gui/util/stylesheet.hpp>
 
-#include <crucible/core/typing/user_registries.hpp>
+#include <crucible/core/typing/struct_registry.hpp>
 
 #include <QCloseEvent>
 #include <QFormLayout>

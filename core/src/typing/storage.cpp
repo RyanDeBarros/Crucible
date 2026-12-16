@@ -1,6 +1,7 @@
 #include <crucible/core/typing/storage.hpp>
 
-#include <crucible/core/typing/user_registries.hpp>
+#include <crucible/core/typing/enum_registry.hpp>
+#include <crucible/core/typing/struct_registry.hpp>
 
 #include <crucible/core/modules/module_registry.hpp>
 

@@ -2,7 +2,8 @@
 
 #include <crucible/gui/storage/type_selector/opt_type.hpp>
 
-#include <crucible/core/typing/user_registries.hpp>
+#include <crucible/core/typing/enum_registry.hpp>
+#include <crucible/core/typing/struct_registry.hpp>
 
 #include <QWidget>
 

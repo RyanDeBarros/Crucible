@@ -3,8 +3,8 @@
 #include <crucible/gui/util/element_table_model.hpp>
 #include <crucible/gui/util/modal_dialog.hpp>
 
+#include <crucible/core/typing/enum_registry.hpp>
 #include <crucible/core/typing/simplex.hpp>
-#include <crucible/core/typing/user_registries.hpp>
 
 class QLineEdit;
 class QPushButton;

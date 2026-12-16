@@ -1,0 +1,83 @@
+#include <crucible/core/typing/struct_registry.hpp>
+
+#include <crucible/core/typing/type.hpp>
+
+#include <unordered_set>
+
+namespace crucible::core::typing
+{
+
+StructRegistry gStructRegistry{};
+
+bool StructTemplate::valid() const
+{
+    std::unordered_set<std::string> names;
+    for (const auto& [name, type] : fields)
+    {
+        if (!names.insert(name).second)
+            return false;
+    }
+
+    return true;
+}
+
+void StructTemplate::assert_valid() const
+{
+    if (!valid())
+        throw std::logic_error("Struct template has duplicate field names");
+}
+
+} // namespace crucible::core::typing
+
+namespace crucible::core::detail
+{
+
+using namespace typing;
+
+UserInstance WriteView<StructRegistry>::add(StructTemplate tmpl)
+{
+    tmpl.assert_valid();
+    return WriteViewBase<StructRegistry>::add(std::move(tmpl));
+}
+
+std::string ReadView<StructRegistry>::struct_title(UserInstance user) const
+{
+    return get(user).title;
+}
+
+size_t ReadView<StructRegistry>::struct_field_count(UserInstance user) const
+{
+    return get(user).fields.size();
+}
+
+std::string ReadView<StructRegistry>::struct_field_name(UserInstance user, uint64_t index) const
+{
+    const auto& fields = get(user).fields;
+    if (index >= fields.size())
+        throw std::out_of_range("Struct field index out of range");
+
+    return fields[index].first;
+}
+
+Type ReadView<StructRegistry>::struct_field_type(UserInstance user, uint64_t index) const
+{
+    const auto& fields = get(user).fields;
+    if (index >= fields.size())
+        throw std::out_of_range("Struct field index out of range");
+
+    return fields[index].second;
+}
+
+Type ReadView<StructRegistry>::struct_field_type(UserInstance user, const std::string_view name) const
+{
+    const auto& fields = get(user).fields;
+    for (const auto& [fname, ftype] : fields)
+    {
+        if (fname == name)
+            return ftype;
+    }
+
+    throw std::logic_error("Struct field does not exist");
+}
+
+} // crucible::core::detail

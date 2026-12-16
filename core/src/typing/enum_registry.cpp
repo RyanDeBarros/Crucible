@@ -1,15 +1,20 @@
-#include <crucible/core/typing/user_registries.hpp>
+#include <crucible/core/typing/enum_registry.hpp>
 
 #include <crucible/core/logging/logger.hpp>
-
-#include <crucible/core/typing/type.hpp>
-
-#include <unordered_set>
 
 #include <toml++/toml.hpp>
 
 namespace crucible::core::typing
 {
+
+EnumRegistry gEnumRegistry{};
+
+} // crucible::core::typing
+
+namespace crucible::core::detail
+{
+
+using namespace typing;
 
 namespace serial
 {
@@ -27,34 +32,6 @@ static const char* const kTitle = "title";
 static const char* const kValues = "values";
 
 } // serial
-
-EnumRegistry gEnumRegistry{};
-StructRegistry gStructRegistry{};
-
-bool StructTemplate::valid() const
-{
-    std::unordered_set<std::string> names;
-    for (const auto& [name, type] : fields)
-    {
-        if (!names.insert(name).second)
-            return false;
-    }
-
-    return true;
-}
-
-void StructTemplate::assert_valid() const
-{
-    if (!valid())
-        throw std::logic_error("Struct template has duplicate field names");
-}
-
-} // namespace crucible::core::typing
-
-namespace crucible::core::detail
-{
-
-using namespace typing;
 
 void WriteView<EnumRegistry>::deserialize(std::istream& stream)
 {
@@ -110,7 +87,7 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
                 entry_failed = true;
                 LOG.error(kIO) << "Cannot parse enum entry (" << idx << ")'s title";
             }
-            
+
             if (auto values_array = entry[serial::kValues].as_array())
             {
                 enum_entry.values.reserve(values_array->size());
@@ -151,7 +128,7 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
             LOG.error(kIO) << "Enum registry serialization contains "
                 << count << " duplicates of the user instance #" << user;
         }
-        
+
         if (read().exists(user))
         {
             failed = true;
@@ -220,52 +197,6 @@ void ReadView<EnumRegistry>::serialize(std::ostream& stream) const
     toml::table main;
     main.insert(serial::kEnumArray, std::move(enum_array));
     stream << main;
-}
-
-UserInstance WriteView<StructRegistry>::add(StructTemplate tmpl)
-{
-    tmpl.assert_valid();
-    return WriteViewBase<StructRegistry>::add(std::move(tmpl));
-}
-
-std::string ReadView<StructRegistry>::struct_title(UserInstance user) const
-{
-    return get(user).title;
-}
-
-size_t ReadView<StructRegistry>::struct_field_count(UserInstance user) const
-{
-    return get(user).fields.size();
-}
-
-std::string ReadView<StructRegistry>::struct_field_name(UserInstance user, uint64_t index) const
-{
-    const auto& fields = get(user).fields;
-    if (index >= fields.size())
-        throw std::out_of_range("Struct field index out of range");
-
-    return fields[index].first;
-}
-
-Type ReadView<StructRegistry>::struct_field_type(UserInstance user, uint64_t index) const
-{
-    const auto& fields = get(user).fields;
-    if (index >= fields.size())
-        throw std::out_of_range("Struct field index out of range");
-
-    return fields[index].second;
-}
-
-Type ReadView<StructRegistry>::struct_field_type(UserInstance user, const std::string_view name) const
-{
-    const auto& fields = get(user).fields;
-    for (const auto& [fname, ftype] : fields)
-    {
-        if (fname == name)
-            return ftype;
-    }
-
-    throw std::logic_error("Struct field does not exist");
 }
 
 } // crucible::core::detail
