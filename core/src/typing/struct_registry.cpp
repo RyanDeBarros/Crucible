@@ -21,6 +21,25 @@ bool StructTemplate::valid() const
     return true;
 }
 
+bool StructTemplate::recursive(const StructRegistry::ReadView view, UserInstance top_struct) const
+{
+    for (const auto& [name, type] : fields)
+    {
+        auto simplex = type.simplex();
+
+        if (simplex.kind == Kind::Struct)
+        {
+            if (simplex.user == top_struct)
+                return true;
+
+            if (view.get(simplex.user).recursive(view, top_struct))
+                return true;
+        }
+    }
+
+    return false;
+}
+
 void StructTemplate::assert_valid() const
 {
     if (!valid())

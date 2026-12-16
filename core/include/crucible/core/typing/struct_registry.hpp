@@ -9,18 +9,21 @@ namespace crucible::core::typing
 
 class Type;
 
+struct StructTemplate;
+
+class StructRegistry final
+    : public Registry<StructRegistry, StructTemplate, UserInstance>
+{
+};
+
 struct StructTemplate
 {
     std::string title;
     std::vector<std::pair<std::string, Type>> fields;
 
     bool valid() const;
+    bool recursive(const StructRegistry::ReadView view, UserInstance top_struct) const;
     void assert_valid() const;
-};
-
-class StructRegistry final
-    : public Registry<StructRegistry, StructTemplate, UserInstance>
-{
 };
 
 extern StructRegistry gStructRegistry;

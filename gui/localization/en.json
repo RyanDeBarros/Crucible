@@ -51,11 +51,13 @@
         "Edit": "Edit structs",
         "NewField": "New field",
         "DuplicateField": "Duplicate field",
+        "RecursiveField": "Recursive field",
         "NameAlreadyExists": "An struct with the name '%1' already exists",
         "ReservedName": "Cannot use reserved struct name '%1'",
         "InvalidName": "Cannot use invalid characters ('[', ']', '*') in struct name '%1'",
         "IncompleteField": "Field '%1' has incomplete type",
-        "DuplicateFieldsExist": "There are duplicate field names"
+        "DuplicateFieldsExist": "There are duplicate field names",
+        "RecursiveFieldsExist": "There are recursive fields"
     },
 
     "Enums": {

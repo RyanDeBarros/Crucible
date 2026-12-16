@@ -16,6 +16,8 @@ class QVBoxLayout;
 namespace crucible::gui
 {
 
+class TypeSelector;
+
 class StructListView
     : public QWidget
 {
@@ -95,13 +97,16 @@ private:
     void syncDirtyState();
     void syncTitleStatus();
     void syncFieldStatuses();
+
     QLineEdit& fieldNameEdit(size_t row);
+    TypeSelector& typeSelector(size_t row);
 
     bool applyChanges();
     void cancelChanges();
 
     QString titleError(core::typing::StructRegistry::ReadView view) const;
-    QString fieldError() const;
+    QString fieldError(core::typing::StructRegistry::ReadView view) const;
+    std::vector<size_t> recursiveFields(core::typing::StructRegistry::ReadView view) const;
 };
 
 class EditStructsDialog

@@ -1,5 +1,6 @@
 #include <crucible/gui/dialogs/edit_structs_dialog.hpp>
 
+#include <crucible/gui/storage/type_selector/type_selector.hpp>
 #include <crucible/gui/storage/type_selector/type_selector_delegate.hpp>
 
 #include <crucible/gui/util/alerts.hpp>
@@ -277,6 +278,7 @@ QVBoxLayout* StructEditView::initMainLayout()
 }
 
 static constexpr size_t kFieldNameColumn = 1;
+static constexpr size_t kTypeSelectorColumn = 2;
 
 QTableView* StructEditView::initTable()
 {
@@ -434,11 +436,29 @@ void StructEditView::syncFieldStatuses()
 
         it = last;
     }
+
+    for (auto field_idx : recursiveFields(core::typing::gStructRegistry.read()()))
+    {
+        auto& type = typeSelector(field_idx);
+        type.setOutline(Color::Error);
+        type.setToolTip(en::Structs.RecursiveField());
+    }
 }
 
 QLineEdit& StructEditView::fieldNameEdit(size_t row)
 {
-    return *static_cast<QLineEdit*>(fields_table_->indexWidget(model_->index(row, kFieldNameColumn)));
+    auto* edit = qobject_cast<QLineEdit*>(fields_table_->indexWidget(model_->index(row, kFieldNameColumn)));
+
+    Q_ASSERT(edit);
+    return *edit;
+}
+
+TypeSelector& StructEditView::typeSelector(size_t row)
+{
+    auto* edit = qobject_cast<TypeSelector*>(fields_table_->indexWidget(model_->index(row, kTypeSelectorColumn)));
+
+    Q_ASSERT(edit);
+    return *edit;
 }
 
 bool StructEditView::applyChanges()
@@ -452,7 +472,7 @@ bool StructEditView::applyChanges()
             error = titleError(lock.immut());
 
         if (error.isEmpty())
-            error = fieldError();
+            error = fieldError(lock.immut());
 
         if (error.isEmpty())
         {
@@ -501,7 +521,7 @@ QString StructEditView::titleError(core::typing::StructRegistry::ReadView view) 
     return {};
 }
 
-QString StructEditView::fieldError() const
+QString StructEditView::fieldError(core::typing::StructRegistry::ReadView view) const
 {
     std::unordered_set<QString> field_names;
     for (size_t i = 0; i < model_->elementCount(); ++i)
@@ -516,7 +536,33 @@ QString StructEditView::fieldError() const
             return en::Structs.IncompleteField().arg(field.name);
     }
 
+    if (!recursiveFields(view).empty())
+        return en::Structs.RecursiveFieldsExist();
+
     return {};
+}
+
+std::vector<size_t> StructEditView::recursiveFields(core::typing::StructRegistry::ReadView view) const
+{
+    std::vector<size_t> recursive_fields;
+
+    for (size_t i = 0; i < model_->elementCount(); ++i)
+    {
+        if (auto type = model_->at(i).type.toType())
+        {
+            auto simplex = type->simplex();
+            if (simplex.kind == core::typing::Kind::Struct)
+            {
+                if (simplex.user == user_
+                    || view.get(simplex.user).recursive(view, user_))
+                {
+                    recursive_fields.push_back(i);
+                }
+            }
+        }
+    }
+
+    return recursive_fields;
 }
 
 EditStructsDialog::EditStructsDialog(QWidget* parent)
