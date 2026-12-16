@@ -1,5 +1,7 @@
 #include <crucible/gui/main_window.hpp>
 
+#include <crucible/gui/app_data.hpp>
+
 #include <crucible/gui/panels/preferences/preferences.hpp>
 
 #include <crucible/gui/util/logger_include.hpp>
@@ -13,6 +15,10 @@ namespace crucible::gui
 static int run(int argc, char* argv[])
 {
     LOG.debug(kApp) << "Initializing Crucible application...";
+
+    AppData app_data;
+
+    app_data.load();
 
     QApplication app(argc, argv);
     app.setApplicationName("Crucible");
@@ -28,7 +34,11 @@ static int run(int argc, char* argv[])
     main_window.show();
 
     LOG.debug(kApp) << "Starting Crucible application...";
-    return app.exec();
+    int code = app.exec();
+
+    app_data.save();
+
+    return code;
 }
 
 } // crucible::gui

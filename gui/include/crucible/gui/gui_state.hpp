@@ -52,7 +52,7 @@ struct GuiState
 public:
     GuiState();
 
-    const class Logging
+    class Logging
     {
         GuiState& state_;
 
@@ -60,7 +60,7 @@ public:
         Logging(GuiState& state);
 
         Value<bool> word_wrap() const;
-    } logging;
+    } const logging;
 };
 
 } // crucible::gui
