@@ -8,10 +8,10 @@ namespace crucible::core::typing
 class Type;
 
 template<typename T>
-class Serializer;
+struct Serializer; // TODO move to util/
 
 template<>
-class Serializer<Type>
+struct Serializer<Type>
 {
     toml::table serialize(const Type& type) const;
     Type deserialize(const toml::node_view<const toml::node> node) const;

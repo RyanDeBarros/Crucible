@@ -1,5 +1,6 @@
 #include <crucible/core/typing/struct_registry.hpp>
 
+#include <crucible/core/typing/serialization.hpp>
 #include <crucible/core/typing/type.hpp>
 
 #include <unordered_set>
@@ -125,7 +126,32 @@ Type ReadView<StructRegistry>::struct_field_type(UserInstance user, const std::s
 
 void ReadView<StructRegistry>::serialize(std::ostream& stream) const
 {
-    // TODO
+    toml::array struct_array;
+    struct_array.reserve(size());
+
+    for (const auto& [handle, entry] : range())
+    {
+        toml::table struct_entry;
+        struct_entry.insert(serial::kUser, static_cast<int64_t>(handle));
+        struct_entry.insert(serial::kTitle, entry.title);
+
+        toml::array fields;
+        fields.reserve(entry.fields.size());
+        for (const auto& [name, type] : entry.fields)
+        {
+            toml::table field;
+            field.insert(serial::kName, name);
+            field.insert(serial::kType, Serializer<Type>{}.serialize(type));
+            fields.push_back(std::move(field));
+        }
+
+        struct_entry.insert(serial::kFields, std::move(fields));
+        struct_array.push_back(std::move(struct_entry));
+    }
+
+    toml::table main;
+    main.insert(serial::kStructArray, std::move(struct_array));
+    stream << main;
 }
 
 } // crucible::core::detail
