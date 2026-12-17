@@ -4,6 +4,8 @@
 
 #include <crucible/core/logging/logger.hpp>
 
+#include <crucible/core/util/error.hpp>
+
 namespace crucible::core::typing
 {
 
@@ -16,79 +18,61 @@ static const char* const kUnderlying = "underlying";
 
 }
 
-SerializeErrorBuilder::operator SerializeError() const
-{
-    return SerializeError(stream_.str());
-}
-
 toml::table Serializer<Type>::serialize(const Type& type) const
 {
     // TODO
+    return {};
 }
 
-Type Serializer<Type>::deserialize(const toml::node_view<const toml::table> table) const
+Type Serializer<Type>::deserialize(const toml::node_view<const toml::node> node) const
 {
     Simplex simplex;
 
-    if (auto kind = table[serial::kKind].value<int64_t>())
+    if (auto kind = node[serial::kKind].value<int64_t>())
         simplex.kind = static_cast<Kind>(*kind);
     else
-        throw SerializeError("Cannot deserialize kind");
+        throw Error("Cannot deserialize kind");
 
-    if (auto user = table[serial::kUser].value<int64_t>())
+    if (auto user = node[serial::kUser].value<int64_t>())
         simplex.user = static_cast<UserInstance>(*user);
 
     std::array<std::optional<Type>, 2> underlying_array;
-    if (auto underlying = table[serial::kUnderlying].as_array())
+    if (auto underlying = node[serial::kUnderlying].as_array())
     {
         if (underlying->size() > 2)
         {
-            THROW_SERIALIZE_ERROR("Cannot deserialize underlying array. Length ("
+            THROW_BUILT_ERROR("Cannot deserialize underlying array. Length ("
                 << underlying->size() << ") is greater than the limit (2)"
             );
         }
 
         for (size_t i = 0; i < underlying->size(); ++i)
         {
-            if (auto subtable = underlying->get(i)->as_table())
+            try
             {
-                try
-                {
-                    underlying_array[i] = deserialize((toml::node_view<const toml::table>)*subtable);
-                }
-                catch (const SerializeError& e)
-                {
-                    THROW_SERIALIZE_ERROR("Cannot deserialize underlying type (" << i << "): " << e.what());
-                }
+                underlying_array[i] = deserialize(toml::node_view<const toml::node>(*underlying->get(i)));
             }
-            else
+            catch (const Error& e)
             {
-                THROW_SERIALIZE_ERROR("Cannot deserialize underlying type (" << i << ") as table");
+                THROW_BUILT_ERROR("Cannot deserialize underlying type (" << i << "): " << e.what());
             }
         }
     }
 
     size_t argcount = 0;
-    while (argcount < underlying_array.size() && underlying_array[argcount].has_value())
+    while (argcount < underlying_array.size() && underlying_array.at(argcount).has_value())
         ++argcount;
 
     if (argcount != simplex.argcount())
     {
-        THROW_SERIALIZE_ERROR("Underlying type array length (" << argcount
+        THROW_BUILT_ERROR("Underlying type array length (" << argcount
             << ") does not match required simplex argcount (" << simplex.argcount() << ")");
     }
 
-    try
-    {
-        return Type::make_generic(
-            simplex,
-            argcount > 0 ? &*underlying_array[0] : nullptr,
-            argcount > 1 ? &*underlying_array[1] : nullptr);
-    }
-    catch (const std::runtime_error& e) // TODO make_generic should throw generic error already
-    {
-        throw SerializeError(e.what());
-    }
+    return Type::make_generic(
+        simplex,
+        argcount > 0 ? &*underlying_array[0] : nullptr,
+        argcount > 1 ? &*underlying_array[1] : nullptr);
 }
 
 } // crucible::core::typing

@@ -1,5 +1,7 @@
 #include <crucible/core/logging/logger.hpp>
 
+#include <crucible/core/util/error.hpp>
+
 namespace crucible
 {
 
@@ -64,7 +66,7 @@ LogStore* Logger::LockedEntries::operator->()
 const Logger& Logger::LockedEntries::logger() const
 {
     if (!logger_)
-        throw std::runtime_error("Locked entries points to null logger");
+        throw Error("Locked entries points to null logger");
 
     return *logger_;
 }
@@ -72,7 +74,7 @@ const Logger& Logger::LockedEntries::logger() const
 Logger& Logger::LockedEntries::logger()
 {
     if (!logger_)
-        throw std::runtime_error("Locked entries points to null logger");
+        throw Error("Locked entries points to null logger");
 
     return *logger_;
 }
@@ -119,7 +121,7 @@ std::unique_lock<std::mutex> Logger::acquire_lock() const
     std::unique_lock lock(mutex_, std::try_to_lock);
 
     if (!lock.owns_lock())
-        throw std::runtime_error("Logger is already locked");
+        throw Error("Logger is already locked");
 
     return lock;
 }

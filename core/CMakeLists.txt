@@ -26,6 +26,12 @@ target_link_libraries(crucible_core
         tomlplusplus::tomlplusplus
 )
 
+target_compile_definitions(crucible_core
+    PUBLIC
+        REFLECTOR_ERROR=crucible::core::Error
+        REFLECTOR_ERROR_INCLUDE=crucible/core/util/error.hpp
+)
+
 add_subdirectory(include/external)
 add_subdirectory(include/crucible/core)
 add_subdirectory(src)

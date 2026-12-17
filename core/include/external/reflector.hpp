@@ -33,12 +33,30 @@ OR OTHER DEALINGS IN THE SOFTWARE.
 #ifndef REFLECTOR_INCLUDED
 #define REFLECTOR_INCLUDED
 
+#ifndef REFLECTOR_ERROR
+
+#define REFLECTOR_ERROR std::runtime_error
+#include <stdexcept>
+
+#else
+
+#ifdef REFLECTOR_ERROR_INCLUDE
+
+#define REFLECTOR_STRINGIFY_IMPL(x) #x
+#define REFLECTOR_STRINGIFY(M) REFLECTOR_STRINGIFY_IMPL(M)
+#include REFLECTOR_STRINGIFY(REFLECTOR_ERROR_INCLUDE)
+#undef REFLECTOR_STRINGIFY
+#undef REFLECTOR_STRINGIFY_IMPL
+
+#endif // REFLECTOR_ERROR_INCLUDE
+
+#endif // REFLECTOR_ERROR
+
 #include <cstddef>
 #include <cstdint>
 #include <concepts>
 #include <functional>
 #include <memory>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -593,7 +611,7 @@ public:
         , type_(o.type_)
     {
         if (o.raw_ && !raw_)
-            throw std::logic_error("Attempted to copy a non-copyable type");
+            throw REFLECTOR_ERROR("Attempted to copy a non-copyable type");
     }
 
     box(box&& o) noexcept
@@ -617,7 +635,7 @@ public:
             {
                 void* dupl = o.try_copy(o.raw_);
                 if (o.raw_ && !dupl)
-                    throw std::logic_error("Attempted to copy a non-copyable type");
+                    throw REFLECTOR_ERROR("Attempted to copy a non-copyable type");
 
 
                 try_dtor(raw_);
@@ -660,7 +678,7 @@ public:
         if (auto* equal_op = type_.desc().equal_op_)
             return (*equal_op)(raw_, o.raw_);
         else
-            throw std::runtime_error("Equality not defined for this type");
+            throw REFLECTOR_ERROR("Equality not defined for this type");
     }
 
     bool operator!=(const box& o) const
@@ -674,7 +692,7 @@ public:
         if (auto* not_equal_op = type_.desc().not_equal_op_)
             return (*not_equal_op)(raw_, o.raw_);
         else
-            throw std::runtime_error("Inequality not defined for this type");
+            throw REFLECTOR_ERROR("Inequality not defined for this type");
     }
 
 public:
@@ -743,7 +761,7 @@ public:
         if (auto* hasher = type_.desc().hasher_op_)
             return (*hasher)(raw_);
         else
-            throw std::runtime_error("Hashing not defined for this type");
+            throw REFLECTOR_ERROR("Hashing not defined for this type");
     }
 
 private:
@@ -837,7 +855,7 @@ struct std::hash<reflector::box>
     }
 };
 
-#endif  // REFLECTOR_INCLUDED
+#endif // REFLECTOR_INCLUDED
 
 // ================================ TEST SUITE ================================
 

@@ -114,7 +114,7 @@ private:
     {
         auto it = users_.find(id);
         if (it == users_.end())
-            throw std::runtime_error("Cannot increment disowned node");
+            throw Error("Cannot increment disowned node");
 
         ++it->second;
     }
@@ -148,7 +148,7 @@ private:
         if (it != map_.end())
             return it->second;
         else
-            throw std::runtime_error("Type does not exist");
+            throw Error("Type does not exist");
     }
 };
 
@@ -331,7 +331,7 @@ Type Type::make_generic(Simplex simplex, const Type* arg1, const Type* arg2)
             return make_joker();
 
         default:
-            throw std::runtime_error("Unsupported kind for given args");
+            throw Error("Unsupported kind for given args");
         }
     }
     else if (arg1 != nullptr && arg2 == nullptr)
@@ -348,7 +348,7 @@ Type Type::make_generic(Simplex simplex, const Type* arg1, const Type* arg2)
             return make_set(*arg1);
 
         default:
-            throw std::runtime_error("Unsupported kind for given args");
+            throw Error("Unsupported kind for given args");
         }
     }
     else if (arg1 != nullptr && arg2 != nullptr)
@@ -359,11 +359,11 @@ Type Type::make_generic(Simplex simplex, const Type* arg1, const Type* arg2)
             return make_map(*arg1, *arg2);
 
         default:
-            throw std::runtime_error("Unsupported kind for given args");
+            throw Error("Unsupported kind for given args");
         }
     }
     else
-        throw std::runtime_error("Unsupported args");
+        throw Error("Unsupported args");
 }
 
 } // crucible::core::typing

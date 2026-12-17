@@ -1,6 +1,7 @@
 #pragma once
 
 #include <crucible/core/util/buffered_modif.hpp>
+#include <crucible/core/util/error.hpp>
 #include <crucible/core/util/utility.hpp>
 
 #include <array>
@@ -550,10 +551,10 @@ public:
     WriteView<R> mut() const
     {
         if (registry_ == nullptr)
-            throw std::runtime_error("Null pointer");
+            throw Error("Null pointer");
 
         if (!lock_.owns_lock())
-            throw std::runtime_error("WriteLock does not own the mutex");
+            throw Error("WriteLock does not own the mutex");
 
         return WriteView<R>(*registry_);
     }
@@ -608,10 +609,10 @@ public:
     ReadView<R> immut() const
     {
         if (registry_ == nullptr)
-            throw std::runtime_error("Null pointer");
+            throw Error("Null pointer");
 
         if (!lock_.owns_lock())
-            throw std::runtime_error("ReadLock does not own the mutex");
+            throw Error("ReadLock does not own the mutex");
 
         return ReadView<R>(*registry_);
     }

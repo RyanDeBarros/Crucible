@@ -1,5 +1,7 @@
 #include <crucible/core/logging/log_store.hpp>
 
+#include <crucible/core/util/error.hpp>
+
 namespace crucible::core
 {
 
@@ -67,7 +69,7 @@ void LogStoreFilter::append_missing(LogRefreshCallback* callback)
 void LogStoreFilter::assert_valid() const
 {
     if (store_version_ != store_.version_)
-        throw std::runtime_error("Log store filter is not up to date: missing refresh() call");
+        throw Error("Log store filter is not up to date: missing refresh() call");
 }
 
 void LogStore::add_entry(LogEntry entry)
