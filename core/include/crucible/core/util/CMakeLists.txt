@@ -4,5 +4,6 @@ target_sources(crucible_core
         error.hpp
         optional_copy.hpp
         registry.hpp
+        serialization.hpp
         utility.hpp
 )

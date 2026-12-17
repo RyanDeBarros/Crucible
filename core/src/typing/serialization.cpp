@@ -6,8 +6,10 @@
 
 #include <crucible/core/util/error.hpp>
 
-namespace crucible::core::typing
+namespace crucible::core
 {
+
+using namespace typing;
 
 namespace serial
 {
@@ -90,4 +92,4 @@ Type Serializer<Type>::deserialize(const toml::node_view<const toml::node> node)
         argcount > 1 ? &*underlying_array[1] : nullptr);
 }
 
-} // crucible::core::typing
+} // crucible::core

@@ -1,21 +1,23 @@
 #pragma once
 
-#include <toml++/toml.hpp>
+#include <crucible/core/util/serialization.hpp>
 
-namespace crucible::core::typing
+namespace crucible::core
+{
+
+namespace typing
 {
 
 class Type;
 
-template<typename T>
-struct Serializer; // TODO move to util/
+} // typing
 
 template<>
-struct Serializer<Type>
+struct Serializer<typing::Type>
 {
-    toml::table serialize(const Type& type) const;
-    Type deserialize(const toml::node_view<const toml::node> node) const;
+    toml::table serialize(const typing::Type& type) const;
+    typing::Type deserialize(const toml::node_view<const toml::node> node) const;
 };
 
 
-} // crucible::core::typing
+} // crucible::core
