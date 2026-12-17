@@ -53,10 +53,34 @@ namespace crucible::core::detail
 
 using namespace typing;
 
+namespace serial
+{
+
+struct StructEntry
+{
+    UserInstance user;
+    std::string title;
+    std::vector<std::pair<std::string, Type>> fields;
+ };
+
+static const char* const kStructArray = "struct";
+static const char* const kUser = "user";
+static const char* const kTitle = "title";
+static const char* const kFields = "fields";
+static const char* const kName = "name";
+static const char* const kType = "type";
+
+} // serial
+
 UserInstance WriteView<StructRegistry>::add(StructTemplate tmpl)
 {
     tmpl.assert_valid();
     return WriteViewBase<StructRegistry>::add(std::move(tmpl));
+}
+
+void WriteView<StructRegistry>::deserialize(std::istream& stream)
+{
+    // TODO 
 }
 
 std::string ReadView<StructRegistry>::struct_title(UserInstance user) const
@@ -97,6 +121,11 @@ Type ReadView<StructRegistry>::struct_field_type(UserInstance user, const std::s
     }
 
     throw std::logic_error("Struct field does not exist");
+}
+
+void ReadView<StructRegistry>::serialize(std::ostream& stream) const
+{
+    // TODO
 }
 
 } // crucible::core::detail

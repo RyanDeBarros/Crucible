@@ -51,6 +51,7 @@ public:
     static Type make_joker();
 
     static Type make_generic(Simplex simplex, const Type* args, size_t argcount);
+    static Type make_generic(Simplex simplex, const Type* arg1, const Type* arg2);
 };
 
 } // crucible::core::typing

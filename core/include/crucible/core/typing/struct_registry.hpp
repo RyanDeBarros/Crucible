@@ -39,6 +39,9 @@ class WriteView<typing::StructRegistry>
 {
 public:
     typing::UserInstance add(typing::StructTemplate tmpl);
+
+    void deserialize(std::istream& stream);
+
 private:
     using WriteViewBase<typing::StructRegistry>::add;
 };
@@ -53,6 +56,8 @@ public:
     std::string struct_field_name(typing::UserInstance user, uint64_t index) const;
     typing::Type struct_field_type(typing::UserInstance user, uint64_t index) const;
     typing::Type struct_field_type(typing::UserInstance user, const std::string_view name) const;
+
+    void serialize(std::ostream& stream) const;
 };
 
 } // crucible::core::detail

@@ -300,7 +300,12 @@ Type Type::make_joker()
 
 Type Type::make_generic(Simplex simplex, const Type* args, size_t argcount)
 {
-    if (argcount == 0)
+    return make_generic(simplex, argcount > 0 ? args + 0 : nullptr, argcount > 1 ? args + 1 : nullptr);
+}
+
+Type Type::make_generic(Simplex simplex, const Type* arg1, const Type* arg2)
+{
+    if (arg1 == nullptr && arg2 == nullptr)
     {
         switch (simplex.kind)
         {
@@ -326,39 +331,39 @@ Type Type::make_generic(Simplex simplex, const Type* args, size_t argcount)
             return make_joker();
 
         default:
-            throw std::runtime_error("Unsupported kind for given argcount");
+            throw std::runtime_error("Unsupported kind for given args");
         }
     }
-    else if (argcount == 1)
+    else if (arg1 != nullptr && arg2 == nullptr)
     {
         switch (simplex.kind)
         {
         case Kind::Pointer:
-            return make_pointer(args[0]);
+            return make_pointer(*arg1);
 
         case Kind::List:
-            return make_list(args[0]);
+            return make_list(*arg1);
 
         case Kind::Set:
-            return make_set(args[0]);
+            return make_set(*arg1);
 
         default:
-            throw std::runtime_error("Unsupported kind for given argcount");
+            throw std::runtime_error("Unsupported kind for given args");
         }
     }
-    else if (argcount == 2)
+    else if (arg1 != nullptr && arg2 != nullptr)
     {
         switch (simplex.kind)
         {
         case Kind::Map:
-            return make_map(args[0], args[1]);
+            return make_map(*arg1, *arg2);
 
         default:
-            throw std::runtime_error("Unsupported kind for given argcount");
+            throw std::runtime_error("Unsupported kind for given args");
         }
     }
     else
-        throw std::runtime_error("Unsupported argcount");
+        throw std::runtime_error("Unsupported args");
 }
 
 } // crucible::core::typing

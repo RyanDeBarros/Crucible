@@ -23,13 +23,13 @@ struct EnumEntry
 {
     UserInstance user;
     std::string title;
-    std::vector<std::string> values;
+    std::vector<std::string> names;
 };
 
 static const char* const kEnumArray = "enum";
 static const char* const kUser = "user";
 static const char* const kTitle = "title";
-static const char* const kValues = "values";
+static const char* const kNames = "names";
 
 } // serial
 
@@ -88,17 +88,17 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
                 LOG.error(kIO) << "Cannot parse enum entry (" << idx << ")'s title";
             }
 
-            if (auto values_array = entry[serial::kValues].as_array())
+            if (auto names_array = entry[serial::kNames].as_array())
             {
-                enum_entry.values.reserve(values_array->size());
-                for (size_t i = 0; i < values_array->size(); ++i)
+                enum_entry.names.reserve(names_array->size());
+                for (size_t i = 0; i < names_array->size(); ++i)
                 {
-                    if (auto value = values_array->get(i)->value<std::string>())
-                        enum_entry.values.push_back(*value);
+                    if (auto value = names_array->get(i)->value<std::string>())
+                        enum_entry.names.push_back(*value);
                     else
                     {
                         entry_failed = true;
-                        LOG.error(kIO) << "Cannot parse enum entry (" << idx << ")'s value at index " << i;
+                        LOG.error(kIO) << "Cannot parse enum entry (" << idx << ")'s name at index " << i;
                     }
                 }
             }
@@ -142,7 +142,7 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
 
     for (auto&& entry : entries)
     {
-        if (!insert_raw(entry.user, Element{ .title = std::move(entry.title), .names = entry.values }))
+        if (!insert_raw(entry.user, Element{ .title = std::move(entry.title), .names = entry.names }))
         {
             failed = true;
             LOG.error(kIO) << "Enum registry unable to insert user instance #" << entry.user;
@@ -185,12 +185,12 @@ void ReadView<EnumRegistry>::serialize(std::ostream& stream) const
         enum_entry.insert(serial::kUser, static_cast<int64_t>(handle));
         enum_entry.insert(serial::kTitle, entry.title);
 
-        toml::array values;
-        values.reserve(entry.names.size());
+        toml::array names;
+        names.reserve(entry.names.size());
         for (const auto& name : entry.names)
-            values.push_back(name);
+            names.push_back(name);
 
-        enum_entry.insert(serial::kValues, std::move(values));
+        enum_entry.insert(serial::kNames, std::move(names));
         enum_array.push_back(std::move(enum_entry));
     }
 

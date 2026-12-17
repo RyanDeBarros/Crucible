@@ -1,6 +1,7 @@
 target_sources(crucible_core
     PRIVATE
         enum_registry.cpp
+        serialization.cpp
         simplex.cpp
         storage.cpp
         struct_registry.cpp
