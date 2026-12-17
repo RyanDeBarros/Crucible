@@ -64,7 +64,19 @@ struct StructEntry
     UserInstance user;
     std::string title;
     std::vector<std::pair<std::string, Type>> fields;
- };
+};
+
+struct LutValue
+{
+    size_t count = 0;
+    size_t first_index = 0;
+};
+
+struct DeserializeContext
+{
+    std::vector<serial::StructEntry> entries;
+    std::unordered_map<UserInstance, LutValue> user_lut;
+};
 
 static const char* const kStructArray = "struct";
 static const char* const kUser = "user";
@@ -72,6 +84,110 @@ static const char* const kTitle = "title";
 static const char* const kFields = "fields";
 static const char* const kFieldName = "name";
 static const char* const kType = "type";
+
+static void recursive_paths(
+    const DeserializeContext& ctx,
+    UserInstance top_struct,
+    const std::vector<std::pair<std::string, Type>>& fields,
+    std::vector<std::vector<size_t>>& paths,
+    size_t& num_paths)
+{
+    for (size_t i = 0; i < fields.size(); ++i)
+    {
+        const auto& field = fields[i].second;
+        auto field_simplex = field.simplex();
+
+        if (field_simplex.kind == core::typing::Kind::Struct)
+        {
+            if (field_simplex.user == top_struct)
+            {
+                paths.push_back({ i });
+                ++num_paths;
+                continue;
+            }
+
+            if (auto it = ctx.user_lut.find(field_simplex.user); it != ctx.user_lut.end())
+            {
+                const auto& field = ctx.entries[it->second.first_index];
+                size_t written;
+                recursive_paths(ctx, top_struct, field.fields, paths, written);
+                num_paths += written;
+                for (size_t j = 0; j < written; ++j)
+                {
+                    (paths.rbegin() + j)->push_back(i);
+                    ++num_paths;
+                }
+            }
+        }
+    }
+}
+
+static std::vector<std::vector<size_t>> recursive_paths(
+    const DeserializeContext& ctx,
+    UserInstance top_struct,
+    const std::vector<std::pair<std::string, Type>>& fields)
+{
+    std::vector<std::vector<size_t>> paths;
+    size_t num_paths;
+    recursive_paths(ctx, top_struct, fields, paths, num_paths);
+    return paths;
+}
+
+static bool validate_recursion(const ReadView<StructRegistry> view, const DeserializeContext& ctx)
+{
+    bool failed = false;
+
+    size_t idx = 0;
+    for (const auto& entry : ctx.entries)
+    {
+        for (size_t i = 0; i < entry.fields.size(); ++i)
+        {
+            const auto& field_type = entry.fields[i].second;
+            auto field_simplex = field_type.simplex();
+
+            if (field_simplex.kind == core::typing::Kind::Struct)
+            {
+                if (field_simplex.user == entry.user)
+                {
+                    LOG.error(kIO) << "Struct registry deserialization: entry ("
+                        << idx << ")'s field (" << i << ") is directly recursive";
+                    failed = true;
+                    continue;
+                }
+
+                if (auto it = ctx.user_lut.find(field_simplex.user); it != ctx.user_lut.end())
+                {
+                    const auto& field = ctx.entries[it->second.first_index];
+
+                    for (const auto& path : serial::recursive_paths(ctx, entry.user, field.fields))
+                    {
+                        LogLine log = LOG.error(kIO) << "Struct registry deserialization: entry ("
+                            << idx << ")'s field (" << i << ") has a recursive field at index path: ";
+
+                        for (size_t j = 0; j < path.size(); ++j)
+                        {
+                            log << *(path.rbegin() + j);
+                            if (j + 1 < path.size())
+                                log << '.';
+                        }
+
+                        failed = true;
+                    }
+                }
+                else if (!view.exists(field_simplex.user))
+                {
+                    LOG.error(kIO) << "Struct registry deserialization: entry (" << idx << ")'s field (" << i
+                        << ")'s user instance is not present in registry or deserialized stream";
+                    failed = true;
+                }
+            }
+        }
+
+        ++idx;
+    }
+
+    return failed;
+}
 
 } // serial
 
@@ -106,14 +222,19 @@ void WriteView<StructRegistry>::deserialize(std::istream& stream)
         return;
     }
 
-    std::unordered_map<UserInstance, size_t> user_counter;
-    std::vector<serial::StructEntry> entries;
-    entries.reserve(array->size());
+    struct LutValue
+    {
+        size_t count = 0;
+        size_t first_index = 0;
+    };
+
+    serial::DeserializeContext ctx;
+    ctx.entries.reserve(array->size());
 
     bool failed = false;
 
     size_t idx = 0;
-    array->for_each([&failed, &idx, &entries, &user_counter](const auto& entry) {
+    array->for_each([&failed, &idx, &ctx](const auto& entry) {
         if constexpr (toml::is_table<decltype(entry)>)
         {
             bool entry_failed = false;
@@ -179,8 +300,11 @@ void WriteView<StructRegistry>::deserialize(std::istream& stream)
 
             if (!entry_failed)
             {
-                ++user_counter[struct_entry.user];
-                entries.push_back(std::move(struct_entry));
+                auto& v = ctx.user_lut[struct_entry.user];
+                if (v.count++ == 0)
+                    v.first_index = idx;
+
+                ctx.entries.push_back(std::move(struct_entry));
             }
             else
                 failed = true;
@@ -194,13 +318,13 @@ void WriteView<StructRegistry>::deserialize(std::istream& stream)
         idx++;
     });
 
-    for (auto [user, count] : user_counter)
+    for (auto [user, v] : ctx.user_lut)
     {
-        if (count > 1)
+        if (v.count > 1)
         {
             failed = true;
             LOG.error(kIO) << "Struct registry serialization contains "
-                << count << " duplicates of the user instance #" << user;
+                << v.count << " duplicates of the user instance #" << user;
         }
 
         if (read().exists(user))
@@ -211,12 +335,10 @@ void WriteView<StructRegistry>::deserialize(std::istream& stream)
         }
     }
 
-    if (failed)
+    if (failed || !validate_recursion(read(), ctx))
         return;
 
-    // TODO validate against recursion here
-
-    for (auto&& entry : entries)
+    for (auto&& entry : ctx.entries)
     {
         if (!insert_raw(entry.user, Element{ .title = std::move(entry.title), .fields = entry.fields }))
         {

@@ -20,13 +20,14 @@ private:
     LogLevel level_;
     LogCategory category_;
     std::unique_lock<std::mutex> lock_;
+    bool alive_ = false;
 
 private:
     LogLine(Logger& logger, LogLevel level, LogCategory category);
 
 public:
     LogLine(const LogLine&) = delete;
-    LogLine(LogLine&&) = delete;
+    LogLine(LogLine&&) noexcept;
 
     ~LogLine();
 

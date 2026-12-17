@@ -17,14 +17,26 @@ LogLine::LogLine(Logger& logger, LogLevel level, LogCategory category)
     , level_(level)
     , category_(std::move(category))
     , lock_(logger.acquire_lock())
+    , alive_(true)
 {
+}
+
+LogLine::LogLine(LogLine&& o) noexcept
+    : logger_(o.logger_)
+    , level_(o.level_)
+    , category_(o.category_)
+    , lock_(std::move(o.lock_))
+    , alive_(o.alive_)
+{
+    o.alive_ = false;
 }
 
 LogLine::~LogLine()
 {
     try
     {
-        logger_.submit(level_, std::move(category_), str());
+        if (alive_)
+            logger_.submit(level_, std::move(category_), str());
     }
     catch (...)
     {
