@@ -3,6 +3,8 @@
 #include <crucible/core/typing/serialization.hpp>
 #include <crucible/core/typing/type.hpp>
 
+#include <crucible/core/logging/logger.hpp>
+
 #include <unordered_set>
 
 namespace crucible::core::typing
@@ -68,7 +70,7 @@ static const char* const kStructArray = "struct";
 static const char* const kUser = "user";
 static const char* const kTitle = "title";
 static const char* const kFields = "fields";
-static const char* const kName = "name";
+static const char* const kFieldName = "name";
 static const char* const kType = "type";
 
 } // serial
@@ -81,7 +83,152 @@ UserInstance WriteView<StructRegistry>::add(StructTemplate tmpl)
 
 void WriteView<StructRegistry>::deserialize(std::istream& stream)
 {
-    // TODO 
+    toml::parse_result parsed;
+    try
+    {
+        parsed = toml::parse(stream);
+    }
+    catch (const toml::parse_error& err)
+    {
+        LOG.error(kIO) << "Cannot deserialize struct registry: " << err.description();
+        return;
+    }
+    catch (...)
+    {
+        LOG.error(kIO) << "Cannot deserialize struct registry: unknown error";
+        return;
+    }
+
+    auto* array = parsed[serial::kStructArray].as_array();
+    if (!array)
+    {
+        LOG.warning(kIO) << "Cannot deserialize struct registry array";
+        return;
+    }
+
+    std::unordered_map<UserInstance, size_t> user_counter;
+    std::vector<serial::StructEntry> entries;
+    entries.reserve(array->size());
+
+    bool failed = false;
+
+    size_t idx = 0;
+    array->for_each([&failed, &idx, &entries, &user_counter](const auto& entry) {
+        if constexpr (toml::is_table<decltype(entry)>)
+        {
+            bool entry_failed = false;
+
+            serial::StructEntry struct_entry;
+
+            if (auto user = entry[serial::kUser].value<int64_t>())
+                struct_entry.user = *user;
+            else
+            {
+                entry_failed = true;
+                LOG.error(kIO) << "Cannot deserialize struct entry (" << idx << ")'s user instance";
+            }
+
+            if (auto title = entry[serial::kTitle].value<std::string>())
+                struct_entry.title = *title;
+            else
+            {
+                entry_failed = true;
+                LOG.error(kIO) << "Cannot deserialize struct entry (" << idx << ")'s title";
+            }
+
+            if (auto fields_array = entry[serial::kFields].as_array())
+            {
+                struct_entry.fields.reserve(fields_array->size());
+                for (size_t i = 0; i < fields_array->size(); ++i)
+                {
+                    auto table = fields_array->get(i)->as_table();
+                    if (!table)
+                    {
+                        entry_failed = true;
+                        LOG.error(kIO) << "Cannot deserialize struct entry ("
+                            << idx << ")'s field (" << i << ")'s as table";
+                        continue;
+                    }
+
+                    const auto& subnode = *table;
+                    std::string field_name;
+
+                    if (auto name = subnode[serial::kFieldName].value<std::string>())
+                        field_name = *name;
+                    else
+                    {
+                        entry_failed = true;
+                        LOG.error(kIO) << "Cannot deserialize struct entry ("
+                            << idx << ")'s field (" << i << ")'s name";
+                        continue;
+                    }
+
+                    try
+                    {
+                        auto type = Serializer<Type>{}.deserialize(subnode[serial::kType]);
+                        struct_entry.fields.push_back(std::make_pair(std::move(field_name), std::move(type)));
+                    }
+                    catch (const Error& e)
+                    {
+                        LOG.error(kIO) << "Cannot deserialize struct entry ("
+                            << idx << ")'s field (" << i << ") type: " << e.what();
+                        continue;
+                    }
+                }
+            }
+
+            if (!entry_failed)
+            {
+                ++user_counter[struct_entry.user];
+                entries.push_back(std::move(struct_entry));
+            }
+            else
+                failed = true;
+        }
+        else
+        {
+            failed = true;
+            LOG.error(kIO) << "Cannot deserialize struct entry (" << idx << ")";
+        }
+
+        idx++;
+    });
+
+    for (auto [user, count] : user_counter)
+    {
+        if (count > 1)
+        {
+            failed = true;
+            LOG.error(kIO) << "Struct registry serialization contains "
+                << count << " duplicates of the user instance #" << user;
+        }
+
+        if (read().exists(user))
+        {
+            failed = true;
+            LOG.error(kIO) << "Struct registry cannot deserialize user instance #"
+                << user << " because it already exists in registry";
+        }
+    }
+
+    if (failed)
+        return;
+
+    // TODO validate against recursion here
+
+    for (auto&& entry : entries)
+    {
+        if (!insert_raw(entry.user, Element{ .title = std::move(entry.title), .fields = entry.fields }))
+        {
+            failed = true;
+            LOG.error(kIO) << "Struct registry unable to insert user instance #" << entry.user;
+        }
+    }
+
+    rebuild();
+
+    if (!failed)
+        LOG.debug(kIO) << "Struct registry deserialization successful";
 }
 
 std::string ReadView<StructRegistry>::struct_title(UserInstance user) const
@@ -140,7 +287,7 @@ void ReadView<StructRegistry>::serialize(std::ostream& stream) const
         for (const auto& [name, type] : entry.fields)
         {
             toml::table field;
-            field.insert(serial::kName, name);
+            field.insert(serial::kFieldName, name);
             field.insert(serial::kType, Serializer<Type>{}.serialize(type));
             fields.push_back(std::move(field));
         }

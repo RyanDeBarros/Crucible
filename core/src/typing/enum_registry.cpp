@@ -54,7 +54,7 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
     auto* array = parsed[serial::kEnumArray].as_array();
     if (!array)
     {
-        LOG.warning(kIO) << "Enum registry serialization is missing \"" << serial::kEnumArray << "\" field";
+        LOG.warning(kIO) << "Cannot deserialize enum registry array";
         return;
     }
 
@@ -77,7 +77,7 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
             else
             {
                 entry_failed = true;
-                LOG.error(kIO) << "Cannot parse enum entry (" << idx << ")'s user instance";
+                LOG.error(kIO) << "Cannot deserialize enum entry (" << idx << ")'s user instance";
             }
 
             if (auto title = entry[serial::kTitle].value<std::string>())
@@ -85,7 +85,7 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
             else
             {
                 entry_failed = true;
-                LOG.error(kIO) << "Cannot parse enum entry (" << idx << ")'s title";
+                LOG.error(kIO) << "Cannot deserialize enum entry (" << idx << ")'s title";
             }
 
             if (auto names_array = entry[serial::kNames].as_array())
@@ -98,7 +98,7 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
                     else
                     {
                         entry_failed = true;
-                        LOG.error(kIO) << "Cannot parse enum entry (" << idx << ")'s name at index " << i;
+                        LOG.error(kIO) << "Cannot deserialize enum entry (" << idx << ")'s name at index " << i;
                     }
                 }
             }
@@ -114,7 +114,7 @@ void WriteView<EnumRegistry>::deserialize(std::istream& stream)
         else
         {
             failed = true;
-            LOG.error(kIO) << "Cannot parse enum entry (" << idx << ")";
+            LOG.error(kIO) << "Cannot deserialize enum entry (" << idx << ")";
         }
 
         idx++;
