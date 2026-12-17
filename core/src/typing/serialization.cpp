@@ -20,8 +20,23 @@ static const char* const kUnderlying = "underlying";
 
 toml::table Serializer<Type>::serialize(const Type& type) const
 {
-    // TODO
-    return {};
+    toml::table table;
+
+    const auto simplex = type.simplex();
+    table.insert(serial::kKind, static_cast<int64_t>(simplex.kind));
+    table.insert(serial::kUser, static_cast<int64_t>(simplex.user));
+
+    const auto argcount = simplex.argcount();
+    if (argcount > 0)
+    {
+        toml::array underlying_array;
+        underlying_array.reserve(argcount);
+        for (size_t i = 0; i < argcount; ++i)
+            underlying_array.push_back(serialize(type.underlying(i)));
+        table.insert(serial::kUnderlying, std::move(underlying_array));
+    }
+
+    return table;
 }
 
 Type Serializer<Type>::deserialize(const toml::node_view<const toml::node> node) const
