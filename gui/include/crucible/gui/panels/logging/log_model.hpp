@@ -1,10 +1,17 @@
 #pragma once
 
-#include <crucible/core/logging/logger.hpp>
-
 #include <crucible/gui/panels/logging/log_column.hpp>
 
 #include <QAbstractTableModel>
+
+namespace crucible::core
+{
+
+class Logger;
+class LogStoreFilter;
+struct LogLevelMask;
+
+} // crucible::core
 
 namespace crucible::gui
 {
@@ -14,8 +21,6 @@ class LogModelRefreshCallback;
 class LogModel
     : public QAbstractTableModel
 {
-    Q_OBJECT;
-
     friend class LogModelRefreshCallback;
 
 private:

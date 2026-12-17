@@ -4,6 +4,8 @@
 
 #include <crucible/core/modules/module_registry.hpp>
 
+#include <crucible/core/typing/storage.hpp>
+
 #include <QComboBox>
 #include <QVBoxLayout>
 
@@ -41,7 +43,7 @@ PointerDataEntry::PointerDataEntry(const Type& underlying_type, QWidget* parent)
 
             const size_t i = combo_box_->count();
             combo_box_->addItem(QStringLiteral("%1 (%2)")
-                .arg(hexToString(module.address), module.metadata.name));
+                .arg(hexToString(module.address), QString::fromStdString(module.metadata.name)));
             combo_box_->setItemData(i, module.address, kAddressRole);
         }
     }

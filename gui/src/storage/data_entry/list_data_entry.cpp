@@ -3,6 +3,8 @@
 #include <crucible/gui/util/standard_tree.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>
 
+#include <crucible/core/typing/storage.hpp>
+
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QToolButton>

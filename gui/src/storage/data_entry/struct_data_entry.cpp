@@ -2,7 +2,8 @@
 
 #include <crucible/gui/util/standard_tree.hpp>
 
-#include <crucible/core/typing/user_registries.hpp>
+#include <crucible/core/typing/storage.hpp>
+#include <crucible/core/typing/struct_registry.hpp>
 
 #include <QTreeWidgetItem>
 #include <QVBoxLayout>

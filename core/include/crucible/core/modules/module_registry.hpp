@@ -33,7 +33,6 @@ class WriteView<modules::ModuleRegistry>
 {
 public:
     modules::ModuleId create(typing::Storage storage, modules::Metadata metadata);
-    typing::Type module_type(modules::ModuleId id) const;
 
 private:
     using WriteViewBase<modules::ModuleRegistry>::add;

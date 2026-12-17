@@ -4,6 +4,8 @@
 
 #include <crucible/gui/util/duplicate_tracker.hpp>
 
+#include <external/reflector.hpp>
+
 class QTreeWidgetItem;
 
 namespace crucible::gui

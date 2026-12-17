@@ -1,15 +1,17 @@
 #include <crucible/gui/dialogs/edit_structs_dialog.hpp>
 
+#include <crucible/gui/storage/type_selector/type_selector.hpp>
 #include <crucible/gui/storage/type_selector/type_selector_delegate.hpp>
 
 #include <crucible/gui/util/alerts.hpp>
+#include <crucible/gui/util/colors.hpp>
 #include <crucible/gui/util/delegate_columns.hpp>
 #include <crucible/gui/util/item_delegates.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>
 #include <crucible/gui/util/repr.hpp>
 #include <crucible/gui/util/stylesheet.hpp>
 
-#include <crucible/core/typing/user_registries.hpp>
+#include <crucible/core/typing/struct_registry.hpp>
 
 #include <QCloseEvent>
 #include <QFormLayout>
@@ -125,7 +127,7 @@ void StructListView::newStruct()
         auto lock = core::typing::gStructRegistry.write();
 
         std::unordered_set<std::string> titles;
-        for (const auto& entry : lock().read_range())
+        for (const auto& entry : lock().read().range())
             titles.insert(entry.element.title);
 
         std::string std_title = title.toStdString();
@@ -276,6 +278,7 @@ QVBoxLayout* StructEditView::initMainLayout()
 }
 
 static constexpr size_t kFieldNameColumn = 1;
+static constexpr size_t kTypeSelectorColumn = 2;
 
 QTableView* StructEditView::initTable()
 {
@@ -363,7 +366,7 @@ QVBoxLayout* StructEditView::initOptions()
         QString new_name = base_name;
         size_t index = 0;
         while (existing_names.contains(new_name))
-            new_name = QStringLiteral("%1 (%2)").arg(base_name, ++index);
+            new_name = QStringLiteral("%1 (%2)").arg(base_name, QString::number(++index));
 
         model_->addElement({ .name = new_name });
     });
@@ -433,11 +436,29 @@ void StructEditView::syncFieldStatuses()
 
         it = last;
     }
+
+    for (auto field_idx : recursiveFields(core::typing::gStructRegistry.read()()))
+    {
+        auto& type = typeSelector(field_idx);
+        type.setOutline(Color::Error);
+        type.setToolTip(en::Structs.RecursiveField());
+    }
 }
 
 QLineEdit& StructEditView::fieldNameEdit(size_t row)
 {
-    return *static_cast<QLineEdit*>(fields_table_->indexWidget(model_->index(row, kFieldNameColumn)));
+    auto* edit = qobject_cast<QLineEdit*>(fields_table_->indexWidget(model_->index(row, kFieldNameColumn)));
+
+    Q_ASSERT(edit);
+    return *edit;
+}
+
+TypeSelector& StructEditView::typeSelector(size_t row)
+{
+    auto* edit = qobject_cast<TypeSelector*>(fields_table_->indexWidget(model_->index(row, kTypeSelectorColumn)));
+
+    Q_ASSERT(edit);
+    return *edit;
 }
 
 bool StructEditView::applyChanges()
@@ -451,7 +472,7 @@ bool StructEditView::applyChanges()
             error = titleError(lock.immut());
 
         if (error.isEmpty())
-            error = fieldError();
+            error = fieldError(lock.immut());
 
         if (error.isEmpty())
         {
@@ -500,7 +521,7 @@ QString StructEditView::titleError(core::typing::StructRegistry::ReadView view) 
     return {};
 }
 
-QString StructEditView::fieldError() const
+QString StructEditView::fieldError(core::typing::StructRegistry::ReadView view) const
 {
     std::unordered_set<QString> field_names;
     for (size_t i = 0; i < model_->elementCount(); ++i)
@@ -515,7 +536,33 @@ QString StructEditView::fieldError() const
             return en::Structs.IncompleteField().arg(field.name);
     }
 
+    if (!recursiveFields(view).empty())
+        return en::Structs.RecursiveFieldsExist();
+
     return {};
+}
+
+std::vector<size_t> StructEditView::recursiveFields(core::typing::StructRegistry::ReadView view) const
+{
+    std::vector<size_t> recursive_fields;
+
+    for (size_t i = 0; i < model_->elementCount(); ++i)
+    {
+        if (auto type = model_->at(i).type.toType())
+        {
+            auto simplex = type->simplex();
+            if (simplex.kind == core::typing::Kind::Struct)
+            {
+                if (simplex.user == user_
+                    || view.get(simplex.user).recursive(view, user_))
+                {
+                    recursive_fields.push_back(i);
+                }
+            }
+        }
+    }
+
+    return recursive_fields;
 }
 
 EditStructsDialog::EditStructsDialog(QWidget* parent)

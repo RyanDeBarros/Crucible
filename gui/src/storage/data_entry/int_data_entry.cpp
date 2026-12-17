@@ -1,5 +1,7 @@
 #include <crucible/gui/storage/data_entry/int_data_entry.hpp>
 
+#include <crucible/core/typing/storage.hpp>
+
 #include <QSpinBox>
 #include <QVBoxLayout>
 

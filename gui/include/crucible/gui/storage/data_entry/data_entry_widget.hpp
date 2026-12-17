@@ -1,8 +1,23 @@
 #pragma once
 
-#include <crucible/core/typing/storage.hpp>
+#include <crucible/core/typing/type.hpp>
 
 #include <QWidget>
+
+namespace reflector
+{
+
+class box;
+
+} // reflector
+
+namespace crucible::core::typing
+{
+
+enum class StorageState;
+class Storage;
+
+} // crucible::core::typing
 
 namespace crucible::gui
 {
@@ -14,10 +29,10 @@ class DataEntryWidget
 
 public:
     using Kind = core::typing::Kind;
-    using UserInstance = core::typing::UserInstance;
-    using Type = core::typing::Type;
     using Storage = core::typing::Storage;
     using StorageState = core::typing::StorageState;
+    using Type = core::typing::Type;
+    using UserInstance = core::typing::UserInstance;
 
 private:
     Type type_;

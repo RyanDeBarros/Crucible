@@ -12,6 +12,8 @@
 #include <crucible/gui/storage/data_entry/string_data_entry.hpp>
 #include <crucible/gui/storage/data_entry/struct_data_entry.hpp>
 
+#include <crucible/core/typing/storage.hpp>
+
 namespace crucible::gui
 {
 

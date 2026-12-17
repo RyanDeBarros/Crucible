@@ -15,7 +15,7 @@
 namespace crucible::gui
 {
 
-constexpr int kMargin = 3;
+constexpr int kHalfMargin = 3;
 constexpr int kPadding = 6;
 constexpr int kSpacing = 3;
 
@@ -215,6 +215,11 @@ void TypeSelector::setType(OptType type)
     Q_EMIT layoutSizeChanged();
 }
 
+void TypeSelector::setOutline(Color color)
+{
+    outline_ = color;
+}
+
 QSize TypeSelector::typeSizeHint(const OptType& type, const QFont& font)
 {
     return calculateSize(type, font);
@@ -397,7 +402,11 @@ void TypeSelector::paintNode(
     if (!isEnabled())
         color = color.darker(160);
 
-    const QRect box_rect = layout.rect.adjusted(kMargin, kMargin, -kMargin, -kMargin);
+    const QRect box_rect = layout.rect.adjusted(
+        kHalfMargin * 2,
+        kHalfMargin * 2,
+        -kHalfMargin * 2,
+        -kHalfMargin * 2);
 
     if ((hovered_path_ && *hovered_path_ == path) ||
         (!popup_->isHidden() && popup_->path == path))
@@ -409,6 +418,16 @@ void TypeSelector::paintNode(
 
     painter->setBrush(color);
     painter->drawRoundedRect(box_rect, 4, 4);
+    
+    if (outline_ != Color::None)
+    {
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(loadColor(outline_), 2));
+        painter->drawRoundedRect(
+            box_rect.adjusted(-kHalfMargin, -kHalfMargin, kHalfMargin, kHalfMargin),
+            kHalfMargin * 2,
+            kHalfMargin * 2);
+    }
 
     const QRect text_rect(
         box_rect.left() + kPadding,
@@ -431,7 +450,7 @@ void TypeSelector::paintNode(
 
 QSize TypeSelector::calculateSize(const OptType& type, const QFont& font)
 {
-    static const QSize kExtraSize((kPadding + kMargin) * 2, (kPadding + kMargin) * 2);
+    static const QSize kExtraSize((kPadding + 2 * kHalfMargin) * 2, (kPadding + 2 * kHalfMargin) * 2);
 
     QFontMetrics metrics(transformFont(font));
 
@@ -471,7 +490,7 @@ TypeSelector::NodeLayout TypeSelector::calculateLayout(
     const QFontMetrics metrics(transformFont(font));
     const QString name = simplexToString(*type.simplex);
 
-    int x = rect.left() + kPadding + kMargin + metrics.horizontalAdvance(name) + kSpacing;
+    int x = rect.left() + kPadding + kHalfMargin * 2 + metrics.horizontalAdvance(name) + kSpacing;
 
     for (const auto& argument : type.arguments)
     {

@@ -1,12 +1,11 @@
 #pragma once
 
 #include <crucible/gui/util/element_table_model.hpp>
-
 #include <crucible/gui/util/modal_dialog.hpp>
 
 #include <crucible/gui/storage/type_selector/opt_type.hpp>
 
-#include <crucible/core/typing/user_registries.hpp>
+#include <crucible/core/typing/struct_registry.hpp>
 
 class QLineEdit;
 class QPushButton;
@@ -16,6 +15,8 @@ class QVBoxLayout;
 
 namespace crucible::gui
 {
+
+class TypeSelector;
 
 class StructListView
     : public QWidget
@@ -96,21 +97,21 @@ private:
     void syncDirtyState();
     void syncTitleStatus();
     void syncFieldStatuses();
+
     QLineEdit& fieldNameEdit(size_t row);
+    TypeSelector& typeSelector(size_t row);
 
     bool applyChanges();
     void cancelChanges();
 
     QString titleError(core::typing::StructRegistry::ReadView view) const;
-    QString fieldError() const;
+    QString fieldError(core::typing::StructRegistry::ReadView view) const;
+    std::vector<size_t> recursiveFields(core::typing::StructRegistry::ReadView view) const;
 };
 
 class EditStructsDialog
     : public ModalDialog
 {
-    Q_OBJECT;
-
-private:
     QStackedWidget* stack_ = nullptr;
 
     StructListView* list_view_ = nullptr;

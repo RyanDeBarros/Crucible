@@ -15,9 +15,6 @@ class LoggingPreferences;
 class PreferencesDialog
     : public ModalDialog
 {
-    Q_OBJECT;
-
-private:
     QTabWidget* tabs_ = nullptr;
     QDialogButtonBox* buttons_ = nullptr;
 

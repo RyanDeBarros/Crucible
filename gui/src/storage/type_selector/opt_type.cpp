@@ -1,5 +1,7 @@
 #include <crucible/gui/storage/type_selector/opt_type.hpp>
 
+#include <crucible/core/typing/type.hpp>
+
 namespace crucible::gui
 {
 

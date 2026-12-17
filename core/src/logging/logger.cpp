@@ -1,5 +1,7 @@
 #include <crucible/core/logging/logger.hpp>
 
+#include <crucible/core/util/error.hpp>
+
 namespace crucible
 {
 
@@ -15,14 +17,26 @@ LogLine::LogLine(Logger& logger, LogLevel level, LogCategory category)
     , level_(level)
     , category_(std::move(category))
     , lock_(logger.acquire_lock())
+    , alive_(true)
 {
+}
+
+LogLine::LogLine(LogLine&& o) noexcept
+    : logger_(o.logger_)
+    , level_(o.level_)
+    , category_(o.category_)
+    , lock_(std::move(o.lock_))
+    , alive_(o.alive_)
+{
+    o.alive_ = false;
 }
 
 LogLine::~LogLine()
 {
     try
     {
-        logger_.submit(level_, std::move(category_), str());
+        if (alive_)
+            logger_.submit(level_, std::move(category_), str());
     }
     catch (...)
     {
@@ -64,7 +78,7 @@ LogStore* Logger::LockedEntries::operator->()
 const Logger& Logger::LockedEntries::logger() const
 {
     if (!logger_)
-        throw std::runtime_error("Locked entries points to null logger");
+        throw Error("Locked entries points to null logger");
 
     return *logger_;
 }
@@ -72,7 +86,7 @@ const Logger& Logger::LockedEntries::logger() const
 Logger& Logger::LockedEntries::logger()
 {
     if (!logger_)
-        throw std::runtime_error("Locked entries points to null logger");
+        throw Error("Locked entries points to null logger");
 
     return *logger_;
 }
@@ -119,7 +133,7 @@ std::unique_lock<std::mutex> Logger::acquire_lock() const
     std::unique_lock lock(mutex_, std::try_to_lock);
 
     if (!lock.owns_lock())
-        throw std::runtime_error("Logger is already locked");
+        throw Error("Logger is already locked");
 
     return lock;
 }

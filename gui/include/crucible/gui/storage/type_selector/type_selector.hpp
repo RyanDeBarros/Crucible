@@ -1,8 +1,10 @@
 #pragma once
 
 #include <crucible/gui/storage/type_selector/opt_type.hpp>
+#include <crucible/gui/util/colors.hpp>
 
-#include <crucible/core/typing/user_registries.hpp>
+#include <crucible/core/typing/enum_registry.hpp>
+#include <crucible/core/typing/struct_registry.hpp>
 
 #include <QWidget>
 
@@ -50,6 +52,7 @@ private:
     NodeLayout layout_;
     std::optional<Path> hovered_path_;
     FilterFn filter_;
+    Color outline_ = Color::None;
 
 public:
     explicit TypeSelector(FilterFn filter, QWidget* parent = nullptr);
@@ -64,6 +67,7 @@ public:
 
     OptType type() const;
     void setType(OptType type);
+    void setOutline(Color color);
 
     static QSize typeSizeHint(const OptType& type, const QFont& font);
 

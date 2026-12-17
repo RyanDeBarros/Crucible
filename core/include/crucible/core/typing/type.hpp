@@ -1,6 +1,6 @@
 #pragma once
 
-#include <crucible/core/typing/kind.hpp>
+#include <crucible/core/typing/simplex.hpp>
 
 #include <array>
 #include <memory>
@@ -8,16 +8,6 @@
 
 namespace crucible::core::typing
 {
-
-struct Simplex
-{
-    Kind kind;
-    UserInstance user = 0;
-
-    bool operator==(const Simplex&) const = default;
-
-    size_t argcount() const;
-};
 
 namespace detail
 {
@@ -61,6 +51,7 @@ public:
     static Type make_joker();
 
     static Type make_generic(Simplex simplex, const Type* args, size_t argcount);
+    static Type make_generic(Simplex simplex, const Type* arg1, const Type* arg2);
 };
 
 } // crucible::core::typing

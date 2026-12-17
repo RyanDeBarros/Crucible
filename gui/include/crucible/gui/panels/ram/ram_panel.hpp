@@ -10,9 +10,6 @@ class RamControls;
 class RamPanel
     : public QWidget
 {
-    Q_OBJECT;
-
-private:
     RamControls* controls_ = nullptr;
 
 public:

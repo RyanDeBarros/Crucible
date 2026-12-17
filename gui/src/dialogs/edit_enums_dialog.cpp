@@ -1,6 +1,7 @@
 #include <crucible/gui/dialogs/edit_enums_dialog.hpp>
 
 #include <crucible/gui/util/alerts.hpp>
+#include <crucible/gui/util/colors.hpp>
 #include <crucible/gui/util/delegate_columns.hpp>
 #include <crucible/gui/util/item_delegates.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>
@@ -124,7 +125,7 @@ void EnumListView::newEnum()
         auto lock = core::typing::gEnumRegistry.write();
 
         std::unordered_set<std::string> titles;
-        for (const auto& entry : lock().read_range())
+        for (const auto& entry : lock().read().range())
             titles.insert(entry.element.title);
 
         std::string std_title = title.toStdString();
@@ -329,7 +330,7 @@ QVBoxLayout* EnumEditView::initOptions()
         QString new_name = base_name;
         size_t index = 0;
         while (existing_names.contains(new_name))
-            new_name = QStringLiteral("%1 (%2)").arg(base_name, ++index);
+            new_name = QStringLiteral("%1 (%2)").arg(base_name, QString::number(++index));
 
         model_->addElement(new_name);
     });

@@ -1,5 +1,7 @@
 #include <crucible/gui/util/stylesheet.hpp>
 
+#include <crucible/gui/util/colors.hpp>
+
 #include <QFile>
 #include <QMap>
 #include <QString>
@@ -93,7 +95,7 @@ const QString& loadStyleSheet(StyleSheet stylesheet)
     }
 }
 
-void setOutline(QWidget& widget, Color color, uint thickness)
+void setOutline(QWidget& widget, Color color, unsigned int thickness)
 {
     if (color != Color::None)
     {

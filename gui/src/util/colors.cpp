@@ -2,6 +2,7 @@
 
 #include <crucible/gui/util/logger_include.hpp>
 
+#include <QColor>
 #include <QFile>
 #include <QTextStream>
 

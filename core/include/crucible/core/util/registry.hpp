@@ -1,6 +1,7 @@
 #pragma once
 
 #include <crucible/core/util/buffered_modif.hpp>
+#include <crucible/core/util/error.hpp>
 #include <crucible/core/util/utility.hpp>
 
 #include <array>
@@ -177,6 +178,17 @@ public:
     using WriteView = detail::WriteView<Derived>;
     using ReadView = detail::ReadView<Derived>;
 
+    struct SetCallback
+    {
+        Derived& registry;
+        Handle handle;
+
+        void operator()(const Element& el)
+        {
+            registry.on_modify_unsafe(handle, el);
+        }
+    };
+
 private:
     using Mutex = std::shared_mutex;
 
@@ -257,6 +269,66 @@ private:
         ++count_;
         return handle;
     }
+    
+    bool insert_unsafe(Handle handle, Element el)
+    {
+        if (!insert_raw_unsafe(handle, std::move(el)))
+            return false;
+
+        rebuild_unsafe();
+        return true;
+    }
+
+    bool insert_raw_unsafe(Handle handle, Element el)
+    {
+        size_t page_index, slot_index;
+        if (!get_indexes(handle, page_index, slot_index))
+            return false;
+
+        while (pages_.size() <= page_index)
+        {
+            if (!pages_.empty())
+                pages_.back()->filled = Page::kSize;
+
+            pages_.emplace_back(std::make_unique<Page>());
+        }
+
+        Page& page = *pages_[page_index];
+        Slot& slot = page.my_slots[slot_index];
+
+        if (slot.el)
+            return false;
+
+        page.filled = std::max(page.filled, slot_index + 1);
+        slot.el.emplace(std::move(el));
+        slot.next_free = 0;
+
+        ++count_;
+        return true;
+    }
+
+    void rebuild_unsafe()
+    {
+        free_head_ = 0;
+
+        for (size_t p = pages_.size(); p > 0;)
+        {
+            Page& page = *pages_[--p];
+
+            for (size_t s = page.filled; s > 0;)
+            {
+                Slot& slot = page.my_slots[--s];
+
+                if (!slot.el)
+                {
+                    slot.next_free = free_head_;
+                    free_head_ = static_cast<Handle>(p * Page::kSize + s + 1);
+                }
+                else
+                    slot.next_free = 0;
+            }
+        }
+    }
 
     bool remove_unsafe(Handle handle)
     {
@@ -291,20 +363,9 @@ private:
 
     auto set_unsafe(Handle handle)
     {
-        struct Callback
-        {
-            Derived& registry;
-            Handle handle;
-
-            void operator()(const Element& el)
-            {
-                registry.on_modify_unsafe(handle, el);
-            }
-        };
-
-        return BufferedModif<Element, Callback>(
+        return BufferedModif<Element, SetCallback>(
             *get_slot_unsafe(handle).el,
-            Callback{ .registry = static_cast<Derived&>(*this), .handle = handle });
+            SetCallback{ .registry = static_cast<Derived&>(*this), .handle = handle });
     }
 
     void on_modify_unsafe(Handle handle, const Element& el)
@@ -490,10 +551,10 @@ public:
     WriteView<R> mut() const
     {
         if (registry_ == nullptr)
-            throw std::runtime_error("Null pointer");
+            throw Error("Null pointer");
 
         if (!lock_.owns_lock())
-            throw std::runtime_error("WriteLock does not own the mutex");
+            throw Error("WriteLock does not own the mutex");
 
         return WriteView<R>(*registry_);
     }
@@ -548,10 +609,10 @@ public:
     ReadView<R> immut() const
     {
         if (registry_ == nullptr)
-            throw std::runtime_error("Null pointer");
+            throw Error("Null pointer");
 
         if (!lock_.owns_lock())
-            throw std::runtime_error("ReadLock does not own the mutex");
+            throw Error("ReadLock does not own the mutex");
 
         return ReadView<R>(*registry_);
     }
@@ -581,12 +642,17 @@ public:
     WriteViewBase(const WriteViewBase&) = default;
     WriteViewBase(WriteViewBase&&) = default;
 
-    R& registry()
+    operator ReadView<R>() const
     {
-        return registry_;
+        return read();
     }
 
-    const R& registry() const
+    ReadView<R> read() const
+    {
+        return ReadView<R>(registry_);
+    }
+
+    R& registry()
     {
         return registry_;
     }
@@ -601,34 +667,14 @@ public:
         return registry_.remove_unsafe(handle);
     }
 
-    bool exists(Handle handle) const
-    {
-        return registry_.exists_unsafe(handle);
-    }
-
-    const Element& get(Handle handle) const
-    {
-        return registry_.get_unsafe(handle);
-    }
-
     auto set(Handle handle)
     {
         return registry_.set_unsafe(handle);
     }
 
-    WriteRange<R> write_range() const
+    WriteRange<R> range()
     {
         return WriteRange<R>(registry_);
-    }
-
-    ReadRange<R> read_range() const
-    {
-        return ReadRange<R>(registry_);
-    }
-
-    size_t size() const
-    {
-        return registry_.size_unsafe();
     }
 
     void clear()
@@ -636,14 +682,20 @@ public:
         registry_.clear_unsafe();
     }
 
-    Handle peek_next_handle() const
+protected:
+    bool insert(Handle handle, Element el)
     {
-        return registry_.peek_next_handle_unsafe();
+        return registry_.insert_unsafe(handle, std::move(el));
     }
 
-    Handle max_handle() const
+    bool insert_raw(Handle handle, Element el)
     {
-        return registry_.max_handle_unsafe();
+        return registry_.insert_raw_unsafe(handle, std::move(el));
+    }
+
+    void rebuild()
+    {
+        registry_.rebuild_unsafe();
     }
 
 private:
@@ -662,6 +714,7 @@ template<typename R>
 class ReadViewBase
 {
     friend class ReadLock<R>;
+    friend class WriteViewBase<R>;
 
 public:
     using Element = typename R::ElementType;
@@ -730,7 +783,7 @@ public:
     struct Entry
     {
         Handle handle;
-        Element& element;
+        BufferedModif<Element, typename R::SetCallback> element;
     };
 
 private:
@@ -755,11 +808,11 @@ public:
         return *this;
     }
 
-    Entry operator*() const
+    Entry operator*()
     {
         return Entry{
             .handle = handle_,
-            .element = registry_.get_unsafe(handle_)
+            .element = registry_.set_unsafe(handle_)
         };
     }
 

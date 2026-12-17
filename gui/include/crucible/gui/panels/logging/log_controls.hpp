@@ -1,8 +1,8 @@
 #pragma once
 
-#include <crucible/core/logging/log_level.hpp>
-
 #include <crucible/gui/panels/logging/log_column.hpp>
+
+#include <crucible/core/logging/log_level.hpp>
 
 #include <QWidget>
 

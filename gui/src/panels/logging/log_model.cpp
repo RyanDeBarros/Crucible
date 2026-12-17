@@ -1,9 +1,10 @@
 #include <crucible/gui/panels/logging/log_model.hpp>
 
 #include <crucible/gui/panels/logging/log_categories.hpp>
-#include <crucible/gui/panels/logging/log_column.hpp>
 
 #include <crucible/gui/util/colors.hpp>
+
+#include <crucible/core/logging/logger.hpp>
 
 #include <QBrush>
 #include <QDateTime>

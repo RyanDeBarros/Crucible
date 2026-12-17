@@ -1,7 +1,9 @@
 target_sources(crucible_core
     PRIVATE
-        kind.hpp
-        user_registries.hpp
-        type.hpp
+        enum_registry.hpp
+        serialization.hpp
+        simplex.hpp
         storage.hpp
+        struct_registry.hpp
+        type.hpp
 )

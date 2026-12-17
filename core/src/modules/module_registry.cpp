@@ -19,11 +19,6 @@ ModuleId WriteView<ModuleRegistry>::create(typing::Storage storage, Metadata met
     return id;
 }
 
-typing::Type WriteView<ModuleRegistry>::module_type(ModuleId id) const
-{
-    return get(id).storage.type();
-}
-
 typing::Type ReadView<ModuleRegistry>::module_type(ModuleId id) const
 {
     return get(id).storage.type();
