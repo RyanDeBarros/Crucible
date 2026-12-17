@@ -94,29 +94,28 @@ static void recursive_paths(
 {
     for (size_t i = 0; i < fields.size(); ++i)
     {
-        const auto& field = fields[i].second;
-        auto field_simplex = field.simplex();
+        auto field_simplex = fields[i].second.simplex();
 
-        if (field_simplex.kind == core::typing::Kind::Struct)
+        if (field_simplex.kind != core::typing::Kind::Struct)
+            continue;
+
+        if (field_simplex.user == top_struct)
         {
-            if (field_simplex.user == top_struct)
-            {
-                paths.push_back({ i });
-                ++num_paths;
-                continue;
-            }
+            paths.push_back({ i });
+            ++num_paths;
+            continue;
+        }
 
-            if (auto it = ctx.user_lut.find(field_simplex.user); it != ctx.user_lut.end())
+        if (auto it = ctx.user_lut.find(field_simplex.user); it != ctx.user_lut.end())
+        {
+            const auto& field = ctx.entries[it->second.first_index];
+            size_t written;
+            recursive_paths(ctx, top_struct, field.fields, paths, written);
+            num_paths += written;
+            for (size_t j = 0; j < written; ++j)
             {
-                const auto& field = ctx.entries[it->second.first_index];
-                size_t written;
-                recursive_paths(ctx, top_struct, field.fields, paths, written);
-                num_paths += written;
-                for (size_t j = 0; j < written; ++j)
-                {
-                    (paths.rbegin() + j)->push_back(i);
-                    ++num_paths;
-                }
+                (paths.rbegin() + j)->push_back(i);
+                ++num_paths;
             }
         }
     }
@@ -135,58 +134,57 @@ static std::vector<std::vector<size_t>> recursive_paths(
 
 static bool validate_recursion(const ReadView<StructRegistry> view, const DeserializeContext& ctx)
 {
-    bool failed = false;
+    bool valid = true;
 
     size_t idx = 0;
     for (const auto& entry : ctx.entries)
     {
         for (size_t i = 0; i < entry.fields.size(); ++i)
         {
-            const auto& field_type = entry.fields[i].second;
-            auto field_simplex = field_type.simplex();
+            auto field_simplex = entry.fields[i].second.simplex();
 
-            if (field_simplex.kind == core::typing::Kind::Struct)
+            if (field_simplex.kind != core::typing::Kind::Struct)
+                continue;
+
+            if (field_simplex.user == entry.user)
             {
-                if (field_simplex.user == entry.user)
-                {
-                    LOG.error(kIO) << "Struct registry deserialization: entry ("
-                        << idx << ")'s field (" << i << ") is directly recursive";
-                    failed = true;
-                    continue;
-                }
+                LOG.error(kIO) << "Struct registry deserialization: entry ("
+                    << idx << ")'s field (" << i << ") is directly recursive";
+                valid = false;
+                continue;
+            }
 
-                if (auto it = ctx.user_lut.find(field_simplex.user); it != ctx.user_lut.end())
-                {
-                    const auto& field = ctx.entries[it->second.first_index];
+            if (auto it = ctx.user_lut.find(field_simplex.user); it != ctx.user_lut.end())
+            {
+                const auto& field = ctx.entries[it->second.first_index];
 
-                    for (const auto& path : serial::recursive_paths(ctx, entry.user, field.fields))
+                for (const auto& path : serial::recursive_paths(ctx, entry.user, field.fields))
+                {
+                    LogLine log = LOG.error(kIO) << "Struct registry deserialization: entry ("
+                        << idx << ")'s field (" << i << ") has a recursive field at index path: ";
+
+                    for (size_t j = 0; j < path.size(); ++j)
                     {
-                        LogLine log = LOG.error(kIO) << "Struct registry deserialization: entry ("
-                            << idx << ")'s field (" << i << ") has a recursive field at index path: ";
-
-                        for (size_t j = 0; j < path.size(); ++j)
-                        {
-                            log << *(path.rbegin() + j);
-                            if (j + 1 < path.size())
-                                log << '.';
-                        }
-
-                        failed = true;
+                        log << *(path.rbegin() + j);
+                        if (j + 1 < path.size())
+                            log << '.';
                     }
+
+                    valid = false;
                 }
-                else if (!view.exists(field_simplex.user))
-                {
-                    LOG.error(kIO) << "Struct registry deserialization: entry (" << idx << ")'s field (" << i
-                        << ")'s user instance is not present in registry or deserialized stream";
-                    failed = true;
-                }
+            }
+            else if (!view.exists(field_simplex.user))
+            {
+                LOG.error(kIO) << "Struct registry deserialization: entry (" << idx << ")'s field (" << i
+                    << ")'s user instance is not present in registry or deserialized stream";
+                valid = false;
             }
         }
 
         ++idx;
     }
 
-    return failed;
+    return valid;
 }
 
 } // serial
@@ -221,12 +219,6 @@ void WriteView<StructRegistry>::deserialize(std::istream& stream)
         LOG.warning(kIO) << "Cannot deserialize struct registry array";
         return;
     }
-
-    struct LutValue
-    {
-        size_t count = 0;
-        size_t first_index = 0;
-    };
 
     serial::DeserializeContext ctx;
     ctx.entries.reserve(array->size());
@@ -315,7 +307,7 @@ void WriteView<StructRegistry>::deserialize(std::istream& stream)
             LOG.error(kIO) << "Cannot deserialize struct entry (" << idx << ")";
         }
 
-        idx++;
+        ++idx;
     });
 
     for (auto [user, v] : ctx.user_lut)
