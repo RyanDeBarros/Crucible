@@ -468,6 +468,11 @@ private:
             SetCallback{ .registry = static_cast<Derived&>(*this), .handle = handle });
     }
 
+    Element& set_silent_unsafe(Handle handle)
+    {
+        return *get_slot_unsafe(handle).el;
+    }
+
     void on_modify_unsafe(Handle handle, const Element& el)
     {
         if (auto it = element_observers_.find(handle); it != element_observers_.end())

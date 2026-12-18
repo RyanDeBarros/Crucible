@@ -145,6 +145,7 @@ void RamGrid::updateGrid()
         delete item;
 
     const int columns = calcColumnCount();
+    const int rows = (cells_.size() + columns - 1) / columns;
 
     for (int i = 0; i < cells_.size(); ++i)
     {
@@ -156,9 +157,9 @@ void RamGrid::updateGrid()
         layout_->addWidget(cell, row, col);
     }
 
-    layout_->activate();
-    const QSize minimumSize = layout_->sizeHint().expandedTo(scroll_area_->viewport()->size());
-    container_->setMinimumSize(minimumSize);
+    const int contentWidth = kGridMargin * 2 + columns * cell_size_ + (columns - 1) * kCellSpacing;
+    const int contentHeight = kGridMargin * 2 + rows * cell_size_ + std::max(0, rows - 1) * kCellSpacing;
+    container_->setMinimumSize(contentWidth, contentHeight);
 }
 
 void RamGrid::zoom(int delta, const QPoint& viewport_pos)

@@ -21,20 +21,6 @@ RamGridCell::RamGridCell(const core::modules::Module& module, QWidget* parent)
 
     setCursor(Qt::PointingHandCursor);
     setAttribute(Qt::WA_Hover);
-
-    // TODO use stylesheets or setOutline() + Color
-    setStyleSheet(R"(
-        QFrame#RamGridCell {
-            background-color: #30343B;
-            border: 1px solid #454B55;
-            border-radius: 5px;
-        }
-
-        QFrame#RamGridCell:hover {
-            background-color: #3B4655;
-            border: 1px solid #5599DD;
-        }
-    )");
 }
 
 const ModuleInfoCell& RamGridCell::info() const
