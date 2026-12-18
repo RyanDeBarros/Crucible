@@ -1,10 +1,9 @@
 #pragma once
 
 #include <crucible/gui/storage/type_selector/opt_type.hpp>
-#include <crucible/gui/util/colors.hpp>
 
-#include <crucible/core/typing/enum_registry.hpp>
-#include <crucible/core/typing/struct_registry.hpp>
+#include <crucible/gui/util/colors.hpp>
+#include <crucible/gui/util/reg_views.hpp>
 
 #include <QWidget>
 
@@ -30,10 +29,7 @@ public:
         Simplex simplex;
         QColor color;
 
-        Entry(
-            core::typing::EnumRegistry::ReadView enum_view,
-            core::typing::StructRegistry::ReadView struct_view,
-            Simplex simplex);
+        Entry(EnumsReadView enum_view, StructsReadView struct_view, Simplex simplex);
     };
 
 private:

@@ -11,7 +11,9 @@
 #include <crucible/gui/util/repr.hpp>
 #include <crucible/gui/util/stylesheet.hpp>
 
+#include <crucible/core/typing/enum_registry.hpp>
 #include <crucible/core/typing/struct_registry.hpp>
+#include <crucible/core/typing/type.hpp>
 
 #include <QCloseEvent>
 #include <QFormLayout>
@@ -501,7 +503,7 @@ void StructEditView::cancelChanges()
     loadStruct(user_);
 }
 
-QString StructEditView::titleError(core::typing::StructRegistry::ReadView view) const
+QString StructEditView::titleError(StructsReadView view) const
 {
     QString title = title_edit_->text();
     std::string std_title = title.toStdString();
@@ -521,7 +523,7 @@ QString StructEditView::titleError(core::typing::StructRegistry::ReadView view) 
     return {};
 }
 
-QString StructEditView::fieldError(core::typing::StructRegistry::ReadView view) const
+QString StructEditView::fieldError(StructsReadView view) const
 {
     std::unordered_set<QString> field_names;
     for (size_t i = 0; i < model_->elementCount(); ++i)
@@ -542,7 +544,7 @@ QString StructEditView::fieldError(core::typing::StructRegistry::ReadView view) 
     return {};
 }
 
-std::vector<size_t> StructEditView::recursiveFields(core::typing::StructRegistry::ReadView view) const
+std::vector<size_t> StructEditView::recursiveFields(StructsReadView view) const
 {
     std::vector<size_t> recursive_fields;
 

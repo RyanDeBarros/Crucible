@@ -11,8 +11,6 @@
 namespace crucible::gui
 {
 
-// TODO use reg views instead of including registries in headers in dialogs/* files
-
 ModuleInfoCell::ModuleInfoCell(const core::modules::Module& module, QWidget* parent)
     : QWidget(parent)
 {

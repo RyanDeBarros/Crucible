@@ -2,8 +2,8 @@
 
 #include <crucible/gui/util/element_table_model.hpp>
 #include <crucible/gui/util/modal_dialog.hpp>
+#include <crucible/gui/util/reg_views.hpp>
 
-#include <crucible/core/typing/enum_registry.hpp>
 #include <crucible/core/typing/simplex.hpp>
 
 class QLineEdit;
@@ -91,7 +91,7 @@ private:
     bool applyChanges();
     void cancelChanges();
 
-    QString titleError(core::typing::EnumRegistry::ReadView view) const;
+    QString titleError(EnumsReadView view) const;
     QString valueError() const;
 };
 

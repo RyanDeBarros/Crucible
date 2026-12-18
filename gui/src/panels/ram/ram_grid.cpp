@@ -89,7 +89,6 @@ void RamGrid::removeModule(ModId module)
     if (!cell)
         return;
 
-    // TODO use cell_lut_ over cells_ entirely?
     cells_.removeOne(cell);
 
     layout_->removeWidget(cell);

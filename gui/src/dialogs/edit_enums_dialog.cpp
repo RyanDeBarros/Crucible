@@ -8,6 +8,8 @@
 #include <crucible/gui/util/repr.hpp>
 #include <crucible/gui/util/stylesheet.hpp>
 
+#include <crucible/core/typing/enum_registry.hpp>
+
 #include <QCloseEvent>
 #include <QFormLayout>
 #include <QLabel>
@@ -447,7 +449,7 @@ void EnumEditView::cancelChanges()
     loadEnum(user_);
 }
 
-QString EnumEditView::titleError(core::typing::EnumRegistry::ReadView view) const
+QString EnumEditView::titleError(EnumsReadView view) const
 {
     QString title = title_edit_->text();
     std::string std_title = title.toStdString();

@@ -1,5 +1,9 @@
 #include <crucible/gui/util/repr.hpp>
 
+#include <crucible/core/typing/enum_registry.hpp>
+#include <crucible/core/typing/struct_registry.hpp>
+#include <crucible/core/typing/type.hpp>
+
 #include <QTextStream>
 
 namespace crucible::gui
@@ -10,27 +14,24 @@ QString hexToString(size_t num)
     return QString::fromStdString(std::format("0x{:08X}", num));
 }
 
-QString typeToString(
-    core::typing::EnumRegistry::ReadView enum_view,
-    core::typing::StructRegistry::ReadView struct_view,
-    const core::typing::Type& type)
+QString typeToString(EnumsReadView enums, StructsReadView structs, const core::typing::Type& type)
 {
     const auto simplex = type.simplex();
     const size_t argcount = simplex.argcount();
 
     if (argcount == 0)
-        return simplexToString(enum_view, struct_view, simplex);
+        return simplexToString(enums, structs, simplex);
     else
     {
         QTextStream name;
-        name << simplexToString(enum_view, struct_view, simplex) << QStringLiteral("[");
+        name << simplexToString(enums, structs, simplex) << QStringLiteral("[");
         for (size_t i = 0; i < argcount; ++i)
         {
-            name << typeToString(enum_view, struct_view, type.underlying(i));
+            name << typeToString(enums, structs, type.underlying(i));
             if (i + 1 < argcount)
                 name << QStringLiteral(", ");
         }
-        name << simplexToString(enum_view, struct_view, simplex) << QStringLiteral("]");
+        name << simplexToString(enums, structs, simplex) << QStringLiteral("]");
         return name.readAll();
     }
 }
@@ -79,18 +80,15 @@ static QString builtin_repr(const core::typing::Kind kind)
     }
 }
 
-QString simplexToString(
-    core::typing::EnumRegistry::ReadView enum_view,
-    core::typing::StructRegistry::ReadView struct_view,
-    const core::typing::Simplex simplex)
+QString simplexToString(EnumsReadView enums, StructsReadView structs, const core::typing::Simplex simplex)
 {
     switch (simplex.kind)
     {
     case core::typing::Kind::Enum:
-        return QString::fromStdString(enum_view.enum_title(simplex.user));
+        return QString::fromStdString(enums.enum_title(simplex.user));
 
     case core::typing::Kind::Struct:
-        return QString::fromStdString(struct_view.struct_title(simplex.user));
+        return QString::fromStdString(structs.struct_title(simplex.user));
 
     default:
         return builtin_repr(simplex.kind);

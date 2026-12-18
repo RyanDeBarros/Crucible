@@ -2,10 +2,9 @@
 
 #include <crucible/gui/util/element_table_model.hpp>
 #include <crucible/gui/util/modal_dialog.hpp>
+#include <crucible/gui/util/reg_views.hpp>
 
 #include <crucible/gui/storage/type_selector/opt_type.hpp>
-
-#include <crucible/core/typing/struct_registry.hpp>
 
 class QLineEdit;
 class QPushButton;
@@ -104,9 +103,9 @@ private:
     bool applyChanges();
     void cancelChanges();
 
-    QString titleError(core::typing::StructRegistry::ReadView view) const;
-    QString fieldError(core::typing::StructRegistry::ReadView view) const;
-    std::vector<size_t> recursiveFields(core::typing::StructRegistry::ReadView view) const;
+    QString titleError(StructsReadView view) const;
+    QString fieldError(StructsReadView view) const;
+    std::vector<size_t> recursiveFields(StructsReadView view) const;
 };
 
 class EditStructsDialog

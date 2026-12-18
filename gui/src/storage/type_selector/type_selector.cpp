@@ -5,6 +5,9 @@
 #include <crucible/gui/util/repr.hpp>
 #include <crucible/gui/util/standard_tree.hpp>
 
+#include <crucible/core/typing/enum_registry.hpp>
+#include <crucible/core/typing/struct_registry.hpp>
+
 #include <QLineEdit>
 #include <QMouseEvent>
 #include <QPainter>
@@ -67,10 +70,7 @@ static QColor colorForKind(TypeSelector::Kind kind)
     }
 }
 
-TypeSelector::Entry::Entry(
-    core::typing::EnumRegistry::ReadView enum_view,
-    core::typing::StructRegistry::ReadView struct_view,
-    Simplex simplex)
+TypeSelector::Entry::Entry(EnumsReadView enum_view, StructsReadView struct_view, Simplex simplex)
     : name(simplexToString(enum_view, struct_view, simplex))
     , simplex(simplex)
     , color(colorForKind(simplex.kind))
