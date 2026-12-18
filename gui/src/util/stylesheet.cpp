@@ -95,12 +95,12 @@ const QString& loadStyleSheet(StyleSheet stylesheet)
     }
 }
 
-void setOutline(QWidget& widget, Color color, unsigned int thickness)
+void setOutline(QWidget& widget, Color color, unsigned int thickness, unsigned int radius)
 {
     if (color != Color::None)
     {
-        widget.setStyleSheet(QStringLiteral("QWidget { border: %1px solid %2; }")
-            .arg(QString::number(thickness), loadColor(color).name()));
+        widget.setStyleSheet(QStringLiteral("QWidget { border: %1px solid %2; border-radius: %3px; }")
+            .arg(QString::number(thickness), loadColor(color).name(), QString::number(radius)));
     }
     else
         widget.setStyleSheet({});

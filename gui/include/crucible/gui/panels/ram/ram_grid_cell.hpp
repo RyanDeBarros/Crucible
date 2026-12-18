@@ -22,6 +22,9 @@ class RamGridCell
 private:
     ModuleInfoCell* info_;
 
+    bool pressed_ = false;
+    bool hovered_ = false;
+
 public:
     explicit RamGridCell(const core::modules::Module& module, QWidget* parent = nullptr);
 
@@ -31,6 +34,13 @@ signals:
 public:
     const ModuleInfoCell& info() const;
     ModuleInfoCell& info();
+
+protected:
+    void enterEvent(QEnterEvent* event) override;
+    void leaveEvent(QEvent* event) override;
+    void mousePressEvent(QMouseEvent* event) override;
+    void mouseReleaseEvent(QMouseEvent* event) override;
+    void paintEvent(QPaintEvent* event) override;
 };
 
 } // crucible::gui

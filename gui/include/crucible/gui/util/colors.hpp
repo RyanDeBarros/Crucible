@@ -28,6 +28,8 @@ enum class Color
     Type_Unselected,
 
     Separator,
+    SelectedOutline,
+    Hover,
 };
 
 extern QColor loadColor(Color color);

@@ -47,6 +47,10 @@ static std::optional<Color> getColor(const QString& key)
         return Color::Type_Unselected;
     else if (key == QStringLiteral("separator"))
         return Color::Separator;
+    else if (key == QStringLiteral("selected-outline"))
+        return Color::SelectedOutline;
+    else if (key == QStringLiteral("hover"))
+        return Color::Hover;
     else
         return std::nullopt;
 }

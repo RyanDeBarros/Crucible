@@ -16,6 +16,6 @@ enum class StyleSheet
 
 extern const QString& loadStyleSheet(StyleSheet stylesheet);
 
-extern void setOutline(QWidget& widget, Color color, unsigned int thickness = 1);
+extern void setOutline(QWidget& widget, Color color, unsigned int thickness = 1, unsigned int radius = 0);
 
 } // crucible::gui
