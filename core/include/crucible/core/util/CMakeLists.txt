@@ -5,5 +5,6 @@ target_sources(crucible_core
         optional_copy.hpp
         registry.hpp
         serialization.hpp
+        smart_mutex.hpp
         utility.hpp
 )

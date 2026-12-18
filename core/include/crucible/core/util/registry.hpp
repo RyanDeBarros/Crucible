@@ -2,13 +2,14 @@
 
 #include <crucible/core/util/buffered_modif.hpp>
 #include <crucible/core/util/error.hpp>
+#include <crucible/core/util/smart_mutex.hpp>
 #include <crucible/core/util/utility.hpp>
 
 #include <array>
 #include <memory>
 #include <optional>
-#include <stdexcept>
 #include <shared_mutex>
+#include <stdexcept>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -18,8 +19,6 @@ namespace crucible::core
 
 namespace detail
 {
-
-// TODO allow recursive locking
 
 template<typename R>
 class WriteLock;
@@ -270,8 +269,6 @@ public:
     };
 
 private:
-    using Mutex = std::shared_mutex;
-
     friend class WriteView;
     friend class ReadView;
     friend class WriteLock;
@@ -296,7 +293,7 @@ private:
         size_t filled = 0;
     };
 
-    mutable Mutex mutex_;
+    mutable SmartMutex mutex_;
     std::vector<std::unique_ptr<Page>> pages_;
     Handle free_head_ = 0;
     size_t count_ = 0;
@@ -627,7 +624,7 @@ protected:
     R* registry_;
 
 private:
-    std::unique_lock<typename R::Mutex> lock_;
+    std::unique_lock<typename SmartMutex> lock_;
 
 public:
     WriteLock(R& registry)
@@ -690,7 +687,7 @@ template<typename R>
 class ReadLock
 {
     const R* registry_;
-    std::shared_lock<typename R::Mutex> lock_;
+    std::shared_lock<typename SmartMutex> lock_;
 
 public:
     ReadLock(const R& registry)
