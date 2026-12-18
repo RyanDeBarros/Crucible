@@ -2,7 +2,7 @@
 
 #include <crucible/gui/util/repr.hpp>
 
-#include <crucible/core/modules/module_registry.hpp>
+#include <crucible/core/modules/module.hpp>
 
 #include <QLabel>
 #include <QMouseEvent>
@@ -12,29 +12,38 @@ namespace crucible::gui
 {
 
 // TODO use reg views instead of including registries in headers in dialogs/* files
-ModuleInfoCell::ModuleInfoCell(const ModulesReadView& view, ModId module, QWidget* parent)
+
+ModuleInfoCell::ModuleInfoCell(const core::modules::Module& module, QWidget* parent)
     : QWidget(parent)
-    , module_(module)
 {
     auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setAlignment(Qt::AlignCenter);
 
-    const auto& mod = view.get(module_);
+    layout->addStretch();
 
-    name_ = new QLabel(QString::fromStdString(mod.metadata.name));
+    name_ = new QLabel();
+    name_->setAlignment(Qt::AlignCenter);
     layout->addWidget(name_);
 
-    id_ = new QLabel(hexToString(static_cast<size_t>(mod.address)));
+    id_ = new QLabel();
+    id_->setAlignment(Qt::AlignCenter);
     layout->addWidget(id_);
 
-    type_ = new QLabel(typeToString(mod.storage.type()));
+    type_ = new QLabel();
+    type_->setAlignment(Qt::AlignCenter);
     layout->addWidget(type_);
 
     layout->addStretch();
+
+    update(module);
 }
 
-ModuleInfoCell::ModId ModuleInfoCell::module() const
+void ModuleInfoCell::update(const core::modules::Module& module)
 {
-    return module_;
+    name_->setText(QString::fromStdString(module.metadata.name));
+    id_->setText(hexToString(static_cast<size_t>(module.address)));
+    type_->setText(typeToString(module.storage.type()));
 }
 
 void ModuleInfoCell::mousePressEvent(QMouseEvent* event)
@@ -50,7 +59,7 @@ void ModuleInfoCell::mouseReleaseEvent(QMouseEvent* event)
 
     if (was_pressed && event->button() == Qt::LeftButton && rect().contains(event->position().toPoint()))
     {
-        Q_EMIT clicked(module_);
+        Q_EMIT clicked();
         event->accept();
         return;
     }

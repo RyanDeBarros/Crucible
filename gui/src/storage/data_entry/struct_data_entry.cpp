@@ -12,9 +12,9 @@ namespace crucible::gui
 {
 
 struct StructObserver
-    : public core::RegistryObserver<core::typing::StructRegistry>
+    : public core::RegistryElementObserver<core::typing::StructRegistry>
 {
-    using Super = core::RegistryObserver<core::typing::StructRegistry>;
+    using Super = core::RegistryElementObserver<core::typing::StructRegistry>;
 
     StructDataEntry& data_entry;
 

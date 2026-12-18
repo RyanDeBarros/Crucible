@@ -10,9 +10,9 @@ namespace crucible::gui
 {
 
 struct EnumObserver
-    : public core::RegistryObserver<core::typing::EnumRegistry>
+    : public core::RegistryElementObserver<core::typing::EnumRegistry>
 {
-    using Super = core::RegistryObserver<core::typing::EnumRegistry>;
+    using Super = core::RegistryElementObserver<core::typing::EnumRegistry>;
 
     EnumDataEntry& data_entry;
 

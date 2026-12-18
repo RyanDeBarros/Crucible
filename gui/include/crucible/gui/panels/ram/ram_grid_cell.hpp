@@ -1,10 +1,13 @@
 #pragma once
 
-#include <crucible/gui/util/reg_view.hpp>
-
-#include <crucible/core/modules/module_id.hpp>
-
 #include <QFrame>
+
+namespace crucible::core::modules
+{
+
+class Module;
+
+} // crucible::core::modules
 
 namespace crucible::gui
 {
@@ -16,20 +19,18 @@ class RamGridCell
 {
     Q_OBJECT;
 
-public:
-    using ModId = core::modules::ModuleId;
-
 private:
     ModuleInfoCell* info_;
 
 public:
-    explicit RamGridCell(const ModulesReadView& view, ModId module, QWidget* parent = nullptr);
+    explicit RamGridCell(const core::modules::Module& module, QWidget* parent = nullptr);
 
 signals:
-    void clicked(ModId module);
+    void clicked();
 
 public:
     const ModuleInfoCell& info() const;
+    ModuleInfoCell& info();
 };
 
 } // crucible::gui

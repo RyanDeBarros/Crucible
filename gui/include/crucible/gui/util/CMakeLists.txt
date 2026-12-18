@@ -11,7 +11,7 @@ target_sources(crucible_gui
         layout_helpers.hpp
         logger_include.hpp
         modal_dialog.hpp
-        reg_view.hpp
+        reg_views.hpp
         repr.hpp
         scrollbar_preserver.hpp
         signal_property.hpp

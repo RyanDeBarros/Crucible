@@ -10,12 +10,50 @@
 
 #include <crucible/gui/util/layout_helpers.hpp>
 #include <crucible/gui/util/logger_include.hpp>
+#include <crucible/gui/util/reg_views.hpp>
+
+#include <crucible/core/modules/module_registry.hpp>
 
 #include <QFrame>
 #include <QVBoxLayout>
 
 namespace crucible::gui
 {
+
+class RamObserver
+    : public core::RegistryObserver<core::modules::ModuleRegistry>
+{
+    using Super = core::RegistryObserver<core::modules::ModuleRegistry>;
+
+    RamGrid& grid_;
+
+public:
+    RamObserver(ModulesWriteView view, RamGrid& grid)
+        : Super(view)
+        , grid_(grid)
+    {
+    }
+
+    virtual void on_create(Handle handle, const Element& created)
+    {
+        grid_.addModule(created);
+    }
+
+    virtual void on_modify(Handle handle, const Element& modified)
+    {
+        grid_.updateModuleInfo(modified);
+    }
+
+    virtual void on_remove(Handle handle)
+    {
+        grid_.removeModule(handle);
+    }
+
+    virtual void on_clear()
+    {
+        grid_.clear();
+    }
+};
 
 RamPanel::RamPanel(QWidget* parent)
     : QWidget(parent)
@@ -32,7 +70,7 @@ RamPanel::RamPanel(QWidget* parent)
     grid_ = new RamGrid();
     layout->addWidget(grid_);
 
-    layout->addStretch();
+    observer_ = std::make_unique<RamObserver>(core::modules::gModuleRegistry.write()(), *grid_);
 
     connect(controls_, &RamControls::newModule, this, &RamPanel::newModule);
     connect(controls_, &RamControls::editStructs, this, &RamPanel::editStructs);

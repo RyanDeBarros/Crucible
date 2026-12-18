@@ -19,6 +19,8 @@ namespace crucible::core
 namespace detail
 {
 
+// TODO allow recursive locking
+
 template<typename R>
 class WriteLock;
 
@@ -60,7 +62,7 @@ class ReadRange;
 } // crucible::core::detail
 
 template<typename R>
-class RegistryObserver
+class RegistryElementObserver
 {
 public:
     using Element = typename R::ElementType;
@@ -71,19 +73,19 @@ private:
     std::vector<Handle> listening_to_;
 
 public:
-    RegistryObserver(detail::WriteView<R> view)
+    RegistryElementObserver(detail::WriteView<R> view)
         : registry_(&view.registry())
     {
     }
 
-    RegistryObserver(const RegistryObserver& o)
+    RegistryElementObserver(const RegistryElementObserver& o)
         : registry_(o.registry_)
     {
         for (Handle h : o.listening_to_)
             add_handle(h);
     }
 
-    RegistryObserver(RegistryObserver&& o) noexcept
+    RegistryElementObserver(RegistryElementObserver&& o) noexcept
         : registry_(o.registry_)
     {
         for (Handle h : o.listening_to_)
@@ -93,13 +95,13 @@ public:
         }
     }
 
-    virtual ~RegistryObserver()
+    virtual ~RegistryElementObserver()
     {
         for (Handle h : listening_to_)
             remove_handle(h);
     }
 
-    RegistryObserver& operator=(const RegistryObserver& o)
+    RegistryElementObserver& operator=(const RegistryElementObserver& o)
     {
         if (this != &o)
         {
@@ -115,7 +117,7 @@ public:
         return *this;
     }
 
-    RegistryObserver& operator=(RegistryObserver&& o) noexcept
+    RegistryElementObserver& operator=(RegistryElementObserver&& o) noexcept
     {
         if (this != &o)
         {
@@ -139,7 +141,7 @@ public:
         if (std::find(listening_to_.begin(), listening_to_.end(), handle) == listening_to_.end())
         {
             listening_to_.push_back(handle);
-            registry_->write()().add_observer(handle, this);
+            registry_->write()().add_element_observer(handle, this);
         }
     }
 
@@ -149,7 +151,7 @@ public:
         if (it != listening_to_.end())
         {
             listening_to_.erase(it);
-            registry_->write()().remove_observer(handle, this);
+            registry_->write()().remove_element_observer(handle, this);
             return true;
         }
         else
@@ -162,6 +164,84 @@ public:
     }
 
     virtual void on_modify(Handle handle, const Element& modified)
+    {
+    }
+};
+
+template<typename R>
+class RegistryObserver
+{
+public:
+    using Element = typename R::ElementType;
+    using Handle = typename R::HandleType;
+
+private:
+    R* registry_;
+
+public:
+    RegistryObserver(detail::WriteView<R> view)
+        : registry_(&view.registry())
+    {
+        view.add_observer(this);
+    }
+
+    RegistryObserver(const RegistryObserver& o)
+        : registry_(o.registry_)
+    {
+        if (registry_)
+            registry_->write()().add_observer(this);
+    }
+
+    RegistryObserver(RegistryObserver&& o) noexcept
+        : registry_(o.registry_)
+    {
+        if (registry_)
+            registry_->write()().add_observer(this);
+    }
+
+    virtual ~RegistryObserver()
+    {
+        if (registry_)
+            registry_->write()().remove_observer(this);
+    }
+
+    RegistryObserver& operator=(const RegistryObserver& o)
+    {
+        if (this != &o && registry_ != o.registry_)
+        {
+            registry_->write()().remove_observer(this);
+            registry_ = o.registry_;
+            registry_->write()().add_observer(this);
+        }
+
+        return *this;
+    }
+
+    RegistryObserver& operator=(RegistryObserver&& o) noexcept
+    {
+        if (this != &o && registry_ != o.registry_)
+        {
+            registry_->write()().remove_observer(this);
+            registry_ = o.registry_;
+            registry_->write()().add_observer(this);
+        }
+
+        return *this;
+    }
+
+    virtual void on_create(Handle handle, const Element& created)
+    {
+    }
+
+    virtual void on_modify(Handle handle, const Element& modified)
+    {
+    }
+
+    virtual void on_remove(Handle handle)
+    {
+    }
+
+    virtual void on_clear()
     {
     }
 };
@@ -220,7 +300,8 @@ private:
     std::vector<std::unique_ptr<Page>> pages_;
     Handle free_head_ = 0;
     size_t count_ = 0;
-    std::unordered_map<Handle, std::unordered_set<RegistryObserver<Derived>*>> observers_;
+    std::unordered_map<Handle, std::unordered_set<RegistryElementObserver<Derived>*>> element_observers_;
+    std::unordered_set<RegistryObserver<Derived>*> observers_;
 
 public:
     Registry()
@@ -240,6 +321,13 @@ public:
 
 private:
     Handle add_unsafe(Element el)
+    {
+        auto [handle, element] = add_silent_unsafe(std::move(el));
+        on_add_unsafe(handle, *element);
+        return handle;
+    }
+
+    std::pair<Handle, Element*> add_silent_unsafe(Element el)
     {
         Handle handle;
 
@@ -267,7 +355,13 @@ private:
         slot.next_free = 0;
 
         ++count_;
-        return handle;
+        return std::make_pair(handle, &*slot.el);
+    }
+
+    void on_add_unsafe(Handle handle, const Element& el)
+    {
+        for (RegistryObserver<Derived>* observer : observers_)
+            observer->on_create(handle, el);
     }
     
     bool insert_unsafe(Handle handle, Element el)
@@ -302,6 +396,9 @@ private:
         page.filled = std::max(page.filled, slot_index + 1);
         slot.el.emplace(std::move(el));
         slot.next_free = 0;
+
+        for (RegistryObserver<Derived>* observer : observers_)
+            observer->on_create(handle, *slot.el);
 
         ++count_;
         return true;
@@ -338,11 +435,14 @@ private:
             slot->next_free = free_head_;
             free_head_ = handle;
 
-            if (auto it = observers_.find(handle); it != observers_.end())
+            if (auto it = element_observers_.find(handle); it != element_observers_.end())
             {
-                for (RegistryObserver<Derived>* observer : it->second)
+                for (RegistryElementObserver<Derived>* observer : it->second)
                     observer->on_remove(handle);
             }
+
+            for (RegistryObserver<Derived>* observer : observers_)
+                observer->on_remove(handle);
 
             --count_;
             return true;
@@ -370,11 +470,14 @@ private:
 
     void on_modify_unsafe(Handle handle, const Element& el)
     {
-        if (auto it = observers_.find(handle); it != observers_.end())
+        if (auto it = element_observers_.find(handle); it != element_observers_.end())
         {
-            for (RegistryObserver<Derived>* observer : it->second)
+            for (RegistryElementObserver<Derived>* observer : it->second)
                 observer->on_modify(handle, el);
         }
+
+        for (RegistryObserver<Derived>* observer : observers_)
+            observer->on_modify(handle, el);
     }
 
     size_t size_unsafe() const
@@ -402,6 +505,9 @@ private:
                     page_index * Page::kSize + slot_index + 1);
             }
         }
+
+        for (RegistryObserver<Derived>* observer : observers_)
+            observer->on_clear();
     }
 
     Handle peek_next_handle_unsafe() const
@@ -480,19 +586,29 @@ private:
             throw std::logic_error("Handle does not exist");
     }
 
-    void add_observer(Handle handle, RegistryObserver<Derived>* observer)
+    void add_element_observer(Handle handle, RegistryElementObserver<Derived>* observer)
     {
-        observers_[handle].insert(observer);
+        element_observers_[handle].insert(observer);
     }
 
-    void remove_observer(Handle handle, RegistryObserver<Derived>* observer)
+    void remove_element_observer(Handle handle, RegistryElementObserver<Derived>* observer)
     {
-        if (auto obs = observers_.find(handle); obs != observers_.end())
+        if (auto obs = element_observers_.find(handle); obs != element_observers_.end())
         {
             obs->second.erase(observer);
             if (obs->second.empty())
-                observers_.erase(obs);
+                element_observers_.erase(obs);
         }
+    }
+
+    void add_observer(RegistryObserver<Derived>* observer)
+    {
+        observers_.insert(observer);
+    }
+
+    void remove_observer(RegistryObserver<Derived>* observer)
+    {
+        observers_.erase(observer);
     }
 };
 
@@ -624,6 +740,7 @@ class WriteViewBase
     friend class WriteLock<R>;
     friend class ReadViewBase<R>;
     friend class ReadView<R>;
+    friend class RegistryElementObserver<R>;
     friend class RegistryObserver<R>;
 
 public:
@@ -699,14 +816,24 @@ protected:
     }
 
 private:
-    void add_observer(Handle handle, RegistryObserver<R>* observer)
+    void add_element_observer(Handle handle, RegistryElementObserver<R>* observer)
     {
-        registry_.add_observer(handle, observer);
+        registry_.add_element_observer(handle, observer);
     }
 
-    void remove_observer(Handle handle, RegistryObserver<R>* observer)
+    void remove_element_observer(Handle handle, RegistryElementObserver<R>* observer)
     {
-        registry_.remove_observer(handle, observer);
+        registry_.remove_element_observer(handle, observer);
+    }
+
+    void add_observer(RegistryObserver<R>* observer)
+    {
+        registry_.add_observer(observer);
+    }
+
+    void remove_observer(RegistryObserver<R>* observer)
+    {
+        registry_.remove_observer(observer);
     }
 };
 

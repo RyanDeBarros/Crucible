@@ -1,13 +1,18 @@
 #pragma once
 
-#include <crucible/gui/util/reg_view.hpp>
-
 #include <crucible/core/modules/module_id.hpp>
 
 #include <QWidget>
 
 class QGridLayout;
 class QScrollArea;
+
+namespace crucible::core::modules
+{
+
+class Module;
+
+} // crucible::core::modules
 
 namespace crucible::gui
 {
@@ -38,7 +43,8 @@ signals:
     void moduleSelected(ModId module);
 
 public:
-    void addModule(const ModulesReadView& view, ModId module);
+    void addModule(const core::modules::Module& module);
+    void updateModuleInfo(const core::modules::Module& module);
     void removeModule(ModId module);
     void clear();
 

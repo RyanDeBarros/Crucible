@@ -2,6 +2,13 @@
 
 #include <crucible/gui/panels/ram/ram_grid_cell.hpp>
 
+#include <crucible/gui/storage/modules/module_info_cell.hpp>
+
+#include <crucible/gui/util/logger_include.hpp>
+#include <crucible/gui/util/repr.hpp>
+
+#include <crucible/core/modules/module.hpp>
+
 #include <QEvent>
 #include <QGridLayout>
 #include <QScrollArea>
@@ -41,21 +48,38 @@ RamGrid::RamGrid(QWidget* parent)
     scroll_area_->viewport()->installEventFilter(this);
 }
 
-void RamGrid::addModule(const ModulesReadView& view, ModId module)
+void RamGrid::addModule(const core::modules::Module& module)
 {
-    if (cell_lut_.contains(module))
-        return; // TODO log warning
+    if (cell_lut_.contains(module.address))
+    {
+        LOG.warning(kModules) << "RamGrid add module info: address ("
+            << hexToString(module.address).toStdString() << ") already present";
+        return;
+    }
 
-    auto* cell = new RamGridCell(view, module, container_);
+    auto* cell = new RamGridCell(module, container_);
 
     cell->setFixedSize(cell_size_, cell_size_);
 
-    connect(cell, &RamGridCell::clicked, this, &RamGrid::moduleSelected);
+    connect(cell, &RamGridCell::clicked, this, [this, address = module.address]() {
+        Q_EMIT moduleSelected(address);
+    });
 
     cells_.append(cell);
-    cell_lut_.insert(module, cell);
+    cell_lut_.insert(module.address, cell);
 
     updateGrid();
+}
+
+void RamGrid::updateModuleInfo(const core::modules::Module& module)
+{
+    if (auto it = cell_lut_.find(module.address); it != cell_lut_.end())
+        it.value()->info().update(module);
+    else
+    {
+        LOG.warning(kModules) << "RamGrid update module info: address ("
+            << hexToString(module.address).toStdString() << ") not present";
+    }
 }
 
 void RamGrid::removeModule(ModId module)

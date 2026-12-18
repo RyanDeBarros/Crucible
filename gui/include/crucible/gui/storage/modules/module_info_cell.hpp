@@ -1,12 +1,15 @@
 #pragma once
 
-#include <crucible/gui/util/reg_view.hpp>
-
-#include <crucible/core/modules/module_id.hpp>
-
 #include <QWidget>
 
 class QLabel;
+
+namespace crucible::core::modules
+{
+
+class Module;
+
+} // crucible::core::modules
 
 namespace crucible::gui
 {
@@ -16,12 +19,7 @@ class ModuleInfoCell
 {
     Q_OBJECT;
 
-public:
-    using ModId = core::modules::ModuleId;
-
 private:
-    core::modules::ModuleId module_;
-
     QLabel* name_ = nullptr;
     QLabel* id_ = nullptr;
     QLabel* type_ = nullptr;
@@ -29,13 +27,13 @@ private:
     bool pressed_ = false;
 
 public:
-    explicit ModuleInfoCell(const ModulesReadView& view, ModId module, QWidget* parent = nullptr);
+    explicit ModuleInfoCell(const core::modules::Module& module, QWidget* parent = nullptr);
 
 signals:
-    void clicked(ModId module);
+    void clicked();
 
 public:
-    ModId module() const;
+    void update(const core::modules::Module& module);
 
 protected:
     void mousePressEvent(QMouseEvent* event) override;
