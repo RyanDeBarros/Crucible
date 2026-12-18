@@ -6,6 +6,8 @@
 
 #include <crucible/gui/panels/ram/ram_controls.hpp>
 
+#include <crucible/gui/panels/ram/ram_grid.hpp>
+
 #include <crucible/gui/util/layout_helpers.hpp>
 #include <crucible/gui/util/logger_include.hpp>
 
@@ -22,10 +24,13 @@ RamPanel::RamPanel(QWidget* parent)
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
-    controls_ = new RamControls(this);
+    controls_ = new RamControls();
 
     layout->addWidget(controls_);
     addSeparator(*layout);
+
+    grid_ = new RamGrid();
+    layout->addWidget(grid_);
 
     layout->addStretch();
 
