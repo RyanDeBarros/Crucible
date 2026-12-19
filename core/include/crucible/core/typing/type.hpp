@@ -36,6 +36,8 @@ public:
     Simplex simplex() const;
     Type underlying(size_t idx) const;
 
+    bool has_type_descendant(const Type& descendant) const;
+
     size_t hash() const;
 
     static Type make_bool();

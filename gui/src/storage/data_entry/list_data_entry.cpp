@@ -67,7 +67,8 @@ DataEntryWidget::StorageState ListDataEntry::storageState() const
 
 bool ListDataEntry::isComplete() const
 {
-    // TODO optimize: early return true if no joker anywhere in template types
+    if (!type().has_type_descendant(Type::make_joker()))
+        return true;
 
     for (auto* element : element_widgets_)
     {

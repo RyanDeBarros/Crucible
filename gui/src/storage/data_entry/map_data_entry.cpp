@@ -84,18 +84,26 @@ DataEntryWidget::StorageState MapDataEntry::storageState() const
 
 bool MapDataEntry::isComplete() const
 {
-    // TODO optimize: skip subcase if no joker anywhere in template types
+    auto typ = type();
+    auto key_type = typ.underlying(0);
+    auto value_type = typ.underlying(1);
 
-    for (auto [key, _] : entry_widgets_)
+    if (key_type.simplex().kind == Kind::Joker || key_type.has_type_descendant(Type::make_joker()))
     {
-        if (!key->isComplete())
-            return false;
+        for (auto [key, _] : entry_widgets_)
+        {
+            if (!key->isComplete())
+                return false;
+        }
     }
 
-    for (auto [_, value] : entry_widgets_)
+    if (value_type.simplex().kind == Kind::Joker || value_type.has_type_descendant(Type::make_joker()))
     {
-        if (!value->isComplete())
-            return false;
+        for (auto [_, value] : entry_widgets_)
+        {
+            if (!value->isComplete())
+                return false;
+        }
     }
 
     return true;

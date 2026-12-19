@@ -231,11 +231,22 @@ Type Type::underlying(size_t idx) const
     TypeNode node = type_arena().get(id_);
 
     if (idx >= node.underlying.size() || !node.underlying[idx])
-        throw std::out_of_range("Underlying type does not exist");
+        throw Error("Underlying type does not exist");
 
     detail::TypeNodeId u = node.underlying[idx];
     type_arena().increment(u);
     return Type(u);
+}
+
+bool Type::has_type_descendant(const Type& descendant) const
+{
+    for (size_t i = 0; i < simplex().argcount(); ++i)
+    {
+        if (underlying(i).has_type_descendant(descendant))
+            return true;
+    }
+
+    return false;
 }
 
 size_t Type::hash() const
