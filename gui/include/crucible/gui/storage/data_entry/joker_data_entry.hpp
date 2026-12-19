@@ -23,6 +23,7 @@ public:
 
     reflector::box makePayload() const override;
     StorageState storageState() const override;
+    bool isComplete() const override;
 
 private:
     void nullCheckToggled(bool checked);

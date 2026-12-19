@@ -68,9 +68,12 @@ QFormLayout* NewModuleDialog::initHeader()
             data_entry_holder_->addWidget(data_entry_);
             data_entry_holder_->setCurrentIndex(0);
 
-            // TODO keep disabled if joker type is not complete
-            create_button_->setDisabled(false);
-            create_and_close_button_->setDisabled(false);
+            create_button_->setDisabled(!data_entry_->isComplete());
+            create_and_close_button_->setDisabled(!data_entry_->isComplete());
+            connect(data_entry_, &DataEntryWidget::editingFinished, this, [this]() {
+                create_button_->setDisabled(!data_entry_->isComplete());
+                create_and_close_button_->setDisabled(!data_entry_->isComplete());
+            });
         }
         else
         {

@@ -23,6 +23,11 @@ DataEntryWidget::DataEntryWidget(Type type, QWidget* parent)
 {
 }
 
+bool DataEntryWidget::isComplete() const
+{
+    return true;
+}
+
 const DataEntryWidget::Type& DataEntryWidget::type() const
 {
     return type_;

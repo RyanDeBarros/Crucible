@@ -3,6 +3,7 @@
 #include <crucible/gui/storage/type_selector/type_selector.hpp>
 
 #include <crucible/gui/util/layout_helpers.hpp>
+#include <crucible/gui/util/logger_include.hpp>
 
 #include <crucible/core/typing/storage.hpp>
 
@@ -51,13 +52,23 @@ reflector::box JokerDataEntry::makePayload() const
 {
     if (null_check_->isChecked())
         return reflector::make_box<core::typing::JokerPayload>();
-    else
+    else if (subwidget_)
         return reflector::make_box<core::typing::JokerPayload>(subwidget_->makePayload());
+    else
+    {
+        LOG.error(kModules) << "Joker payload is incomplete when trying to make payload";
+        return reflector::make_box<core::typing::JokerPayload>();
+    }
 }
 
 DataEntryWidget::StorageState JokerDataEntry::storageState() const
 {
     return null_check_->isChecked() ? StorageState::Null : StorageState::Initialized;
+}
+
+bool JokerDataEntry::isComplete() const
+{
+    return subwidget_ != nullptr && subwidget_->isComplete();
 }
 
 void JokerDataEntry::nullCheckToggled(bool checked)
@@ -77,6 +88,7 @@ void JokerDataEntry::typeSelected()
         }
 
         subwidget_ = DataEntryWidget::makeNew(*type);
+        connect(subwidget_, &DataEntryWidget::editingFinished, this, &DataEntryWidget::editingFinished);
         subwidget_holder_->addWidget(subwidget_);
         onSetNull(null_check_->isChecked());
     }

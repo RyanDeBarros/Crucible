@@ -48,6 +48,7 @@ signals:
 public:
     virtual reflector::box makePayload() const = 0;
     virtual StorageState storageState() const = 0;
+    virtual bool isComplete() const;
     
     const Type& type() const;
 

@@ -66,6 +66,19 @@ DataEntryWidget::StorageState SetDataEntry::storageState() const
     return StorageState::Initialized;
 }
 
+bool SetDataEntry::isComplete() const
+{
+    // TODO optimize: early return true if no joker anywhere in template types
+
+    for (auto* element : element_widgets_)
+    {
+        if (!element->isComplete())
+            return false;
+    }
+
+    return true;
+}
+
 void SetDataEntry::newItem()
 {
     QToolButton* delete_item = nullptr;
@@ -87,6 +100,7 @@ void SetDataEntry::newItem()
     element_widgets_.push_back(widget);
 
     connect(delete_item, &QToolButton::clicked, this, [this, category]() { removeItem(category); });
+
     connect(widget, &DataEntryWidget::editingFinished, this, &DataEntryWidget::editingFinished);
     connect(widget, &DataEntryWidget::editingFinished, this, [this, category, widget]() {
         syncDuplicates(duplicates_.check(category, widget->makePayload()));

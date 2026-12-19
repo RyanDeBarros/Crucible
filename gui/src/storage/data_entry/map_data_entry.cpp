@@ -79,7 +79,26 @@ reflector::box MapDataEntry::makePayload() const
 
 DataEntryWidget::StorageState MapDataEntry::storageState() const
 {
-    return StorageState::Initialized;
+    return StorageState::Initialized; // TODO make default storageState()
+}
+
+bool MapDataEntry::isComplete() const
+{
+    // TODO optimize: skip subcase if no joker anywhere in template types
+
+    for (auto [key, _] : entry_widgets_)
+    {
+        if (!key->isComplete())
+            return false;
+    }
+
+    for (auto [_, value] : entry_widgets_)
+    {
+        if (!value->isComplete())
+            return false;
+    }
+
+    return true;
 }
 
 void MapDataEntry::newItem()
@@ -115,10 +134,12 @@ void MapDataEntry::newItem()
     entry_widgets_.push_back(std::make_pair(key_widget, value_widget));
 
     connect(delete_item, &QToolButton::clicked, this, [this, category]() { removeItem(category); });
+    
     connect(key_widget, &DataEntryWidget::editingFinished, this, &DataEntryWidget::editingFinished);
     connect(key_widget, &DataEntryWidget::editingFinished, this, [this, category, key_widget]() {
         syncDuplicates(duplicates_.check(category, key_widget->makePayload()));
     });
+
     connect(value_widget, &DataEntryWidget::editingFinished, this, &DataEntryWidget::editingFinished);
 
     syncDuplicates(duplicates_.check(category, key_widget->makePayload()));

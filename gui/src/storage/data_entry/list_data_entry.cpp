@@ -65,6 +65,19 @@ DataEntryWidget::StorageState ListDataEntry::storageState() const
     return StorageState::Initialized;
 }
 
+bool ListDataEntry::isComplete() const
+{
+    // TODO optimize: early return true if no joker anywhere in template types
+
+    for (auto* element : element_widgets_)
+    {
+        if (!element->isComplete())
+            return false;
+    }
+
+    return true;
+}
+
 void ListDataEntry::newItem()
 {
     QToolButton* delete_item = nullptr;
