@@ -174,11 +174,9 @@ void RamGrid::zoom(int delta, const QPoint& viewport_pos)
         return;
 
     const int old_columns = calcColumnCount();
-    const int content_x = viewport_pos.x() + scroll_area_->horizontalScrollBar()->value();
-    const int content_y = viewport_pos.y() + scroll_area_->verticalScrollBar()->value();
 
-    const int local_x = content_x - kGridMargin;
-    const int local_y = content_y - kGridMargin;
+    const int local_x = viewport_pos.x() + scroll_area_->horizontalScrollBar()->value() - kGridMargin;
+    const int local_y = viewport_pos.y() + scroll_area_->verticalScrollBar()->value() - kGridMargin;
     const int old_pitch = cell_size_ + kCellSpacing;
 
     const int col = std::max(0, local_x / old_pitch);

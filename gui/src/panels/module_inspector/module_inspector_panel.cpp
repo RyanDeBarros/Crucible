@@ -28,4 +28,12 @@ ModuleInspectorPanel::ModuleInspectorPanel(QWidget* parent)
     layout->addStretch();
 }
 
+void ModuleInspectorPanel::selectModule(core::modules::ModuleId mod)
+{
+    if (mod != core::modules::ModuleId{})
+        editor_->assignModule(mod);
+    else
+        editor_->unassignModule();
+}
+
 } // crucible::gui

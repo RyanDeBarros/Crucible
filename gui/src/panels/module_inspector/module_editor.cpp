@@ -27,6 +27,7 @@ ModuleEditor::ModuleEditor(QWidget* parent)
     auto* hbox = new QFormLayout();
 
     name_ = new QLineEdit(this);
+    name_->setReadOnly(true);
     connect(name_, &QLineEdit::editingFinished, this, &ModuleEditor::titleChanged);
     hbox->addRow(en::Modules.Name(), name_);
 
@@ -67,7 +68,9 @@ void ModuleEditor::assignModule(core::modules::ModuleId module)
         name_->setText(QString::fromStdString(mod.metadata.name));
     }
 
+    name_->setReadOnly(false);
     address_->setText(hexToString(mod.address));
+    type_->setType(mod.storage.type());
 
     while (data_entry_holder_->count() > 0)
     {
@@ -75,8 +78,6 @@ void ModuleEditor::assignModule(core::modules::ModuleId module)
         data_entry_holder_->removeWidget(old);
         delete old;
     }
-
-    delete data_entry_;
 
     data_entry_ = DataEntryWidget::makeNew(mod.storage.type(), this);
     //data_entry_->setData(mod.storage);
@@ -93,7 +94,9 @@ void ModuleEditor::unassignModule()
         name_->setText({});
     }
 
+    name_->setReadOnly(true);
     address_->setText({});
+    type_->setType(OptType{});
 
     while (data_entry_holder_->count() > 0)
     {
@@ -102,7 +105,6 @@ void ModuleEditor::unassignModule()
         delete old;
     }
 
-    delete data_entry_;
     data_entry_ = nullptr;
 }
 

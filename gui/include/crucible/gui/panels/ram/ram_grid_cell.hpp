@@ -5,7 +5,7 @@
 namespace crucible::core::modules
 {
 
-class Module;
+struct Module;
 
 } // crucible::core::modules
 

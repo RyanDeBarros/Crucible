@@ -62,13 +62,13 @@ QFormLayout* NewModuleDialog::initHeader()
             delete old;
         }
 
-        delete data_entry_;
-
         if (auto selected_type = type_->type().toType())
         {
             data_entry_ = DataEntryWidget::makeNew(*selected_type, this);
             data_entry_holder_->addWidget(data_entry_);
             data_entry_holder_->setCurrentIndex(0);
+
+            // TODO keep disabled if joker type is not complete
             create_button_->setDisabled(false);
             create_and_close_button_->setDisabled(false);
         }

@@ -1,8 +1,10 @@
 #pragma once
 
-#include <memory>
+#include <crucible/core/modules/module_registry.hpp>
 
 #include <QWidget>
+
+#include <memory>
 
 namespace crucible::gui
 {
@@ -12,8 +14,20 @@ class RamGrid;
 
 class RamObserver;
 
-class RamPanel
+class RamPanelBase
     : public QWidget
+{
+    Q_OBJECT;
+
+public:
+    using QWidget::QWidget;
+
+signals:
+    void moduleSelected(core::modules::ModuleId mod);
+};
+
+class RamPanel
+    : public RamPanelBase
 {
     RamControls* controls_ = nullptr;
     RamGrid* grid_ = nullptr;

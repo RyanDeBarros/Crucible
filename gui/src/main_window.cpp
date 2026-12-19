@@ -193,6 +193,7 @@ QDockWidget* MainWindow::createPanelDock(
 
 void MainWindow::connectPanels() const
 {
+    connect(ram_panel_, &RamPanel::moduleSelected, module_inspector_panel_, &ModuleInspectorPanel::selectModule);
 }
 
 void MainWindow::newModule()

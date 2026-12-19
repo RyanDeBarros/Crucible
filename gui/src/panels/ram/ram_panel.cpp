@@ -5,14 +5,13 @@
 #include <crucible/gui/dialogs/new_module_dialog.hpp>
 
 #include <crucible/gui/panels/ram/ram_controls.hpp>
-
 #include <crucible/gui/panels/ram/ram_grid.hpp>
+
+#include <crucible/gui/panels/module_inspector/module_inspector_panel.hpp>
 
 #include <crucible/gui/util/layout_helpers.hpp>
 #include <crucible/gui/util/logger_include.hpp>
 #include <crucible/gui/util/reg_views.hpp>
-
-#include <crucible/core/modules/module_registry.hpp>
 
 #include <QFrame>
 #include <QVBoxLayout>
@@ -56,7 +55,7 @@ public:
 };
 
 RamPanel::RamPanel(QWidget* parent)
-    : QWidget(parent)
+    : RamPanelBase(parent)
 {
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -68,6 +67,8 @@ RamPanel::RamPanel(QWidget* parent)
     addSeparator(*layout);
 
     grid_ = new RamGrid();
+    connect(grid_, &RamGrid::moduleSelected, this, &RamPanel::moduleSelected);
+
     layout->addWidget(grid_);
 
     observer_ = std::make_unique<RamObserver>(core::modules::gModuleRegistry.write()(), *grid_);
