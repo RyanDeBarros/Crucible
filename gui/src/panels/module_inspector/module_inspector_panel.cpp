@@ -1,13 +1,9 @@
 #include <crucible/gui/panels/module_inspector/module_inspector_panel.hpp>
 
-#include <crucible/gui/dialogs/edit_enums_dialog.hpp>
-#include <crucible/gui/dialogs/edit_structs_dialog.hpp>
-#include <crucible/gui/dialogs/new_module_dialog.hpp>
-
+#include <crucible/gui/panels/module_inspector/module_editor.hpp>
 #include <crucible/gui/panels/module_inspector/module_inspector_controls.hpp>
 
 #include <crucible/gui/util/layout_helpers.hpp>
-#include <crucible/gui/util/logger_include.hpp>
 
 #include <QVBoxLayout>
 
@@ -21,34 +17,15 @@ ModuleInspectorPanel::ModuleInspectorPanel(QWidget* parent)
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
-    controls_ = new ModuleInspectorControls(this);
+    auto* controls = new ModuleInspectorControls(this);
+    layout->addWidget(controls);
 
-    layout->addWidget(controls_);
     addSeparator(*layout);
 
+    editor_ = new ModuleEditor(this);
+    layout->addWidget(editor_);
+
     layout->addStretch();
-
-    connect(controls_, &ModuleInspectorControls::newModule, this, &ModuleInspectorPanel::newModule);
-    connect(controls_, &ModuleInspectorControls::editStructs, this, &ModuleInspectorPanel::editStructs);
-    connect(controls_, &ModuleInspectorControls::editEnums, this, &ModuleInspectorPanel::editEnums);
-}
-
-void ModuleInspectorPanel::newModule()
-{
-    NewModuleDialog dialog(this);
-    dialog.exec();
-}
-
-void ModuleInspectorPanel::editStructs()
-{
-    EditStructsDialog dialog(this);
-    dialog.exec();
-}
-
-void ModuleInspectorPanel::editEnums()
-{
-    EditEnumsDialog dialog(this);
-    dialog.exec();
 }
 
 } // crucible::gui

@@ -5,20 +5,15 @@
 namespace crucible::gui
 {
 
-class ModuleInspectorControls;
+class ModuleEditor;
 
 class ModuleInspectorPanel
     : public QWidget
 {
-    ModuleInspectorControls* controls_ = nullptr;
+    ModuleEditor* editor_ = nullptr;
 
 public:
     explicit ModuleInspectorPanel(QWidget* parent = nullptr);
-
-private:
-    void newModule();
-    void editStructs();
-    void editEnums();
 };
 
 } // crucible::gui

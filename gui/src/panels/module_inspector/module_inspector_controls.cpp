@@ -1,5 +1,9 @@
 #include <crucible/gui/panels/module_inspector/module_inspector_controls.hpp>
 
+#include <crucible/gui/dialogs/edit_enums_dialog.hpp>
+#include <crucible/gui/dialogs/edit_structs_dialog.hpp>
+#include <crucible/gui/dialogs/new_module_dialog.hpp>
+
 #include <crucible/gui/util/icons.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>
 
@@ -38,6 +42,24 @@ ModuleInspectorControls::ModuleInspectorControls(QWidget* parent)
     controls_layout->addWidget(edit_enum_button);
 
     controls_layout->addStretch();
+}
+
+void ModuleInspectorControls::newModule()
+{
+    NewModuleDialog dialog(this);
+    dialog.exec();
+}
+
+void ModuleInspectorControls::editStructs()
+{
+    EditStructsDialog dialog(this);
+    dialog.exec();
+}
+
+void ModuleInspectorControls::editEnums()
+{
+    EditEnumsDialog dialog(this);
+    dialog.exec();
 }
 
 } // crucible::gui

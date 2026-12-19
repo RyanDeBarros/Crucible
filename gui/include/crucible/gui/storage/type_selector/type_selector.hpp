@@ -15,6 +15,9 @@ class TypeSelector
 {
     Q_OBJECT;
 
+private:
+    struct NodeLayout;
+
 public:
     using Type = core::typing::Type;
     using Simplex = core::typing::Simplex;
@@ -32,6 +35,17 @@ public:
         Entry(EnumsReadView enum_view, StructsReadView struct_view, Simplex simplex);
     };
 
+    struct Config
+    {
+        FilterFn filter = [](const Simplex&) { return true; };
+        Color outline = Color::None;
+        bool readonly;
+
+        QFont transformFont(QFont font) const;
+        QSize calculateSize(const OptType& node, const QFont& font) const;
+        NodeLayout calculateLayout(const OptType& node, const QRect& rect, const QFont& font) const;
+    };
+
 private:
     struct NodeLayout
     {
@@ -43,15 +57,14 @@ private:
 
 private:
     OptType root_;
-
     TypePopup* popup_ = nullptr;
     NodeLayout layout_;
     std::optional<Path> hovered_path_;
-    FilterFn filter_;
-    Color outline_ = Color::None;
+
+    Config config_;
 
 public:
-    explicit TypeSelector(FilterFn filter, QWidget* parent = nullptr);
+    explicit TypeSelector(Config config = {}, QWidget* parent = nullptr);
 
 signals:
     void editingFinished();
@@ -63,9 +76,10 @@ public:
 
     OptType type() const;
     void setType(OptType type);
+    Color outline() const;
     void setOutline(Color color);
-
-    static QSize typeSizeHint(const OptType& type, const QFont& font);
+    bool isReadOnly() const;
+    void setReadOnly(bool readonly);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -75,6 +89,8 @@ protected:
     void resizeEvent(QResizeEvent* event) override;
 
 private:
+    void init();
+
     void rebuildLayout();
     void openPopup(Path path, const QRect& rect);
     void selectSimplex(const Path& path, Simplex simplex);
@@ -89,9 +105,6 @@ private:
         const NodeLayout& layout,
         const QFont& font,
         const QPalette& palette) const;
-
-    static QSize calculateSize(const OptType& node, const QFont& font);
-    static NodeLayout calculateLayout(const OptType& node, const QRect& rect, const QFont& font);
 };
 
 } // crucible::gui

@@ -26,9 +26,9 @@ JokerDataEntry::JokerDataEntry(QWidget* parent)
     header->addWidget(null_check_);
     connect(null_check_, &QCheckBox::toggled, this, &JokerDataEntry::nullCheckToggled);
 
-    subtype_selector_ = new TypeSelector([](const core::typing::Simplex& simplex) {
+    subtype_selector_ = new TypeSelector({ .filter = [](const core::typing::Simplex& simplex) {
         return simplex.kind != core::typing::Kind::Joker;
-    });
+    } });
     connect(subtype_selector_, &TypeSelector::editingFinished, this, &JokerDataEntry::typeSelected);
     header->addWidget(subtype_selector_);
 

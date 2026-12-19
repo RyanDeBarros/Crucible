@@ -5,9 +5,9 @@
 namespace crucible::gui
 {
 
-TypeSelectorDelegate::TypeSelectorDelegate(FilterFn filter, QObject* parent)
+TypeSelectorDelegate::TypeSelectorDelegate(Config config, QObject* parent)
     : QStyledItemDelegate(parent)
-    , filter_(std::move(filter))
+    , config_(std::move(config))
 {
 }
 
@@ -16,7 +16,7 @@ QWidget* TypeSelectorDelegate::createEditor(
     const QStyleOptionViewItem&,
     const QModelIndex& index) const
 {
-    auto* editor = new TypeSelector(filter_, parent);
+    auto* editor = new TypeSelector(config_, parent);
     auto* view = qobject_cast<QTableView*>(parent->parentWidget());
 
     connect(editor, &TypeSelector::editingFinished, this, [this, editor, view, row = index.row()]() {
@@ -71,7 +71,7 @@ QSize TypeSelectorDelegate::sizeHint(
 {
     auto variant = index.data(Qt::DisplayRole);
     if (variant.canConvert<OptType>())
-        return TypeSelector::typeSizeHint(variant.value<OptType>(), option.font) + QSize(6, 4);
+        return config_.calculateSize(variant.value<OptType>(), option.font) + QSize(6, 4);
 
     return QStyledItemDelegate::sizeHint(option, index);
 }

@@ -16,7 +16,7 @@ class TypeSelector;
 class NewModuleDialog
     : public ModalDialog
 {
-    QLineEdit* title_ = nullptr;
+    QLineEdit* name_ = nullptr;
     TypeSelector* type_ = nullptr;
     QStackedWidget* data_entry_holder_ = nullptr;
     DataEntryWidget* data_entry_ = nullptr;

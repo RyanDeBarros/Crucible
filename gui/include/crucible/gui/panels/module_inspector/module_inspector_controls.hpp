@@ -8,12 +8,10 @@ namespace crucible::gui
 class ModuleInspectorControls
     : public QWidget
 {
-    Q_OBJECT;
-
 public:
     explicit ModuleInspectorControls(QWidget* parent = nullptr);
 
-signals:
+private:
     void newModule();
     void editStructs();
     void editEnums();

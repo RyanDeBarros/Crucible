@@ -1,5 +1,7 @@
 #pragma once
 
+#include <crucible/gui/storage/type_selector/type_selector.hpp>
+
 #include <crucible/gui/util/element_table_model.hpp>
 
 #include <QStyledItemDelegate>
@@ -14,21 +16,19 @@ struct Simplex;
 namespace crucible::gui
 {
 
-struct OptType;
-
 class TypeSelectorDelegate
     : public QStyledItemDelegate
 {
     Q_OBJECT
 
 public:
-    using FilterFn = std::function<bool(const core::typing::Simplex&)>;
+    using Config = TypeSelector::Config;
 
 private:
-    FilterFn filter_;
+    Config config_;
 
 public:
-    explicit TypeSelectorDelegate(FilterFn filter, QObject* parent = nullptr);
+    explicit TypeSelectorDelegate(Config config = {}, QObject* parent = nullptr);
 
     QWidget* createEditor(
         QWidget* parent,
@@ -60,27 +60,27 @@ struct TypeSelectorColumn
 
     using GetterFn = std::function<OptType(size_t row, const Element& element)>;
     using SetterFn = std::function<bool(size_t row, Element& element, OptType type)>;
-    using FilterFn = TypeSelectorDelegate::FilterFn;
+    using Config = TypeSelectorDelegate::Config;
 
     GetterFn get_type;
     SetterFn set_type;
-    FilterFn filter;
+    Config config;
 
     TypeSelectorColumn(
         GetterFn get_type,
         SetterFn set_type,
-        FilterFn filter,
-        ColumnConfig config = ColumnConfig::kStretchXFitY)
-        : Super(std::move(config))
+        Config config,
+        ColumnConfig column_config = ColumnConfig::kStretchXFitY)
+        : Super(std::move(column_config))
         , get_type(std::move(get_type))
         , set_type(std::move(set_type))
-        , filter(std::move(filter))
+        , config(std::move(config))
     {
     }
 
     QAbstractItemDelegate* newDelegate(ElementTableModelBase& table) const override
     {
-        return new TypeSelectorDelegate(filter, &table);
+        return new TypeSelectorDelegate(config, &table);
     }
 
     QVariant data(size_t row, const Element& element, int role) const override

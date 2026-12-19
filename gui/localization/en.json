@@ -81,7 +81,8 @@
         "CreateAndClose": "Create and close",
         "New": "New Module",
         "Name": "Name",
-        "Type": "Type"
+        "Type": "Type",
+        "Address": "Address"
     },
 
     "Logging": {

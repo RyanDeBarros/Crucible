@@ -22,12 +22,6 @@ constexpr int kHalfMargin = 3;
 constexpr int kPadding = 6;
 constexpr int kSpacing = 3;
 
-static QFont transformFont(QFont font)
-{
-    font.setWeight(QFont::Bold);
-    return font;
-}
-
 static QColor colorForKind(TypeSelector::Kind kind)
 {
     switch (kind)
@@ -75,6 +69,69 @@ TypeSelector::Entry::Entry(EnumsReadView enum_view, StructsReadView struct_view,
     , simplex(simplex)
     , color(colorForKind(simplex.kind))
 {
+}
+
+QFont TypeSelector::Config::transformFont(QFont font) const
+{
+    if (!readonly)
+        font.setWeight(QFont::Bold);
+    font.setItalic(readonly);
+    return font;
+}
+
+QSize TypeSelector::Config::calculateSize(const OptType& type, const QFont& font) const
+{
+    static const QSize kExtraSize((kPadding + 2 * kHalfMargin) * 2, (kPadding + 2 * kHalfMargin) * 2);
+
+    QFontMetrics metrics(transformFont(font));
+
+    const QString name = type.simplex
+        ? simplexToString(*type.simplex)
+        : QStringLiteral("--%1--").arg(en::Select_lowercase());
+
+    const QSize label(metrics.horizontalAdvance(name), metrics.height());
+
+    if (type.arguments.empty())
+        return label + kExtraSize;
+
+    int width = label.width() + kSpacing;
+    int height = label.height();
+
+    for (const auto& argument : type.arguments)
+    {
+        const QSize child = calculateSize(argument, font);
+        width += child.width() + kSpacing;
+        height = std::max(height, child.height());
+    }
+
+    return QSize(width, height) + kExtraSize;
+}
+
+TypeSelector::NodeLayout TypeSelector::Config::calculateLayout(
+    const OptType& type,
+    const QRect& rect,
+    const QFont& font) const
+{
+    NodeLayout result;
+    result.rect = rect;
+
+    if (!type.simplex || type.arguments.empty())
+        return result;
+
+    const QFontMetrics metrics(transformFont(font));
+    const QString name = simplexToString(*type.simplex);
+
+    int x = rect.left() + kPadding + kHalfMargin * 2 + metrics.horizontalAdvance(name) + kSpacing;
+
+    for (const auto& argument : type.arguments)
+    {
+        QSize size = calculateSize(argument, font);
+        QRect child_rect(x, rect.y() + (rect.size().height() - size.height()) / 2, size.width(), size.height());
+        result.children.push_back(calculateLayout(argument, child_rect, font));
+        x += size.width() + kSpacing;
+    }
+
+    return result;
 }
 
 class TypeSelector::TypePopup
@@ -166,7 +223,7 @@ public:
                 bool visible = fuzzyContains(item->text(0), text);
                 if (visible)
                 {
-                    visible &= selector.filter_({
+                    visible &= selector.config_.filter({
                         .kind = static_cast<Kind>(item->data(0, KindRole).toInt()),
                         .user = static_cast<UserInstance>(item->data(0, UserInstanceRole).toInt())
                     });
@@ -181,24 +238,22 @@ public:
     }
 };
 
-TypeSelector::TypeSelector(FilterFn filter, QWidget* parent)
+TypeSelector::TypeSelector(Config config, QWidget* parent)
     : QWidget(parent)
-    , filter_(std::move(filter))
+    , config_(std::move(config))
     , popup_(new TypePopup(*this))
 {
-    setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
-    setFocusPolicy(Qt::StrongFocus);
-    setMouseTracking(true);
+    init();
 }
 
 QSize TypeSelector::minimumSizeHint() const
 {
-    return calculateSize(root_, font());
+    return config_.calculateSize(root_, font());
 }
 
 QSize TypeSelector::sizeHint() const
 {
-    return calculateSize(root_, font());
+    return config_.calculateSize(root_, font());
 }
 
 OptType TypeSelector::type() const
@@ -215,14 +270,26 @@ void TypeSelector::setType(OptType type)
     Q_EMIT layoutSizeChanged();
 }
 
-void TypeSelector::setOutline(Color color)
+Color TypeSelector::outline() const
 {
-    outline_ = color;
+    return config_.outline;
 }
 
-QSize TypeSelector::typeSizeHint(const OptType& type, const QFont& font)
+void TypeSelector::setOutline(Color color)
 {
-    return calculateSize(type, font);
+    config_.outline = color;
+    update();
+}
+
+bool TypeSelector::isReadOnly() const
+{
+    return config_.readonly;
+}
+
+void TypeSelector::setReadOnly(bool readonly)
+{
+    config_.readonly = readonly;
+    update();
 }
 
 void TypeSelector::paintEvent(QPaintEvent*)
@@ -236,43 +303,64 @@ void TypeSelector::paintEvent(QPaintEvent*)
 
 void TypeSelector::mousePressEvent(QMouseEvent* event)
 {
-    if (const auto path = hitTest(layout_, event->pos()))
-        openPopup(*path, layoutAtPath(layout_, *path).rect);
+    if (!config_.readonly)
+    {
+        if (const auto path = hitTest(layout_, event->pos()))
+            openPopup(*path, layoutAtPath(layout_, *path).rect);
+    }
 
     QWidget::mousePressEvent(event);
 }
 
 void TypeSelector::mouseMoveEvent(QMouseEvent* event)
 {
-    auto path = hitTest(layout_, event->pos());
-
-    if (path != hovered_path_)
+    if (!config_.readonly)
     {
-        hovered_path_ = path;
-        update();
+        auto path = hitTest(layout_, event->pos());
+
+        if (path != hovered_path_)
+        {
+            hovered_path_ = path;
+            update();
+        }
     }
+
+    QWidget::mouseMoveEvent(event);
 }
 
 void TypeSelector::leaveEvent(QEvent* event)
 {
-    if (hovered_path_)
+    if (!config_.readonly)
     {
-        hovered_path_.reset();
-        update();
+        if (hovered_path_)
+        {
+            hovered_path_.reset();
+            update();
+        }
     }
+
+    QWidget::leaveEvent(event);
 }
 
 void TypeSelector::resizeEvent(QResizeEvent* event)
 {
-    QWidget::resizeEvent(event);
     rebuildLayout();
+
+    QWidget::resizeEvent(event);
+}
+
+void TypeSelector::init()
+{
+    setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+    setFocusPolicy(Qt::StrongFocus);
+    setMouseTracking(true);
 }
 
 void TypeSelector::rebuildLayout()
 {
-    const QSize size = calculateSize(root_, font());
+    const QSize size = config_.calculateSize(root_, font());
     const QRect expression_rect(0, (height() - size.height()) / 2, size.width(), size.height());
-    layout_ = calculateLayout(root_, expression_rect, font());
+    layout_ = config_.calculateLayout(root_, expression_rect, font());
 }
 
 void TypeSelector::openPopup(Path path, const QRect& rect)
@@ -419,10 +507,10 @@ void TypeSelector::paintNode(
     painter->setBrush(color);
     painter->drawRoundedRect(box_rect, 4, 4);
     
-    if (outline_ != Color::None)
+    if (config_.outline != Color::None)
     {
         painter->setBrush(Qt::NoBrush);
-        painter->setPen(QPen(loadColor(outline_), 2));
+        painter->setPen(QPen(loadColor(config_.outline), 2));
         painter->drawRoundedRect(
             box_rect.adjusted(-kHalfMargin, -kHalfMargin, kHalfMargin, kHalfMargin),
             kHalfMargin * 2,
@@ -435,7 +523,7 @@ void TypeSelector::paintNode(
         box_rect.width() - 2 * kPadding,
         box_rect.height());
 
-    painter->setFont(transformFont(font));
+    painter->setFont(config_.transformFont(font));
 
     painter->setPen(isEnabled() ? color.lighter(240) : palette.color(QPalette::Disabled, QPalette::Text));
     painter->drawText(text_rect, Qt::AlignVCenter | Qt::AlignLeft, name);
@@ -446,61 +534,6 @@ void TypeSelector::paintNode(
         subpath.push_back(i);
         paintNode(painter, type.arguments[i], subpath, layout.children[i], font, palette);
     }
-}
-
-QSize TypeSelector::calculateSize(const OptType& type, const QFont& font)
-{
-    static const QSize kExtraSize((kPadding + 2 * kHalfMargin) * 2, (kPadding + 2 * kHalfMargin) * 2);
-
-    QFontMetrics metrics(transformFont(font));
-
-    const QString name = type.simplex
-        ? simplexToString(*type.simplex)
-        : QStringLiteral("--%1--").arg(en::Select_lowercase());
-
-    const QSize label(metrics.horizontalAdvance(name), metrics.height());
-
-    if (type.arguments.empty())
-        return label + kExtraSize;
-
-    int width = label.width() + kSpacing;
-    int height = label.height();
-
-    for (const auto& argument : type.arguments)
-    {
-        const QSize child = calculateSize(argument, font);
-        width += child.width() + kSpacing;
-        height = std::max(height, child.height());
-    }
-
-    return QSize(width, height) + kExtraSize;
-}
-
-TypeSelector::NodeLayout TypeSelector::calculateLayout(
-    const OptType& type,
-    const QRect& rect,
-    const QFont& font)
-{
-    NodeLayout result;
-    result.rect = rect;
-
-    if (!type.simplex || type.arguments.empty())
-        return result;
-
-    const QFontMetrics metrics(transformFont(font));
-    const QString name = simplexToString(*type.simplex);
-
-    int x = rect.left() + kPadding + kHalfMargin * 2 + metrics.horizontalAdvance(name) + kSpacing;
-
-    for (const auto& argument : type.arguments)
-    {
-        QSize size = calculateSize(argument, font);
-        QRect child_rect(x, rect.y() + (rect.size().height() - size.height()) / 2, size.width(), size.height());
-        result.children.push_back(calculateLayout(argument, child_rect, font));
-        x += size.width() + kSpacing;
-    }
-
-    return result;
 }
 
 } // namespace crucible::gui

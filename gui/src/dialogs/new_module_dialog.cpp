@@ -50,10 +50,10 @@ QFormLayout* NewModuleDialog::initHeader()
 {
     auto* hbox = new QFormLayout();
 
-    title_ = new QLineEdit(this);
-    hbox->addRow(en::Modules.Name(), title_);
+    name_ = new QLineEdit();
+    hbox->addRow(en::Modules.Name(), name_);
 
-    type_ = new TypeSelector([](const core::typing::Simplex&) { return true; }, this);
+    type_ = new TypeSelector({ .filter = [](const core::typing::Simplex&) { return true; } });
     connect(type_, &TypeSelector::editingFinished, this, [this]() {
         while (data_entry_holder_->count() > 0)
         {
@@ -61,6 +61,8 @@ QFormLayout* NewModuleDialog::initHeader()
             data_entry_holder_->removeWidget(old);
             delete old;
         }
+
+        delete data_entry_;
 
         if (auto selected_type = type_->type().toType())
         {
@@ -89,7 +91,7 @@ bool NewModuleDialog::createModule()
 
     auto lock = core::modules::gModuleRegistry.write();
     core::modules::Metadata metadata{
-        .name = title_->text().toStdString()
+        .name = name_->text().toStdString()
     };
     lock().create(data_entry_->makeStorage(), std::move(metadata));
     return true;
