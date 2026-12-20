@@ -3,6 +3,8 @@
 #include <crucible/core/typing/enum_registry.hpp>
 #include <crucible/core/typing/struct_registry.hpp>
 
+#include <crucible/core/util/hash.hpp>
+
 #include <stack>
 #include <unordered_map>
 
@@ -21,10 +23,12 @@ struct TypeNodeHash
 {
     size_t operator()(const TypeNode& n) const
     {
-        size_t h = std::hash<Kind>{}(n.simplex.kind) ^ std::hash<UserInstance>{}(n.simplex.user);
+        Hasher h;
+        h.with(n.simplex.kind);
+        h.with(n.simplex.user);
 
         for (detail::TypeNodeId underlying : n.underlying)
-            h ^= underlying + 0x9e3779b9 + (h << 6) + (h >> 2);
+            h.with(underlying);
 
         return h;
     }

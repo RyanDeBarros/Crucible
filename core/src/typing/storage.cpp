@@ -7,6 +7,7 @@
 #include <crucible/core/modules/module_registry.hpp>
 
 #include <crucible/core/util/false.hpp>
+#include <crucible/core/util/hash.hpp>
 
 namespace crucible::core::typing
 {
@@ -67,12 +68,10 @@ bool Storage::set(Storage other)
 
 size_t Storage::hash() const
 {
-    // TODO hash utility
-    size_t h = 0;
-    h ^= std::hash<Type>{}(type_) + 0x9e3779b9 + (h << 6) + (h >> 2);
-    h ^= std::hash<reflector::box>{}(payload_) + 0x9e3779b9 + (h << 6) + (h >> 2);
-    h ^= std::hash<StorageState>{}(state_) + 0x9e3779b9 + (h << 6) + (h >> 2);
-    return h;
+    return Hasher{}
+        .with(type_)
+        .with(payload_)
+        .with(state_);
 }
 
 Storage Storage::make_uninitialized(Type type)

@@ -3,6 +3,7 @@ target_sources(crucible_core
         buffered_modif.hpp
         error.hpp
         false.hpp
+        hash.hpp
         optional_copy.hpp
         registry.hpp
         serialization.hpp
