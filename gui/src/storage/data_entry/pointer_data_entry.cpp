@@ -66,7 +66,24 @@ void PointerDataEntry::setData(StorageState state, const reflector::box& payload
 
 void PointerDataEntry::setData(StorageState state, const core::typing::PointerPayload& payload)
 {
-    // TODO
+    if (core::modules::gModuleRegistry.read()().module_type(payload.value) != type().underlying(0))
+    {
+        LOG.error(kModules) << "Cannot pass pointer payload to pointer data entry with different underlying types";
+        return;
+    }
+
+    QSignalBlocker blocker(this);
+    for (size_t i = 0; i < combo_box_->count(); ++i)
+    {
+        if (combo_box_->itemData(i, kAddressRole).toInt() == payload.value)
+        {
+            combo_box_->setCurrentIndex(i);
+            return;
+        }
+    }
+
+    combo_box_->setCurrentIndex(0);
+    LOG.error(kModules) << "Cannot find pointer payload in pointer data entry combo list";
 }
 
 } // crucible::gui
