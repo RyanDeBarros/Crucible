@@ -2,7 +2,7 @@
 
 #include <crucible/gui/util/logger_include.hpp>
 
-#include <crucible/core/typing/storage.hpp>
+#include <crucible/core/typing/payloads.hpp>
 
 #include <QSpinBox>
 #include <QVBoxLayout>

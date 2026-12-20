@@ -2,8 +2,8 @@
 
 #include <crucible/gui/util/logger_include.hpp>
 
-#include <crucible/core/typing/storage.hpp>
 #include <crucible/core/typing/enum_registry.hpp>
+#include <crucible/core/typing/payloads.hpp>
 
 #include <QComboBox>
 #include <QVBoxLayout>

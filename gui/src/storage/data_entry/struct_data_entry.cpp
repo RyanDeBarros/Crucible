@@ -3,7 +3,7 @@
 #include <crucible/gui/util/logger_include.hpp>
 #include <crucible/gui/util/standard_tree.hpp>
 
-#include <crucible/core/typing/storage.hpp>
+#include <crucible/core/typing/payloads.hpp>
 #include <crucible/core/typing/struct_registry.hpp>
 
 #include <QTreeWidgetItem>

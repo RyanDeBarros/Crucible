@@ -5,7 +5,7 @@
 
 #include <crucible/core/modules/module_registry.hpp>
 
-#include <crucible/core/typing/storage.hpp>
+#include <crucible/core/typing/payloads.hpp>
 
 #include <QComboBox>
 #include <QVBoxLayout>

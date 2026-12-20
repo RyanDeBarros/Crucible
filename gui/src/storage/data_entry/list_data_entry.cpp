@@ -6,7 +6,7 @@
 #include <crucible/gui/util/layout_helpers.hpp>
 #include <crucible/gui/util/logger_include.hpp>
 
-#include <crucible/core/typing/storage.hpp>
+#include <crucible/core/typing/payloads.hpp>
 
 #include <QHBoxLayout>
 #include <QPushButton>
