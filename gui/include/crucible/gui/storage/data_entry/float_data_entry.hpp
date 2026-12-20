@@ -4,6 +4,13 @@
 
 class QDoubleSpinBox;
 
+namespace crucible::core::typing
+{
+
+struct FloatPayload;
+
+} // crucible::core::typing
+
 namespace crucible::gui
 {
 
@@ -16,7 +23,20 @@ public:
     explicit FloatDataEntry(QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
-    StorageState storageState() const override;
+    void setData(StorageState state, const reflector::box& payload) override;
+
+    void setData(StorageState state, const core::typing::FloatPayload& payload);
 };
+
+namespace detail
+{
+
+template<>
+struct DataEntryExtension<core::typing::FloatPayload>
+{
+    using Widget = FloatDataEntry;
+};
+
+} // detail
 
 } // crucible::gui

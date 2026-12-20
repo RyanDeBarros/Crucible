@@ -57,3 +57,9 @@ public:
 };
 
 } // crucible::core::typing
+
+template<>
+struct std::hash<crucible::core::typing::Type>
+{
+    size_t operator()(const crucible::core::typing::Type&) const;
+};

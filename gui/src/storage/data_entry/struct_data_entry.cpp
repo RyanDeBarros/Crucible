@@ -1,5 +1,6 @@
 #include <crucible/gui/storage/data_entry/struct_data_entry.hpp>
 
+#include <crucible/gui/util/logger_include.hpp>
 #include <crucible/gui/util/standard_tree.hpp>
 
 #include <crucible/core/typing/storage.hpp>
@@ -55,9 +56,17 @@ reflector::box StructDataEntry::makePayload() const
     return reflector::make_box<core::typing::StructPayload>(std::move(fields));
 }
 
-DataEntryWidget::StorageState StructDataEntry::storageState() const
+void StructDataEntry::setData(StorageState state, const reflector::box& payload)
 {
-    return StorageState::Initialized;
+    if (auto* pld = payload.as<core::typing::StructPayload>())
+        setData(state, *pld);
+    else
+        LOG.error(kModules) << "Cannot pass non-struct payload to struct data entry";
+}
+
+void StructDataEntry::setData(StorageState state, const core::typing::StructPayload& payload)
+{
+    // TODO
 }
 
 void StructDataEntry::configureFields()

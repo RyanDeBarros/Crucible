@@ -1,7 +1,10 @@
 #include <crucible/gui/storage/data_entry/map_data_entry.hpp>
 
+#include <crucible/gui/storage/data_entry/data_entry_include.hpp>
+
 #include <crucible/gui/util/colors.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>
+#include <crucible/gui/util/logger_include.hpp>
 #include <crucible/gui/util/standard_tree.hpp>
 
 #include <crucible/core/typing/storage.hpp>
@@ -77,9 +80,12 @@ reflector::box MapDataEntry::makePayload() const
 #undef MAKE_PAYLOAD
 }
 
-DataEntryWidget::StorageState MapDataEntry::storageState() const
+void MapDataEntry::setData(StorageState state, const reflector::box& payload)
 {
-    return StorageState::Initialized; // TODO make default storageState()
+    if (auto* pld = payload.as<core::typing::MapPayload>())
+        setData(state, *pld);
+    else
+        LOG.error(kModules) << "Cannot pass non-map payload to map data entry";
 }
 
 bool MapDataEntry::isComplete() const
@@ -107,6 +113,11 @@ bool MapDataEntry::isComplete() const
     }
 
     return true;
+}
+
+void MapDataEntry::setData(StorageState state, const core::typing::MapPayload& payload)
+{
+    // TODO
 }
 
 void MapDataEntry::newItem()

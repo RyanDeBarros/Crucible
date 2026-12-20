@@ -1,5 +1,7 @@
 #include <crucible/gui/storage/data_entry/string_data_entry.hpp>
 
+#include <crucible/gui/util/logger_include.hpp>
+
 #include <crucible/core/typing/storage.hpp>
 
 #include <QLineEdit>
@@ -27,9 +29,18 @@ reflector::box StringDataEntry::makePayload() const
     return reflector::make_box<core::typing::StringPayload>(line_edit_->text().toStdString());
 }
 
-DataEntryWidget::StorageState StringDataEntry::storageState() const
+void StringDataEntry::setData(StorageState state, const reflector::box& payload)
 {
-    return StorageState::Initialized;
+    if (auto* pld = payload.as<core::typing::StringPayload>())
+        setData(state, *pld);
+    else
+        LOG.error(kModules) << "Cannot pass non-string payload to string data entry";
+}
+
+void StringDataEntry::setData(StorageState state, const core::typing::StringPayload& payload)
+{
+    QSignalBlocker blocker(this);
+    line_edit_->setText(QString::fromStdString(payload.value));
 }
 
 } // crucible::gui

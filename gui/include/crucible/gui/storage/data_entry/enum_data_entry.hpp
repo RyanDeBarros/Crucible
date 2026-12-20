@@ -4,6 +4,13 @@
 
 class QComboBox;
 
+namespace crucible::core::typing
+{
+
+struct EnumPayload;
+
+} // crucible::core::typing
+
 namespace crucible::gui
 {
 
@@ -21,10 +28,23 @@ public:
     explicit EnumDataEntry(UserInstance user, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
-    StorageState storageState() const override;
+    void setData(StorageState state, const reflector::box& payload) override;
+    
+    void setData(StorageState state, const core::typing::EnumPayload& payload);
 
 private:
     void configureItems();
 };
+
+namespace detail
+{
+
+template<>
+struct DataEntryExtension<core::typing::EnumPayload>
+{
+    using Widget = EnumDataEntry;
+};
+
+} // detail
 
 } // crucible::gui

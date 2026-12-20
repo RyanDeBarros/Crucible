@@ -1,5 +1,7 @@
 #include <crucible/gui/storage/data_entry/float_data_entry.hpp>
 
+#include <crucible/gui/util/logger_include.hpp>
+
 #include <crucible/core/typing/storage.hpp>
 
 #include <QDoubleSpinBox>
@@ -28,9 +30,18 @@ reflector::box FloatDataEntry::makePayload() const
     return reflector::make_box<core::typing::FloatPayload>(spin_box_->value());
 }
 
-DataEntryWidget::StorageState FloatDataEntry::storageState() const
+void FloatDataEntry::setData(StorageState state, const reflector::box& payload)
 {
-    return StorageState::Initialized;
+    if (auto* pld = payload.as<core::typing::FloatPayload>())
+        setData(state, *pld);
+    else
+        LOG.error(kModules) << "Cannot pass non-float payload to float data entry";
+}
+
+void FloatDataEntry::setData(StorageState state, const core::typing::FloatPayload& payload)
+{
+    QSignalBlocker blocker(this);
+    spin_box_->setValue(payload.value);
 }
 
 } // crucible::gui

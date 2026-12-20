@@ -2,6 +2,8 @@
 
 #include <crucible/core/typing/type.hpp>
 
+#include <crucible/core/util/false.hpp>
+
 #include <QWidget>
 
 namespace reflector
@@ -47,7 +49,8 @@ signals:
 
 public:
     virtual reflector::box makePayload() const = 0;
-    virtual StorageState storageState() const = 0;
+    virtual void setData(StorageState state, const reflector::box& payload) = 0;
+    virtual StorageState storageState() const;
     virtual bool isComplete() const;
     
     const Type& type() const;
@@ -56,5 +59,19 @@ public:
 
     static DataEntryWidget* makeNew(const DataEntryWidget::Type& type, QWidget* parent = nullptr);
 };
+
+namespace detail
+{
+
+template<typename Payload>
+struct DataEntryExtension
+{
+    static_assert(kFalse<Payload>);
+};
+
+} // detail
+
+template<typename Payload>
+using DataEntryExtension = detail::DataEntryExtension<Payload>::Widget;
 
 } // crucible::gui

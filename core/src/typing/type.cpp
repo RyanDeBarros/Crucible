@@ -378,3 +378,8 @@ Type Type::make_generic(Simplex simplex, const Type* arg1, const Type* arg2)
 }
 
 } // crucible::core::typing
+
+size_t std::hash<crucible::core::typing::Type>::operator()(const crucible::core::typing::Type& type) const
+{
+    return type.hash();
+}

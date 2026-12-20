@@ -1,5 +1,7 @@
 #include <crucible/gui/storage/data_entry/bool_data_entry.hpp>
 
+#include <crucible/gui/util/logger_include.hpp>
+
 #include <crucible/core/typing/storage.hpp>
 
 #include <QCheckBox>
@@ -29,9 +31,18 @@ reflector::box BoolDataEntry::makePayload() const
     return reflector::make_box<core::typing::BoolPayload>(check_box_->isChecked());
 }
 
-DataEntryWidget::StorageState BoolDataEntry::storageState() const
+void BoolDataEntry::setData(StorageState state, const reflector::box& payload)
 {
-    return StorageState::Initialized;
+    if (auto* pld = payload.as<core::typing::BoolPayload>())
+        setData(state, *pld);
+    else // TODO wrapper that overrides operator<<() that will call tr("...").toStdString() to be declared in core (virtual) and extended in gui. core behaviour is to duplicate string
+        LOG.error(kModules) << "Cannot pass non-bool payload to bool data entry";
+}
+
+void BoolDataEntry::setData(StorageState state, const core::typing::BoolPayload& payload)
+{
+    QSignalBlocker blocker(this);
+    check_box_->setChecked(payload.value);
 }
 
 } // crucible::gui

@@ -1,5 +1,6 @@
 target_sources(crucible_gui
     PRIVATE
+        data_entry_include.hpp
         data_entry_widget.hpp
         bool_data_entry.hpp
         int_data_entry.hpp

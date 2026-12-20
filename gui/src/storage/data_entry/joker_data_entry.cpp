@@ -50,15 +50,24 @@ JokerDataEntry::JokerDataEntry(QWidget* parent)
 
 reflector::box JokerDataEntry::makePayload() const
 {
-    if (null_check_->isChecked())
-        return reflector::make_box<core::typing::JokerPayload>();
-    else if (subwidget_)
-        return reflector::make_box<core::typing::JokerPayload>(subwidget_->makePayload());
-    else
+    if (!null_check_->isChecked())
     {
-        LOG.error(kModules) << "Joker payload is incomplete when trying to make payload";
-        return reflector::make_box<core::typing::JokerPayload>();
+        if (auto subtype = subtype_selector_->type().toType(); subtype && subwidget_)
+        {
+            return reflector::make_box<core::typing::JokerPayload>(
+                Storage::make_initialized(*subtype, subwidget_->makePayload()));
+        }
     }
+
+    throw std::runtime_error("Joker payload is incomplete when trying to make payload");
+}
+
+void JokerDataEntry::setData(StorageState state, const reflector::box& payload)
+{
+    if (auto* pld = payload.as<core::typing::JokerPayload>())
+        setData(state, *pld);
+    else
+        LOG.error(kModules) << "Cannot pass non-joker payload to joker data entry";
 }
 
 DataEntryWidget::StorageState JokerDataEntry::storageState() const
@@ -69,6 +78,18 @@ DataEntryWidget::StorageState JokerDataEntry::storageState() const
 bool JokerDataEntry::isComplete() const
 {
     return subwidget_ != nullptr && subwidget_->isComplete();
+}
+
+void JokerDataEntry::setData(StorageState state, const core::typing::JokerPayload& payload)
+{
+    QSignalBlocker blocker(this);
+
+    null_check_->setChecked(state == StorageState::Null);
+    subtype_selector_->setType(state != StorageState::Null ? payload.value.type() : OptType{});
+    typeSelected();
+
+    if (subwidget_)
+        subwidget_->setData(payload.value.state(), payload.value.payload());
 }
 
 void JokerDataEntry::nullCheckToggled(bool checked)

@@ -4,6 +4,13 @@
 
 class QTreeWidgetItem;
 
+namespace crucible::core::typing
+{
+
+struct ListPayload;
+
+} // crucible::core::typing
+
 namespace crucible::gui
 {
 
@@ -19,13 +26,27 @@ public:
     explicit ListDataEntry(const Type& element_type, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
-    StorageState storageState() const override;
+    void setData(StorageState state, const reflector::box& payload) override;
     bool isComplete() const override;
+
+    void setData(StorageState state, const core::typing::ListPayload& payload);
 
 private:
     void newItem();
     void clearItems();
     void removeItem(QTreeWidgetItem* item);
+    void popItem();
 };
+
+namespace detail
+{
+
+template<>
+struct DataEntryExtension<core::typing::ListPayload>
+{
+    using Widget = ListDataEntry;
+};
+
+} // detail
 
 } // crucible::gui

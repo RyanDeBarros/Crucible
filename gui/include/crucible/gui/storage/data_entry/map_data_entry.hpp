@@ -8,6 +8,13 @@
 
 class QTreeWidgetItem;
 
+namespace crucible::core::typing
+{
+
+struct MapPayload;
+
+} // crucible::core::typing
+
 namespace crucible::gui
 {
 
@@ -24,8 +31,10 @@ public:
     explicit MapDataEntry(const Type& key_type, const Type& value_type, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
-    StorageState storageState() const override;
+    void setData(StorageState state, const reflector::box& payload) override;
     bool isComplete() const override;
+
+    void setData(StorageState state, const core::typing::MapPayload& payload);
 
 private:
     void newItem();
@@ -34,5 +43,16 @@ private:
 
     void syncDuplicates(const decltype(duplicates_)::Change& duplicate_change);
 };
+
+namespace detail
+{
+
+template<>
+struct DataEntryExtension<core::typing::MapPayload>
+{
+    using Widget = MapDataEntry;
+};
+
+} // detail
 
 } // crucible::gui

@@ -1,5 +1,7 @@
 #include <crucible/gui/storage/data_entry/int_data_entry.hpp>
 
+#include <crucible/gui/util/logger_include.hpp>
+
 #include <crucible/core/typing/storage.hpp>
 
 #include <QSpinBox>
@@ -28,9 +30,18 @@ reflector::box IntDataEntry::makePayload() const
     return reflector::make_box<core::typing::IntPayload>(spin_box_->value());
 }
 
-DataEntryWidget::StorageState IntDataEntry::storageState() const
+void IntDataEntry::setData(StorageState state, const reflector::box& payload)
 {
-    return StorageState::Initialized;
+    if (auto* pld = payload.as<core::typing::IntPayload>())
+        setData(state, *pld);
+    else
+        LOG.error(kModules) << "Cannot pass non-int payload to int data entry";
+}
+
+void IntDataEntry::setData(StorageState state, const core::typing::IntPayload& payload)
+{
+    QSignalBlocker blocker(this);
+    spin_box_->setValue(payload.value);
 }
 
 } // crucible::gui

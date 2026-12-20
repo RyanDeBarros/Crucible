@@ -1,7 +1,10 @@
 #include <crucible/gui/storage/data_entry/set_data_entry.hpp>
 
+#include <crucible/gui/storage/data_entry/data_entry_include.hpp>
+
 #include <crucible/gui/util/colors.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>
+#include <crucible/gui/util/logger_include.hpp>
 #include <crucible/gui/util/standard_tree.hpp>
 
 #include <crucible/core/typing/storage.hpp>
@@ -47,23 +50,30 @@ SetDataEntry::SetDataEntry(const Type& element_type, QWidget* parent)
     layout->addLayout(controls);
 }
 
-reflector::box SetDataEntry::makePayload() const
+template<typename Payload>
+reflector::box makePayloadImpl(const std::vector<DataEntryWidget*>& element_widgets)
 {
-#define MAKE_PAYLOAD(Payload) \
-        std::unordered_set<Payload> set; \
-        for (auto* widget : element_widgets_) \
-            set.insert(std::move(*widget->makePayload().as<Payload>())); \
-        return reflector::make_box<core::typing::SetPayload>(std::move(set)); \
-
-    CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH(type().underlying(0).simplex().kind, MAKE_PAYLOAD);
-    throw std::runtime_error("Unsupported type");
-
-#undef MAKE_PAYLOAD
+    std::unordered_set<Payload> set;
+    for (auto* widget : element_widgets)
+        set.insert(std::move(*widget->makePayload().as<Payload>()));
+    return reflector::make_box<core::typing::SetPayload>(std::move(set));
 }
 
-DataEntryWidget::StorageState SetDataEntry::storageState() const
+reflector::box SetDataEntry::makePayload() const
 {
-    return StorageState::Initialized;
+#define MAKE_PAYLOAD(Payload) return makePayloadImpl<Payload>(element_widgets_);
+    CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH(type().underlying(0).simplex().kind, MAKE_PAYLOAD);
+#undef MAKE_PAYLOAD
+
+    throw std::runtime_error("Unsupported type");
+}
+
+void SetDataEntry::setData(StorageState state, const reflector::box& payload)
+{
+    if (auto* pld = payload.as<core::typing::SetPayload>())
+        setData(state, *pld);
+    else
+        LOG.error(kModules) << "Cannot pass non-set payload to set data entry";
 }
 
 bool SetDataEntry::isComplete() const
@@ -78,6 +88,57 @@ bool SetDataEntry::isComplete() const
     }
 
     return true;
+}
+
+template<typename Payload>
+void setDataImpl(
+    const core::typing::SetPayload& payload,
+    std::vector<DataEntryWidget*>& element_widgets,
+    SetDataEntry& data_entry,
+    void (SetDataEntry::* pop_item)(),
+    void (SetDataEntry::* new_item)())
+{
+    auto* set = payload.value.as<std::unordered_set<Payload>>();
+    if (!set)
+    {
+        LOG.error(kModules) << "Set data entry subtype does not match set payload subtype";
+        return;
+    }
+
+    if (element_widgets.size() > set->size())
+    {
+        while (element_widgets.size() > set->size())
+            (data_entry.*pop_item)();
+    }
+    else if (element_widgets.size() < set->size())
+    {
+        while (element_widgets.size() < set->size())
+            (data_entry.*new_item)();
+    }
+
+    size_t i = 0;
+    for (const auto& el : *set)
+    {
+        static_cast<DataEntryExtension<Payload>*>(element_widgets[i])->setData(
+            core::typing::StorageState::Initialized, el);
+        Q_EMIT element_widgets[i]->editingFinished();
+        ++i;
+    }
+}
+
+void SetDataEntry::setData(StorageState state, const core::typing::SetPayload& payload)
+{
+    QSignalBlocker blocker(this);
+
+#define SET_DATA(Payload) setDataImpl<Payload>( \
+        payload, \
+        element_widgets_, \
+        *this, \
+        &SetDataEntry::popItem, \
+        &SetDataEntry::newItem);
+
+    CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH(type().underlying(0).simplex().kind, SET_DATA)
+#undef SET_DATA
 }
 
 void SetDataEntry::newItem()
@@ -130,6 +191,20 @@ void SetDataEntry::removeItem(QTreeWidgetItem* item)
 
     for (size_t i = row; i < tree_->topLevelItemCount(); ++i)
         tree_->topLevelItem(i)->setText(0, QString::number(i));
+
+    Q_EMIT editingFinished();
+}
+
+void SetDataEntry::popItem()
+{
+    const int row = tree_->topLevelItemCount() - 1;
+    if (row < 0)
+        return;
+
+    QTreeWidgetItem* item = tree_->takeTopLevelItem(row);
+    element_widgets_.erase(element_widgets_.begin() + row);
+    syncDuplicates(duplicates_.remove(item));
+    delete item;
 
     Q_EMIT editingFinished();
 }

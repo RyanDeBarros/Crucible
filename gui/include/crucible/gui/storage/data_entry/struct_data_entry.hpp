@@ -2,6 +2,13 @@
 
 #include <crucible/gui/storage/data_entry/data_entry_widget.hpp>
 
+namespace crucible::core::typing
+{
+
+struct StructPayload;
+
+} // crucible::core::typing
+
 namespace crucible::gui
 {
 
@@ -22,10 +29,23 @@ public:
     explicit StructDataEntry(UserInstance user, QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
-    StorageState storageState() const override;
+    void setData(StorageState state, const reflector::box& payload) override;
+
+    void setData(StorageState state, const core::typing::StructPayload& payload);
 
 private:
     void configureFields();
 };
+
+namespace detail
+{
+
+template<>
+struct DataEntryExtension<core::typing::StructPayload>
+{
+    using Widget = StructDataEntry;
+};
+
+} // detail
 
 } // crucible::gui

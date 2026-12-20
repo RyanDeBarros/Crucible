@@ -4,6 +4,13 @@
 
 class QCheckBox;
 
+namespace crucible::core::typing
+{
+
+struct BoolPayload;
+
+} // crucible::core::typing
+
 namespace crucible::gui
 {
 
@@ -16,7 +23,20 @@ public:
     explicit BoolDataEntry(QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
-    StorageState storageState() const override;
+    void setData(StorageState state, const reflector::box& payload) override;
+
+    void setData(StorageState state, const core::typing::BoolPayload& payload);
 };
+
+namespace detail
+{
+
+template<>
+struct DataEntryExtension<core::typing::BoolPayload>
+{
+    using Widget = BoolDataEntry;
+};
+
+} // detail
 
 } // crucible::gui

@@ -1,5 +1,7 @@
 #include <crucible/gui/storage/data_entry/enum_data_entry.hpp>
 
+#include <crucible/gui/util/logger_include.hpp>
+
 #include <crucible/core/typing/storage.hpp>
 #include <crucible/core/typing/enum_registry.hpp>
 
@@ -50,6 +52,20 @@ reflector::box EnumDataEntry::makePayload() const
     return reflector::make_box<core::typing::EnumPayload>(combo_box_->currentIndex());
 }
 
+void EnumDataEntry::setData(StorageState state, const reflector::box& payload)
+{
+    if (auto* pld = payload.as<core::typing::EnumPayload>())
+        setData(state, *pld);
+    else
+        LOG.error(kModules) << "Cannot pass non-enum payload to enum data entry";
+}
+
+void EnumDataEntry::setData(StorageState state, const core::typing::EnumPayload& payload)
+{
+    QSignalBlocker blocker(this);
+    combo_box_->setCurrentIndex(payload.value);
+}
+
 void EnumDataEntry::configureItems()
 {
     QStringList items;
@@ -64,11 +80,6 @@ void EnumDataEntry::configureItems()
 
     combo_box_->clear();
     combo_box_->addItems(items);
-}
-
-DataEntryWidget::StorageState EnumDataEntry::storageState() const
-{
-    return StorageState::Initialized;
 }
 
 } // crucible::gui

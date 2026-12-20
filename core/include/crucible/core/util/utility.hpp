@@ -5,9 +5,6 @@
 namespace crucible
 {
 
-template<auto>
-constexpr bool kFalse = false;
-
 template<typename T>
 class ThreadSafeValue
 {

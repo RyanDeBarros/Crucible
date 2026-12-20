@@ -80,7 +80,7 @@ void ModuleEditor::assignModule(core::modules::ModuleId module)
     }
 
     data_entry_ = DataEntryWidget::makeNew(mod.storage.type(), this);
-    //data_entry_->setData(mod.storage);
+    data_entry_->setData(mod.storage.state(), mod.storage.payload());
     data_entry_holder_->addWidget(data_entry_);
     data_entry_holder_->setCurrentIndex(0);
 }
@@ -96,7 +96,7 @@ void ModuleEditor::unassignModule()
 
     name_->setReadOnly(true);
     address_->setText({});
-    type_->setType(OptType{});
+    type_->setType({});
 
     while (data_entry_holder_->count() > 0)
     {

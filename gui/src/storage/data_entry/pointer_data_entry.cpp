@@ -1,5 +1,6 @@
 #include <crucible/gui/storage/data_entry/pointer_data_entry.hpp>
 
+#include <crucible/gui/util/logger_include.hpp>
 #include <crucible/gui/util/repr.hpp>
 
 #include <crucible/core/modules/module_registry.hpp>
@@ -49,15 +50,23 @@ PointerDataEntry::PointerDataEntry(const Type& underlying_type, QWidget* parent)
     }
 }
 
-DataEntryWidget::StorageState PointerDataEntry::storageState() const
-{
-    return StorageState::Initialized;
-}
-
 reflector::box PointerDataEntry::makePayload() const
 {
     return reflector::make_box<core::typing::PointerPayload>(
         core::modules::ModuleId(combo_box_->currentData(kAddressRole).toInt()));
+}
+
+void PointerDataEntry::setData(StorageState state, const reflector::box& payload)
+{
+    if (auto* pld = payload.as<core::typing::PointerPayload>())
+        setData(state, *pld);
+    else
+        LOG.error(kModules) << "Cannot pass non-pointer payload to pointer data entry";
+}
+
+void PointerDataEntry::setData(StorageState state, const core::typing::PointerPayload& payload)
+{
+    // TODO
 }
 
 } // crucible::gui

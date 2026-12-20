@@ -4,6 +4,13 @@
 
 class QLineEdit;
 
+namespace crucible::core::typing
+{
+
+struct StringPayload;
+
+} // crucible::core::typing
+
 namespace crucible::gui
 {
 
@@ -16,7 +23,20 @@ public:
     explicit StringDataEntry(QWidget* parent = nullptr);
 
     reflector::box makePayload() const override;
-    StorageState storageState() const override;
+    void setData(StorageState state, const reflector::box& payload) override;
+
+    void setData(StorageState state, const core::typing::StringPayload& payload);
 };
+
+namespace detail
+{
+
+template<>
+struct DataEntryExtension<core::typing::StringPayload>
+{
+    using Widget = StringDataEntry;
+};
+
+} // detail
 
 } // crucible::gui

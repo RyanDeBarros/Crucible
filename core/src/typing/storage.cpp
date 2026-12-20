@@ -5,7 +5,7 @@
 
 #include <crucible/core/modules/module_registry.hpp>
 
-#include <crucible/core/util/utility.hpp>
+#include <crucible/core/util/false.hpp>
 
 namespace crucible::core::typing
 {
@@ -22,9 +22,56 @@ const Type& Storage::type() const
     return type_;
 }
 
+const reflector::box& Storage::payload() const
+{
+    return payload_;
+}
+
 StorageState Storage::state() const
 {
     return state_;
+}
+
+const reflector::box* Storage::get(const Type& type) const
+{
+    if (state_ != StorageState::Initialized)
+        return nullptr;
+
+    if (type != type_)
+        return nullptr;
+
+    return &payload_;
+}
+
+reflector::box* Storage::get(const Type& type)
+{
+    if (state_ != StorageState::Initialized)
+        return nullptr;
+
+    if (type != type_)
+        return nullptr;
+
+    return &payload_;
+}
+
+bool Storage::set(Storage other)
+{
+    if (type_ != other.type_)
+        return false;
+
+    payload_ = std::move(other.payload_);
+    state_ = other.state_;
+    return true;
+}
+
+size_t Storage::hash() const
+{
+    // TODO hash utility
+    size_t h = 0;
+    h ^= std::hash<Type>{}(type_) + 0x9e3779b9 + (h << 6) + (h >> 2);
+    h ^= std::hash<reflector::box>{}(payload_) + 0x9e3779b9 + (h << 6) + (h >> 2);
+    h ^= std::hash<StorageState>{}(state_) + 0x9e3779b9 + (h << 6) + (h >> 2);
+    return h;
 }
 
 Storage Storage::make_uninitialized(Type type)
@@ -323,39 +370,13 @@ bool Storage::is_valid_payload(const Type& type, const reflector::box& payload)
     return false;
 }
 
-const reflector::box* Storage::get(const Type& type) const
-{
-    if (state_ != StorageState::Initialized)
-        return nullptr;
-
-    if (type != type_)
-        return nullptr;
-
-    return &payload_;
-}
-
-reflector::box* Storage::get(const Type& type)
-{
-    if (state_ != StorageState::Initialized)
-        return nullptr;
-
-    if (type != type_)
-        return nullptr;
-
-    return &payload_;
-}
-
-bool Storage::set(Storage other)
-{
-    if (type_ != other.type_)
-        return false;
-
-    payload_ = std::move(other.payload_);
-    state_ = other.state_;
-    return true;
-}
-
 } // crucible::core::typing
+
+size_t std::hash<crucible::core::typing::Storage>::operator()(
+    const crucible::core::typing::Storage& storage) const
+{
+    return storage.hash();
+}
 
 size_t std::hash<crucible::core::typing::BoolPayload>::operator()(
     const crucible::core::typing::BoolPayload& pld) const
@@ -423,5 +444,5 @@ size_t std::hash<crucible::core::typing::StructPayload>::operator()(
 size_t std::hash<crucible::core::typing::JokerPayload>::operator()(
     const crucible::core::typing::JokerPayload& pld) const
 {
-    return std::hash<reflector::box>{}(pld.value);
+    return std::hash<crucible::core::typing::Storage>{}(pld.value);
 }

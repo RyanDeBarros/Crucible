@@ -1,7 +1,10 @@
 #include <crucible/gui/storage/data_entry/list_data_entry.hpp>
 
+#include <crucible/gui/storage/data_entry/data_entry_include.hpp>
+
 #include <crucible/gui/util/standard_tree.hpp>
 #include <crucible/gui/util/layout_helpers.hpp>
+#include <crucible/gui/util/logger_include.hpp>
 
 #include <crucible/core/typing/storage.hpp>
 
@@ -46,23 +49,30 @@ ListDataEntry::ListDataEntry(const Type& element_type, QWidget* parent)
     layout->addLayout(controls);
 }
 
-reflector::box ListDataEntry::makePayload() const
+template<typename Payload>
+reflector::box makePayloadImpl(const std::vector<DataEntryWidget*>& element_widgets)
 {
-#define MAKE_PAYLOAD(Payload) \
-        std::vector<Payload> list; \
-        for (auto* widget : element_widgets_) \
-            list.push_back(std::move(*widget->makePayload().as<Payload>())); \
-        return reflector::make_box<core::typing::ListPayload>(std::move(list)); \
-
-    CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH(type().underlying(0).simplex().kind, MAKE_PAYLOAD);
-    throw std::runtime_error("Unsupported type");
-
-#undef MAKE_PAYLOAD
+    std::vector<Payload> list;
+    for (auto* widget : element_widgets)
+        list.push_back(std::move(*widget->makePayload().as<Payload>()));
+    return reflector::make_box<core::typing::ListPayload>(std::move(list));
 }
 
-DataEntryWidget::StorageState ListDataEntry::storageState() const
+reflector::box ListDataEntry::makePayload() const
 {
-    return StorageState::Initialized;
+#define MAKE_PAYLOAD(Payload) return makePayloadImpl<Payload>(element_widgets_);
+    CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH(type().underlying(0).simplex().kind, MAKE_PAYLOAD);
+#undef MAKE_PAYLOAD
+
+    throw std::runtime_error("Unsupported type");
+}
+
+void ListDataEntry::setData(StorageState state, const reflector::box& payload)
+{
+    if (auto* pld = payload.as<core::typing::ListPayload>())
+        setData(state, *pld);
+    else
+        LOG.error(kModules) << "Cannot pass non-list payload to list data entry";
 }
 
 bool ListDataEntry::isComplete() const
@@ -77,6 +87,54 @@ bool ListDataEntry::isComplete() const
     }
 
     return true;
+}
+
+template<typename Payload>
+void setDataImpl(
+    const core::typing::ListPayload& payload,
+    std::vector<DataEntryWidget*>& element_widgets,
+    ListDataEntry& data_entry,
+    void (ListDataEntry::* pop_item)(),
+    void (ListDataEntry::* new_item)())
+{
+    auto* list = payload.value.as<std::vector<Payload>>();
+    if (!list)
+    {
+        LOG.error(kModules) << "List data entry subtype does not match list payload subtype";
+        return;
+    }
+
+    if (element_widgets.size() > list->size())
+    {
+        while (element_widgets.size() > list->size())
+            (data_entry.*pop_item)();
+    }
+    else if (element_widgets.size() < list->size())
+    {
+        while (element_widgets.size() < list->size())
+            (data_entry.*new_item)();
+    }
+
+    for (size_t i = 0; i < element_widgets.size(); ++i)
+    {
+        static_cast<DataEntryExtension<Payload>*>(element_widgets[i])->setData(
+            core::typing::StorageState::Initialized, (*list)[i]);
+    }
+}
+
+void ListDataEntry::setData(StorageState state, const core::typing::ListPayload& payload)
+{
+    QSignalBlocker blocker(this);
+
+#define SET_DATA(Payload) setDataImpl<Payload>( \
+            payload, \
+            element_widgets_, \
+            *this, \
+            &ListDataEntry::popItem, \
+            &ListDataEntry::newItem);
+
+    CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH(type().underlying(0).simplex().kind, SET_DATA)
+#undef SET_DATA
 }
 
 void ListDataEntry::newItem()
@@ -120,6 +178,19 @@ void ListDataEntry::removeItem(QTreeWidgetItem* item)
 
     for (size_t i = row; i < tree_->topLevelItemCount(); ++i)
         tree_->topLevelItem(i)->setText(0, QString::number(i));
+
+    Q_EMIT editingFinished();
+}
+
+void ListDataEntry::popItem()
+{
+    const int row = tree_->topLevelItemCount() - 1;
+    if (row < 0)
+        return;
+
+    QTreeWidgetItem* item = tree_->takeTopLevelItem(row);
+    element_widgets_.erase(element_widgets_.begin() + row);
+    delete item;
 
     Q_EMIT editingFinished();
 }
