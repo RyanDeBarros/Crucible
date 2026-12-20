@@ -66,7 +66,14 @@ void StructDataEntry::setData(StorageState state, const reflector::box& payload)
 
 void StructDataEntry::setData(StorageState state, const core::typing::StructPayload& payload)
 {
-    // TODO
+    if (field_widgets_.size() != payload.value.size())
+    {
+        LOG.error(kModules) << "Cannot pass struct payload to struct data entry with different number of fields";
+        return;
+    }
+
+    for (size_t i = 0; i < field_widgets_.size(); ++i)
+        field_widgets_[i]->setData(StorageState::Initialized, payload.value[i]);
 }
 
 void StructDataEntry::configureFields()
