@@ -115,9 +115,61 @@ bool MapDataEntry::isComplete() const
     return true;
 }
 
+template<typename KeyPayload, typename ValuePayload>
+void setDataImpl(
+    const core::typing::MapPayload& payload,
+    std::vector<std::pair<DataEntryWidget*, DataEntryWidget*>>& entry_widgets,
+    MapDataEntry& data_entry,
+    void (MapDataEntry::* pop_item)(),
+    void (MapDataEntry::* new_item)())
+{
+    auto* map = payload.value.as<std::unordered_map<KeyPayload, ValuePayload>>();
+    if (!map)
+    {
+        LOG.error(kModules) << "Map data entry subtype does not match map payload subtype";
+        return;
+    }
+
+    if (entry_widgets.size() > map->size())
+    {
+        while (entry_widgets.size() > map->size())
+            (data_entry.*pop_item)();
+    }
+    else if (entry_widgets.size() < map->size())
+    {
+        while (entry_widgets.size() < map->size())
+            (data_entry.*new_item)();
+    }
+
+    size_t i = 0;
+    for (const auto& [key, value] : *map)
+    {
+        static_cast<DataEntryExtension<KeyPayload>*>(entry_widgets[i].first)->setData(
+            core::typing::StorageState::Initialized, key);
+        static_cast<DataEntryExtension<ValuePayload>*>(entry_widgets[i].second)->setData(
+            core::typing::StorageState::Initialized, value);
+        Q_EMIT entry_widgets[i].first->editingFinished();
+        Q_EMIT entry_widgets[i].second->editingFinished();
+        ++i;
+    }
+}
+
 void MapDataEntry::setData(StorageState state, const core::typing::MapPayload& payload)
 {
-    // TODO
+    QSignalBlocker blocker(this);
+
+#define SET_DATA(KeyPayload, ValuePayload) setDataImpl<KeyPayload, ValuePayload>( \
+            payload, \
+            entry_widgets_, \
+            *this, \
+            &MapDataEntry::popItem, \
+            &MapDataEntry::newItem);
+
+    CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_2(
+        type().underlying(0).simplex().kind,
+        type().underlying(1).simplex().kind,
+        SET_DATA)
+#undef SET_DATA
 }
 
 void MapDataEntry::newItem()
@@ -184,6 +236,20 @@ void MapDataEntry::removeItem(QTreeWidgetItem* item)
 
     for (size_t i = row; i < tree_->topLevelItemCount(); ++i)
         tree_->topLevelItem(i)->setText(0, QString::number(i));
+
+    Q_EMIT editingFinished();
+}
+
+void MapDataEntry::popItem()
+{
+    const int row = tree_->topLevelItemCount() - 1;
+    if (row < 0)
+        return;
+
+    QTreeWidgetItem* item = tree_->takeTopLevelItem(row);
+    entry_widgets_.erase(entry_widgets_.begin() + row);
+    syncDuplicates(duplicates_.remove(item));
+    delete item;
 
     Q_EMIT editingFinished();
 }

@@ -40,6 +40,7 @@ private:
     void newItem();
     void clearItems();
     void removeItem(QTreeWidgetItem* item);
+    void popItem();
 
     void syncDuplicates(const decltype(duplicates_)::Change& duplicate_change);
 };
