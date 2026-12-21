@@ -51,7 +51,7 @@ MapDataEntry::MapDataEntry(const Type& key_type, const Type& value_type, QWidget
 }
 
 template<typename KeyPayload, typename ValuePayload>
-static reflector::box makeMapPayload(const auto& entry_widgets)
+static reflector::box makePayloadImpl(const auto& entry_widgets)
 {
     std::unordered_map<KeyPayload, ValuePayload> map;
 
@@ -69,7 +69,7 @@ static reflector::box makeMapPayload(const auto& entry_widgets)
 reflector::box MapDataEntry::makePayload() const
 {
 #define MAKE_PAYLOAD(KeyPayload, ValuePayload) \
-        return makeMapPayload<KeyPayload, ValuePayload>(entry_widgets_);
+        return makePayloadImpl<KeyPayload, ValuePayload>(entry_widgets_);
 
     CRUCIBLE_CORE_TYPING_PAYLOAD_SWITCH_2(
         type().underlying(0).simplex().kind,
@@ -116,7 +116,7 @@ bool MapDataEntry::isComplete() const
 }
 
 template<typename KeyPayload, typename ValuePayload>
-void setDataImpl(
+static void setDataImpl(
     const core::typing::MapPayload& payload,
     std::vector<std::pair<DataEntryWidget*, DataEntryWidget*>>& entry_widgets,
     MapDataEntry& data_entry,

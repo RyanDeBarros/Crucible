@@ -16,6 +16,8 @@
 
 #include <generated/strings.h>
 
+// TODO in struct, list, set, and map data entries, add buttons to collapse all or expand all.
+
 namespace crucible::gui
 {
 
@@ -50,7 +52,7 @@ ListDataEntry::ListDataEntry(const Type& element_type, QWidget* parent)
 }
 
 template<typename Payload>
-reflector::box makePayloadImpl(const std::vector<DataEntryWidget*>& element_widgets)
+static reflector::box makePayloadImpl(const std::vector<DataEntryWidget*>& element_widgets)
 {
     std::vector<Payload> list;
     for (auto* widget : element_widgets)
@@ -90,7 +92,7 @@ bool ListDataEntry::isComplete() const
 }
 
 template<typename Payload>
-void setDataImpl(
+static void setDataImpl(
     const core::typing::ListPayload& payload,
     std::vector<DataEntryWidget*>& element_widgets,
     ListDataEntry& data_entry,

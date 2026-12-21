@@ -23,7 +23,8 @@ QString typeToString(EnumsReadView enums, StructsReadView structs, const core::t
         return simplexToString(enums, structs, simplex);
     else
     {
-        QTextStream name;
+        QString buffer;
+        QTextStream name(&buffer);
         name << simplexToString(enums, structs, simplex) << QStringLiteral("[");
         for (size_t i = 0; i < argcount; ++i)
         {
@@ -31,8 +32,8 @@ QString typeToString(EnumsReadView enums, StructsReadView structs, const core::t
             if (i + 1 < argcount)
                 name << QStringLiteral(", ");
         }
-        name << simplexToString(enums, structs, simplex) << QStringLiteral("]");
-        return name.readAll();
+        name << QStringLiteral("]");
+        return buffer;
     }
 }
 

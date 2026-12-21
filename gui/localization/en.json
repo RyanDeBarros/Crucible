@@ -4,6 +4,8 @@
     "Delete": "Delete",
     "DeleteItem": "Delete item",
     "DeleteAll": "Delete all",
+    "Apply": "Apply",
+    "Revert": "Revert",
 
     "Null": "Null",
 

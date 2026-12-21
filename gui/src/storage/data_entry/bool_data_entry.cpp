@@ -35,7 +35,7 @@ void BoolDataEntry::setData(StorageState state, const reflector::box& payload)
 {
     if (auto* pld = payload.as<core::typing::BoolPayload>())
         setData(state, *pld);
-    else // TODO wrapper that overrides operator<<() that will call tr("...").toStdString() to be declared in core (virtual) and extended in gui. core behaviour is to duplicate string
+    else
         LOG.error(kModules) << "Cannot pass non-bool payload to bool data entry";
 }
 

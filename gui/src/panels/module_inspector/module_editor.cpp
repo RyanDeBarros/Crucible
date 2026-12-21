@@ -4,6 +4,7 @@
 
 #include <crucible/gui/storage/type_selector/type_selector.hpp>
 
+#include <crucible/gui/util/layout_helpers.hpp>
 #include <crucible/gui/util/repr.hpp>
 
 #include <crucible/core/modules/module.hpp>
@@ -11,6 +12,7 @@
 
 #include <QFormLayout>
 #include <QLineEdit>
+#include <QPushButton>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
@@ -24,34 +26,42 @@ ModuleEditor::ModuleEditor(QWidget* parent)
 {
     auto* layout = new QVBoxLayout(this);
 
-    auto* hbox = new QFormLayout();
+    auto* header = new QFormLayout();
 
     name_ = new QLineEdit(this);
     name_->setReadOnly(true);
-    connect(name_, &QLineEdit::editingFinished, this, &ModuleEditor::titleChanged);
-    hbox->addRow(en::Modules.Name(), name_);
+    header->addRow(en::Modules.Name(), name_);
 
     address_ = new QLineEdit(this);
     address_->setReadOnly(true);
-    hbox->addRow(en::Modules.Address(), address_);
+    header->addRow(en::Modules.Address(), address_);
 
     type_ = new TypeSelector();
     type_->setReadOnly(true);
-    hbox->addRow(en::Modules.Type(), type_);
+    header->addRow(en::Modules.Type(), type_);
 
-    layout->addLayout(hbox);
+    layout->addLayout(header);
+    addSeparator(*layout);
 
     data_entry_holder_ = new QStackedWidget(this);
     layout->addWidget(data_entry_holder_, 1);
-}
 
-void ModuleEditor::titleChanged()
-{
-    if (module_ != core::modules::ModuleId{})
-    {
-        auto lock = core::modules::gModuleRegistry.write();
-        lock().set(module_)->metadata.name = name_->text().toStdString();
-    }
+    layout->addStretch();
+
+    auto* footer = new QHBoxLayout();
+
+    footer->addStretch();
+
+    auto* apply = new QPushButton(en::Apply());
+    connect(apply, &QPushButton::clicked, this, &ModuleEditor::applyChanges);
+    footer->addWidget(apply);
+
+    auto* revert = new QPushButton(en::Revert());
+    connect(revert, &QPushButton::clicked, this, &ModuleEditor::revertChanges);
+    footer->addWidget(revert);
+
+    addSeparator(*layout);
+    layout->addLayout(footer);
 }
 
 void ModuleEditor::assignModule(core::modules::ModuleId module)
@@ -106,6 +116,27 @@ void ModuleEditor::unassignModule()
     }
 
     data_entry_ = nullptr;
+}
+
+void ModuleEditor::applyChanges()
+{
+    if (data_entry_ && module_ != core::modules::ModuleId{})
+    {
+        auto lock = core::modules::gModuleRegistry.write();
+        auto set = lock().set(module_);
+        set->storage = data_entry_->makeStorage();
+        set->metadata.name = name_->text().toStdString();
+
+        // reload
+        data_entry_->setData(set->storage.state(), set->storage.payload());
+    }
+}
+
+void ModuleEditor::revertChanges()
+{
+    auto lock = core::modules::gModuleRegistry.read();
+    const auto& mod = lock().get(module_);
+    data_entry_->setData(mod.storage.state(), mod.storage.payload());
 }
 
 } // crucible::gui

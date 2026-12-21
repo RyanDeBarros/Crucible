@@ -30,7 +30,8 @@ public:
     void unassignModule();
 
 private:
-    void titleChanged();
+    void applyChanges();
+    void revertChanges();
 };
 
 } // crucible::gui

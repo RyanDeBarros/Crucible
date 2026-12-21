@@ -51,7 +51,7 @@ SetDataEntry::SetDataEntry(const Type& element_type, QWidget* parent)
 }
 
 template<typename Payload>
-reflector::box makePayloadImpl(const std::vector<DataEntryWidget*>& element_widgets)
+static reflector::box makePayloadImpl(const std::vector<DataEntryWidget*>& element_widgets)
 {
     std::unordered_set<Payload> set;
     for (auto* widget : element_widgets)
@@ -91,7 +91,7 @@ bool SetDataEntry::isComplete() const
 }
 
 template<typename Payload>
-void setDataImpl(
+static void setDataImpl(
     const core::typing::SetPayload& payload,
     std::vector<DataEntryWidget*>& element_widgets,
     SetDataEntry& data_entry,
