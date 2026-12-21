@@ -12,10 +12,13 @@ namespace crucible::gui
 
 class DataEntryWidget;
 class TypeSelector;
+struct ModuleEditorObserver;
 
 class ModuleEditor
     : public QWidget
 {
+    friend struct ModuleEditorObserver;
+
     QLineEdit* name_ = nullptr;
     QLineEdit* address_ = nullptr;
     TypeSelector* type_ = nullptr;

@@ -21,6 +21,25 @@
 namespace crucible::gui
 {
 
+struct ModuleEditorObserver
+    : public core::RegistryElementObserver<core::modules::ModuleRegistry>
+{
+    using Super = core::RegistryElementObserver<core::modules::ModuleRegistry>;
+
+    ModuleEditor& editor_;
+
+    ModuleEditorObserver(ModuleEditor& editor)
+        : Super(core::modules::gModuleRegistry.write()())
+        , editor_(editor)
+    {
+    }
+
+    void on_remove(Handle handle) override
+    {
+        editor_.unassignModule();
+    }
+};
+
 ModuleEditor::ModuleEditor(QWidget* parent)
     : QWidget(parent)
 {
@@ -67,8 +86,6 @@ ModuleEditor::ModuleEditor(QWidget* parent)
 void ModuleEditor::assignModule(core::modules::ModuleId module)
 {
     module_ = module;
-
-    // TODO element observer that calls unassignedModule() on remove and updates data entry on modify
 
     auto lock = core::modules::gModuleRegistry.read();
     const auto& mod = lock().get(module);
