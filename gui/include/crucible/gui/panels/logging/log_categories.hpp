@@ -8,6 +8,7 @@ namespace crucible::gui
 {
 
 extern const core::LogCategory kApp;
+extern const core::LogCategory kQt;
 extern const core::LogCategory kLog;
 extern const core::LogCategory kModules;
 extern const core::LogCategory kOpGraph;

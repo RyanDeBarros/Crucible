@@ -8,6 +8,7 @@ namespace crucible::gui
 {
 
 const core::LogCategory kApp = { "App" };
+const core::LogCategory kQt = { "Qt" };
 const core::LogCategory kLog = { "Log" };
 const core::LogCategory kModules = { "Modules" };
 const core::LogCategory kOpGraph = { "Op Graph" };
@@ -16,6 +17,8 @@ QColor logCategoryColor(const core::LogCategory& category)
 {
     if (category == kApp)
         return QColor(0x72, 0xB7, 0xB0);
+    else if (category == kQt)
+        return QColor(0x72, 0xB7, 0xB0); // TODO different color + use color file
     else if (category == core::kCore)
         return QColor(0x80, 0xA9, 0xD6);
     else if (category == core::kIO)
