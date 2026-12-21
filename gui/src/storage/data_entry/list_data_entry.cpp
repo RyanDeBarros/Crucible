@@ -16,8 +16,6 @@
 
 #include <generated/strings.h>
 
-// TODO in struct, list, set, and map data entries, add buttons to collapse all or expand all.
-
 namespace crucible::gui
 {
 
@@ -45,6 +43,18 @@ ListDataEntry::ListDataEntry(const Type& element_type, QWidget* parent)
     delete_all->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(delete_all, &QPushButton::clicked, this, &ListDataEntry::clearItems);
     controls->addWidget(delete_all);
+
+    addSeparator(*controls);
+
+    auto* expand_all = new QPushButton(loadIcon(Icon::ExpandAll), en::ExpandAll());
+    expand_all->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    connect(expand_all, &QPushButton::clicked, tree_, &StandardTree::expandAll);
+    controls->addWidget(expand_all);
+
+    auto* collapse_all = new QPushButton(loadIcon(Icon::CollapseAll), en::CollapseAll());
+    collapse_all->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    connect(collapse_all, &QPushButton::clicked, tree_, &StandardTree::collapseAll);
+    controls->addWidget(collapse_all);
 
     controls->addStretch();
 

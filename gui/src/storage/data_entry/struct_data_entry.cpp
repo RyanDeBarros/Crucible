@@ -1,13 +1,17 @@
 #include <crucible/gui/storage/data_entry/struct_data_entry.hpp>
 
+#include <crucible/gui/util/layout_helpers.hpp>
 #include <crucible/gui/util/logger_include.hpp>
 #include <crucible/gui/util/standard_tree.hpp>
 
 #include <crucible/core/typing/payloads.hpp>
 #include <crucible/core/typing/struct_registry.hpp>
 
+#include <QPushButton>
 #include <QTreeWidgetItem>
 #include <QVBoxLayout>
+
+#include <generated/strings.h>
 
 namespace crucible::gui
 {
@@ -39,10 +43,28 @@ StructDataEntry::StructDataEntry(UserInstance user, QWidget* parent)
     struct_observer_ = std::make_unique<StructObserver>(*this);
     configureFields();
 
-    auto* layout = new QVBoxLayout(this);
+    auto* layout = new QHBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
-    layout->addWidget(tree_);
+    layout->addWidget(tree_, 1);
+
+    addSeparator(*layout);
+
+    auto* controls = new QVBoxLayout();
+
+    auto* expand_all = new QPushButton(loadIcon(Icon::ExpandAll), en::ExpandAll());
+    expand_all->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    connect(expand_all, &QPushButton::clicked, tree_, &StandardTree::expandAll);
+    controls->addWidget(expand_all);
+
+    auto* collapse_all = new QPushButton(loadIcon(Icon::CollapseAll), en::CollapseAll());
+    collapse_all->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    connect(collapse_all, &QPushButton::clicked, tree_, &StandardTree::collapseAll);
+    controls->addWidget(collapse_all);
+
+    controls->addStretch();
+
+    layout->addLayout(controls);
 }
 
 reflector::box StructDataEntry::makePayload() const

@@ -30,6 +30,9 @@ std::ostream& operator<<(std::ostream& os, Icon icon)
     case Icon::Close:
         return os << "Close";
 
+    case Icon::CollapseAll:
+        return os << "Collapse All";
+
     case Icon::Delete:
         return os << "Delete";
 
@@ -47,6 +50,9 @@ std::ostream& operator<<(std::ostream& os, Icon icon)
 
     case Icon::EditStruct:
         return os << "Edit Struct";
+
+    case Icon::ExpandAll:
+        return os << "Expand All";
 
     case Icon::ExpandDown:
         return os << "Expand Down";
@@ -90,6 +96,9 @@ static QIcon loadIconImpl(Icon icon)
     case Icon::Close:
         return QIcon(QStringLiteral(":/icons/close"));
 
+    case Icon::CollapseAll:
+        return QIcon(QStringLiteral(":/icons/collapse_all"));
+
     case Icon::Delete:
         return QIcon(QStringLiteral(":/icons/delete"));
 
@@ -107,6 +116,9 @@ static QIcon loadIconImpl(Icon icon)
 
     case Icon::EditStruct:
         return QIcon(QStringLiteral(":/icons/edit_struct"));
+
+    case Icon::ExpandAll:
+        return QIcon(QStringLiteral(":/icons/expand_all"));
 
     case Icon::ExpandDown:
         return QIcon(QStringLiteral(":/icons/expand_down"));

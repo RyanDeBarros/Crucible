@@ -6,6 +6,8 @@
     "DeleteAll": "Delete all",
     "Apply": "Apply",
     "Revert": "Revert",
+    "CollapseAll": "Collapse all",
+    "ExpandAll": "Expand all",
 
     "Null": "Null",
 

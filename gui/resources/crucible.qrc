@@ -10,12 +10,14 @@
         <file alias="cancel">icons/cancel.svg</file>
         <file alias="clear_log">icons/clear_log.svg</file>
         <file alias="close">icons/close.svg</file>
+        <file alias="collapse_all">icons/collapse_all.svg</file>
         <file alias="delete">icons/delete.svg</file>
         <file alias="delete_all">icons/delete_all.svg</file>
         <file alias="drag_handle">icons/drag_handle.svg</file>
         <file alias="edit">icons/edit.svg</file>
         <file alias="edit_enum">icons/edit_enum.svg</file>
         <file alias="edit_struct">icons/edit_struct.svg</file>
+        <file alias="expand_all">icons/expand_all.svg</file>
         <file alias="expand_down">icons/expand_down.svg</file>
         <file alias="expand_right">icons/expand_right.svg</file>
         <file alias="filter">icons/filter.svg</file>
